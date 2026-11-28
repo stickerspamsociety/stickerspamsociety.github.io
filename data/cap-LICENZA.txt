@@ -1,0 +1,12 @@
+# CAP dei comuni italiani (data/cap.json)
+
+Fonte: RP92/comuni-italiani - https://github.com/RP92/comuni-italiani (dati aggiornati 2026)
+Licenza dei dati: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+
+Attribuzione:
+- Anagrafica e dati territoriali: ISTAT - Istituto Nazionale di Statistica (https://www.istat.it/)
+- CAP: Garda Informatica - "Database dei comuni italiani" (https://www.gardainformatica.it/database-comuni-italiani), licenza MIT
+
+Modifiche: tenuti solo nome del comune, sigla della provincia e CAP, nel formato "Nome|SIGLA|cap1,cap2".
+I CAP non sono una pubblicazione ufficiale di Poste Italiane: completezza e correttezza non garantite.

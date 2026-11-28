@@ -623,13 +623,39 @@
       (w ? '<label for="cu_cc">' + esc(cu('cc')) + '<select id="cu_cc" name="country" autocomplete="shipping country">' + opts + '</select></label>' : '') +
       f('l1', 'shipping address-line1', 'text') + f('l2', 'shipping address-line2', 'text') +
       '<div class="two">' + f('zip', 'shipping postal-code', 'text', w ? '' : ' inputmode="numeric" maxlength="5"') + f('city', 'shipping address-level2', 'text') + '</div>' +
-      (w ? '' : f('prov', 'shipping address-level1', 'text', ' maxlength="2" style="text-transform:uppercase"')) +
+      (w ? '' : '<ul class="pk-sug" id="cusug"></ul>') +
+      (w ? '' : f('prov', 'shipping address-level1', 'text', ' style="text-transform:uppercase"')) +
       (isLetter(shipMethod) ? f('bell', 'off', 'text') : '') + f('ig', 'off', 'text') + '</form>';
   }
   function custRead() {
     var o = {}; ['name', 'email', 'phone', 'l1', 'l2', 'zip', 'city', 'prov', 'bell', 'ig', 'cc'].forEach(function (k) { var el = $('#cu_' + k); if (el) o[k] = el.value; });
     for (var k in o) cust[k] = o[k];
     save(CUST_KEY, cust);
+  }
+  // provincia: il telefono a volte scrive il nome intero ("Pesaro e Urbino"); qui diventa la sigla giusta (PU)
+  var PROV = {"TO": "Torino", "VC": "Vercelli", "NO": "Novara", "CN": "Cuneo", "AT": "Asti", "AL": "Alessandria", "AO": "Valle d'Aosta/Vallée d'Aoste", "IM": "Imperia", "SV": "Savona", "GE": "Genova", "SP": "La Spezia", "VA": "Varese", "CO": "Como", "SO": "Sondrio", "MI": "Milano", "BG": "Bergamo", "BS": "Brescia", "PV": "Pavia", "CR": "Cremona", "MN": "Mantova", "BZ": "Bolzano/Bozen", "TN": "Trento", "VR": "Verona", "VI": "Vicenza", "BL": "Belluno", "TV": "Treviso", "VE": "Venezia", "PD": "Padova", "RO": "Rovigo", "UD": "Udine", "GO": "Gorizia", "TS": "Trieste", "PC": "Piacenza", "PR": "Parma", "RE": "Reggio nell'Emilia", "MO": "Modena", "BO": "Bologna", "FE": "Ferrara", "RA": "Ravenna", "FC": "Forlì-Cesena", "PU": "Pesaro e Urbino", "AN": "Ancona", "MC": "Macerata", "AP": "Ascoli Piceno", "MS": "Massa-Carrara", "LU": "Lucca", "PT": "Pistoia", "FI": "Firenze", "LI": "Livorno", "PI": "Pisa", "AR": "Arezzo", "SI": "Siena", "GR": "Grosseto", "PG": "Perugia", "TR": "Terni", "VT": "Viterbo", "RI": "Rieti", "RM": "Roma", "LT": "Latina", "FR": "Frosinone", "CE": "Caserta", "BN": "Benevento", "NA": "Napoli", "AV": "Avellino", "SA": "Salerno", "AQ": "L'Aquila", "TE": "Teramo", "PE": "Pescara", "CH": "Chieti", "CB": "Campobasso", "FG": "Foggia", "BA": "Bari", "TA": "Taranto", "BR": "Brindisi", "LE": "Lecce", "PZ": "Potenza", "MT": "Matera", "CS": "Cosenza", "CZ": "Catanzaro", "RC": "Reggio Calabria", "TP": "Trapani", "PA": "Palermo", "ME": "Messina", "AG": "Agrigento", "CL": "Caltanissetta", "EN": "Enna", "CT": "Catania", "RG": "Ragusa", "SR": "Siracusa", "SS": "Sassari", "NU": "Nuoro", "CA": "Cagliari", "PN": "Pordenone", "IS": "Isernia", "OR": "Oristano", "BI": "Biella", "LC": "Lecco", "LO": "Lodi", "RN": "Rimini", "PO": "Prato", "KR": "Crotone", "VV": "Vibo Valentia", "VB": "Verbano-Cusio-Ossola", "MB": "Monza e della Brianza", "FM": "Fermo", "BT": "Barletta-Andria-Trani", "SU": "Sud Sardegna"};
+  var PROV_STOP = { e: 1, di: 1, del: 1, della: 1, dell: 1, nell: 1, nella: 1, l: 1, d: 1, la: 1, provincia: 1, prov: 1, citta: 1, metropolitana: 1, libero: 1, consorzio: 1, comunale: 1, capitale: 1 };
+  function provTok(x) { return pkKey(x).split(' ').filter(function (t) { return t && !PROV_STOP[t]; }); }
+  function provSigla(v) {                                                // ritorna la sigla, oppure '' se non si capisce
+    v = String(v || '').trim(); if (!v) return '';
+    if (/^[A-Za-z]{2}$/.test(v)) return PROV[v.toUpperCase()] ? v.toUpperCase() : '';
+    var t = provTok(v); if (!t.length) return '';
+    var same = [], part = [];
+    for (var k in PROV) {
+      var n = provTok(PROV[k]);
+      var inN = t.every(function (x) { return n.indexOf(x) > -1; }), inT = n.every(function (x) { return t.indexOf(x) > -1; });
+      if (inN && inT) same.push(k); else if (inN || inT) part.push(k);
+    }
+    return same.length === 1 ? same[0] : (!same.length && part.length === 1 ? part[0] : '');
+  }
+  function provFix() {                                                   // corregge la provincia: nome intero -> sigla; se non torna con il comune, vale il comune
+    if (shipMethod === 'letterworld') return;
+    var el = $('#cu_prov'), sg = provSigla(cust.prov);
+    if (CAPS && cust.city) {
+      var k = pkKey(cust.city), hits = CAPS.filter(function (c) { return c.k === k; });
+      if (hits.length && !hits.some(function (c) { return c.p === sg; }) && hits.length === 1) sg = hits[0].p;
+    }
+    if (sg && sg !== cust.prov) { cust.prov = sg; if (el) { el.value = sg; el.classList.remove('bad'); } save(CUST_KEY, cust); }
   }
   function custCheck() {                                                 // ritorna [campo, messaggio] del primo errore, oppure null
     var c = function (k) { return String(cust[k] || '').trim(); }, w = shipMethod === 'letterworld';
@@ -640,7 +666,7 @@
     if (!/\d/.test(c('l1'))) return ['l1', 'e_l1'];
     if (w ? c('zip').length < 3 : !/^\d{5}$/.test(c('zip'))) return ['zip', w ? 'e_zipw' : 'e_zip'];
     if (!c('city')) return ['city', 'e_city'];
-    if (!w && !/^[A-Za-z]{2}$/.test(c('prov'))) return ['prov', 'e_prov'];
+    if (!w && !PROV[c('prov').toUpperCase()]) return ['prov', 'e_prov'];
     if (isLetter(shipMethod) && !c('bell')) return ['bell', 'e_bell'];
     return null;
   }
@@ -648,8 +674,81 @@
     var c = function (k) { return String(cust[k] || '').trim(); };
     return { name: c('name'), email: c('email'), phone: c('phone'), l1: c('l1'), l2: c('l2'), zip: c('zip'), city: c('city'), prov: shipMethod === 'letterworld' ? '' : c('prov').toUpperCase(), cc: custCountry(), bell: isLetter(shipMethod) ? c('bell') : '', ig: c('ig') };
   }
-  $('#cartFoot').addEventListener('input', function (e) { if (e.target.id && e.target.id.indexOf('cu_') === 0) { e.target.classList.remove('bad'); custRead(); } });
-  $('#cartFoot').addEventListener('change', function (e) { if (e.target.id && e.target.id.indexOf('cu_') === 0) { e.target.classList.remove('bad'); custRead(); } });
+  // suggerimenti di citta', provincia e CAP dalla lista dei comuni (data/cap.json, ISTAT 2026): funzionano anche senza dati salvati nel telefono
+  var CAPS = null, capBusy = false, capCbs = [], cuSug = [], cuMode = '';
+  function capLoad(cb) {
+    if (CAPS) { if (cb) cb(); return; }
+    if (cb) capCbs.push(cb);
+    if (capBusy) return; capBusy = true;
+    fetch('data/cap.json').then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function (a) {
+      CAPS = a.map(function (s) { var f = s.split('|'); return { n: f[0], p: f[1], z: f[2].split(','), k: pkKey(f[0]) }; });
+      capBusy = false; var l = capCbs; capCbs = []; l.forEach(function (f) { f(); });
+    }).catch(function () { capBusy = false; });
+  }
+  function capCity() {                                                   // il comune gia' scelto (nome + provincia), se c'e'
+    if (!CAPS) return null; var k = pkKey(cust.city || ''), pv = String(cust.prov || '').toUpperCase();
+    for (var i = 0; i < CAPS.length; i++) if (CAPS[i].k === k && (!pv || CAPS[i].p === pv)) return CAPS[i];
+    return null;
+  }
+  function cuSugCity(q) {
+    var k = pkKey(q); if (!CAPS || k.length < 2) return [];
+    var a = [], b = [];
+    for (var i = 0; i < CAPS.length && a.length < 8; i++) { var c = CAPS[i]; if (c.k.indexOf(k) === 0) a.push(c); else if (b.length < 8 && c.k.indexOf(' ' + k) > -1) b.push(c); }
+    return a.concat(b).slice(0, 8).map(function (c) { return { c: c, z: c.z.length === 1 ? c.z[0] : '' }; });
+  }
+  function cuSugZip(q) {
+    q = String(q || '').replace(/\D/g, ''); if (!CAPS) return [];
+    var cc = capCity(), out = [];
+    if (cc && cc.z.length > 1) {                                         // citta' gia' scelta con piu' CAP: mostra i suoi
+      cc.z.forEach(function (z) { if (out.length < 8 && z.indexOf(q) === 0) out.push({ c: cc, z: z }); });
+      if (out.length) return out;
+    }
+    if (q.length < 3) return [];
+    CAPS.forEach(function (c) { c.z.forEach(function (z) { if (z.indexOf(q) === 0) out.push({ c: c, z: z }); }); });
+    return out.sort(function (x, y) { return x.z < y.z ? -1 : x.z > y.z ? 1 : x.c.n.localeCompare(y.c.n, 'it'); }).slice(0, 8);
+  }
+  function cuShow(list, mode) {
+    cuSug = list; cuMode = mode; var u = $('#cusug'); if (!u) return;
+    u.innerHTML = list.map(function (s, i) {
+      var c = s.c, more = c.z.length > 3 ? c.z.slice(0, 3).join(', ') + '…' : c.z.join(', ');
+      return '<li><button type="button" class="pk-sug-b" data-cus="' + i + '">' + (mode === 'zip' ? esc(s.z) + ' <span>· ' + esc(c.n) + ' (' + esc(c.p) + ')</span>' : esc(c.n) + ' <span>(' + esc(c.p) + ') ' + esc(more) + '</span>') + '</button></li>';
+    }).join('');
+  }
+  function cuSet(id, v) { var el = $('#cu_' + id); if (el) { el.value = v; el.classList.remove('bad'); } cust[id] = v; }
+  function cuPick(s) {
+    cuSet('city', s.c.n); cuSet('prov', s.c.p);
+    if (s.z) { cuSet('zip', s.z); cuShow([], ''); }
+    else { if (s.c.z.indexOf(String(cust.zip || '')) < 0) cuSet('zip', ''); save(CUST_KEY, cust); cuShow(cuSugZip(''), 'zip'); var z = $('#cu_zip'); if (z) z.focus(); return; }
+    save(CUST_KEY, cust);
+  }
+  function cuZipTyped() {
+    var q = String(cust.zip || '').replace(/\D/g, '');
+    if (q.length === 5) {                                                // CAP completo: se e' di un solo comune lo compila da solo
+      var hit = CAPS.filter(function (c) { return c.z.indexOf(q) > -1; });
+      if (hit.length === 1) { cuSet('city', hit[0].n); cuSet('prov', hit[0].p); save(CUST_KEY, cust); cuShow([], ''); return; }
+      if (hit.length > 1) { var cc = capCity(); if (cc && cc.z.indexOf(q) > -1) { cuShow([], ''); return; } cuShow(hit.slice(0, 8).map(function (c) { return { c: c, z: q }; }), 'zip'); return; }
+      cuShow([], ''); return;
+    }
+    cuShow(cuSugZip(q), 'zip');
+  }
+  $('#cartFoot').addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('[data-cus]') : null; if (!b) return;
+    var s = cuSug[+b.getAttribute('data-cus')]; if (s) cuPick(s);
+  });
+  $('#cartFoot').addEventListener('focusin', function (e) {
+    var id = e.target.id || ''; if (id.indexOf('cu_') !== 0 || shipMethod === 'letterworld') return;
+    capLoad();
+    if (id !== 'cu_city' && id !== 'cu_zip') cuShow([], '');
+  });
+  $('#cartFoot').addEventListener('input', function (e) {
+    if (!e.target.id || e.target.id.indexOf('cu_') !== 0) return;
+    e.target.classList.remove('bad'); custRead();
+    if (shipMethod === 'letterworld') return;
+    if (e.target.id === 'cu_city') capLoad(function () { cuShow(cuSugCity(cust.city), 'city'); });
+    else if (e.target.id === 'cu_zip') capLoad(cuZipTyped);
+    else if (e.target.id === 'cu_prov' && String(cust.prov || '').trim().length > 2) capLoad(provFix);   // nome intero dal telefono
+  });
+  $('#cartFoot').addEventListener('change', function (e) { if (e.target.id && e.target.id.indexOf('cu_') === 0) { e.target.classList.remove('bad'); custRead(); if (e.target.id === 'cu_prov' || e.target.id === 'cu_city') capLoad(provFix); } });
 
   function renderCart() {
     var n = count(), sub = subtotal();
@@ -708,7 +807,7 @@
     if (cart.some(function (l) { return isOff(byId[l.id], l.v); })) { toast(tx('cart_off')); return; }
     var err = $('#err'), btn = $('#payBtn'); err.textContent = '';
     if (shipMethod === 'inpost' && !pickup) { err.textContent = pk('e_pick'); pickOpen = true; renderPick(); pkSmack(); var pkb = $('#pick'); if (pkb && pkb.scrollIntoView) pkb.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    custRead();
+    custRead(); provFix();
     var ce = custCheck();
     if (ce) { err.textContent = cu(ce[1]); pkSmack(); var bf = $('#cu_' + ce[0]); if (bf) { bf.classList.add('bad'); if (bf.scrollIntoView) bf.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { bf.focus({ preventScroll: true }); } catch (x) {} } return; }
     if (!$('#agree').checked) { err.textContent = tc('e1'); pkSmack(); return; }

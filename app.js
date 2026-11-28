@@ -849,6 +849,12 @@
   $('#closeCart').addEventListener('click', closeCart); $('#veil').addEventListener('click', closeCart);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeCart(); });
   $$('.lang button').forEach(function (b) { b.addEventListener('click', function () { lang = b.getAttribute('data-lang'); try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} applyLang(); banner(); renderShop(); renderCart(); }); });
+  // carrello sempre uguale a quello salvato: dopo il pagamento grazie.html lo svuota, ma Firefox/Safari
+  // tornando indietro (o in un'altra scheda) mostrano la pagina vecchia con il carrello in memoria
+  function syncCart() { var c = load(CART_KEY, []); if (JSON.stringify(c) !== JSON.stringify(cart)) { cart = c; renderCart(); } }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { cart = load(CART_KEY, []); renderCart(); } });   // pagina ripresa dalla memoria: rilegge e rimette a posto il pulsante Paga
+  window.addEventListener('storage', function (e) { if (e.key === CART_KEY) syncCart(); });                                 // carrello cambiato in un'altra scheda
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) syncCart(); });
 
   // ---------- comparsa / scomparsa allo scroll ----------
   var io = null;

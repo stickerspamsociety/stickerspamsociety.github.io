@@ -587,6 +587,70 @@
   $('#cartFoot').addEventListener('focusin', function (e) { if (e.target.id === 'pkq') pkLoadComuni(); });
   $('#cartFoot').addEventListener('keydown', function (e) { if (e.target.id === 'pkq' && e.key === 'Enter') { e.preventDefault(); pickQ = e.target.value; pkSearch(); } });
 
+  // ---------- dati del cliente (v59): presi qui, su Stripe resta solo la carta ----------
+  var CUST_KEY = 'ssc_cust', cust = load(CUST_KEY, {}) || {};
+  var ABROAD = ['AT','BE','BG','CY','CZ','DE','DK','EE','ES','FI','FR','GR','HR','HU','IE','LT','LU','LV','MT','NL','PL','PT','RO','SE','SI','SK','AD','AE','AL','AM','AR','AU','AZ','BA','BH','BR','CA','CH','CL','CN','CO','CR','DO','DZ','EC','EG','GB','GE','HK','ID','IL','IN','IS','JM','JO','JP','KE','KR','KW','LI','LK','MA','MC','MD','ME','MK','MX','MY','NG','NO','NZ','PA','PE','PH','QA','RS','SA','SG','SM','TH','TN','TR','TW','UA','US','UY','VN','ZA'];
+  var CU_T = {
+    it: { h: 'I tuoi dati per la spedizione', note: 'Restano salvati su questo dispositivo per il prossimo ordine.',
+      name: 'Nome e cognome', email: 'Email', phone: 'Telefono', l1: 'Via e numero civico', l2: 'Scala, interno, c/o (facoltativo)',
+      zip: 'CAP', city: 'Citt\u00e0', prov: 'Provincia (sigla, es. PU)', cc: 'Paese', ccPick: 'Scegli il paese', bell: 'Nome sul campanello', ig: 'Instagram (facoltativo)',
+      e_name: 'Scrivi nome e cognome.', e_email: 'Email non valida.', e_phone: 'Telefono non valido.', e_l1: 'Scrivi via E numero civico.',
+      e_zip: 'CAP non valido (5 cifre).', e_zipw: 'CAP non valido.', e_city: 'Scrivi la citt\u00e0.', e_prov: 'Provincia: 2 lettere (es. PU).', e_cc: 'Scegli il paese.', e_bell: 'Scrivi il nome sul campanello.' },
+    en: { h: 'Your shipping details', note: 'Saved on this device for your next order.',
+      name: 'Name and surname', email: 'Email', phone: 'Phone', l1: 'Street and house number', l2: 'Flat, floor, c/o (optional)',
+      zip: 'Postcode', city: 'City', prov: 'Province (2 letters, e.g. PU)', cc: 'Country', ccPick: 'Choose the country', bell: 'Name on the doorbell', ig: 'Instagram (optional)',
+      e_name: 'Write name and surname.', e_email: 'Email not valid.', e_phone: 'Phone not valid.', e_l1: 'Write street AND house number.',
+      e_zip: 'Postcode not valid (5 digits).', e_zipw: 'Postcode not valid.', e_city: 'Write the city.', e_prov: 'Province: 2 letters (e.g. PU).', e_cc: 'Choose the country.', e_bell: 'Write the name on the doorbell.' }
+  };
+  function cu(k) { return CU_T[lang === 'en' ? 'en' : 'it'][k]; }
+  (function () {                                                         // stile del modulo: sta qui per non toccare style.css
+    var st = document.createElement('style');
+    st.textContent = '.cust{border:2px solid var(--ink);padding:10px;margin:12px 0}.cust h4{margin:0 0 2px;font-size:.85rem}.cust .cnote{font-size:.7rem;font-weight:400;margin:0 0 8px;opacity:.75}' +
+      '.cust label{display:block;font-size:.72rem;font-weight:400;margin:6px 0 0}.cust input,.cust select{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;margin-top:2px}' +
+      '.cust .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cust .bad{border-color:#c62828;outline:2px solid #c62828}';
+    document.head.appendChild(st);
+  })();
+  function custCountry() { return shipMethod === 'letterworld' ? (cust.cc && cust.cc !== 'IT' ? cust.cc : '') : 'IT'; }
+  function custHtml() {
+    var w = shipMethod === 'letterworld', dn = null;
+    try { dn = new Intl.DisplayNames([lang === 'en' ? 'en' : 'it'], { type: 'region' }); } catch (e) {}
+    function f(id, ac, type, extra) { return '<label for="cu_' + id + '">' + esc(cu(id)) + '<input id="cu_' + id + '" name="' + ac.split(' ').pop() + '" autocomplete="' + ac + '" type="' + type + '" value="' + esc(cust[id] || '') + '"' + (extra || '') + '></label>'; }
+    var opts = '<option value="">' + esc(cu('ccPick')) + '</option>' + ABROAD.map(function (c) { return { c: c, n: dn ? dn.of(c) : c }; })
+      .sort(function (a, b) { return a.n.localeCompare(b.n); })
+      .map(function (o) { return '<option value="' + o.c + '"' + (custCountry() === o.c ? ' selected' : '') + '>' + esc(o.n) + '</option>'; }).join('');
+    return '<form class="cust" id="custF" autocomplete="on" onsubmit="return false"><h4>' + esc(cu('h')) + '</h4><p class="cnote">' + esc(cu('note')) + '</p>' +
+      f('name', 'shipping name', 'text') + f('email', 'email', 'email', ' inputmode="email"') + f('phone', 'shipping tel', 'tel', ' inputmode="tel"') +
+      (w ? '<label for="cu_cc">' + esc(cu('cc')) + '<select id="cu_cc" name="country" autocomplete="shipping country">' + opts + '</select></label>' : '') +
+      f('l1', 'shipping address-line1', 'text') + f('l2', 'shipping address-line2', 'text') +
+      '<div class="two">' + f('zip', 'shipping postal-code', 'text', w ? '' : ' inputmode="numeric" maxlength="5"') + f('city', 'shipping address-level2', 'text') + '</div>' +
+      (w ? '' : f('prov', 'shipping address-level1', 'text', ' maxlength="2" style="text-transform:uppercase"')) +
+      (isLetter(shipMethod) ? f('bell', 'off', 'text') : '') + f('ig', 'off', 'text') + '</form>';
+  }
+  function custRead() {
+    var o = {}; ['name', 'email', 'phone', 'l1', 'l2', 'zip', 'city', 'prov', 'bell', 'ig', 'cc'].forEach(function (k) { var el = $('#cu_' + k); if (el) o[k] = el.value; });
+    for (var k in o) cust[k] = o[k];
+    save(CUST_KEY, cust);
+  }
+  function custCheck() {                                                 // ritorna [campo, messaggio] del primo errore, oppure null
+    var c = function (k) { return String(cust[k] || '').trim(); }, w = shipMethod === 'letterworld';
+    if (c('name').split(/\s+/).length < 2) return ['name', 'e_name'];
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c('email'))) return ['email', 'e_email'];
+    if (c('phone').replace(/\D/g, '').length < 6) return ['phone', 'e_phone'];
+    if (w && !custCountry()) return ['cc', 'e_cc'];
+    if (!/\d/.test(c('l1'))) return ['l1', 'e_l1'];
+    if (w ? c('zip').length < 3 : !/^\d{5}$/.test(c('zip'))) return ['zip', w ? 'e_zipw' : 'e_zip'];
+    if (!c('city')) return ['city', 'e_city'];
+    if (!w && !/^[A-Za-z]{2}$/.test(c('prov'))) return ['prov', 'e_prov'];
+    if (isLetter(shipMethod) && !c('bell')) return ['bell', 'e_bell'];
+    return null;
+  }
+  function custPayload() {
+    var c = function (k) { return String(cust[k] || '').trim(); };
+    return { name: c('name'), email: c('email'), phone: c('phone'), l1: c('l1'), l2: c('l2'), zip: c('zip'), city: c('city'), prov: shipMethod === 'letterworld' ? '' : c('prov').toUpperCase(), cc: custCountry(), bell: isLetter(shipMethod) ? c('bell') : '', ig: c('ig') };
+  }
+  $('#cartFoot').addEventListener('input', function (e) { if (e.target.id && e.target.id.indexOf('cu_') === 0) { e.target.classList.remove('bad'); custRead(); } });
+  $('#cartFoot').addEventListener('change', function (e) { if (e.target.id && e.target.id.indexOf('cu_') === 0) { e.target.classList.remove('bad'); custRead(); } });
+
   function renderCart() {
     var n = count(), sub = subtotal();
     $('#cartCount').textContent = n; $('#tabCount').textContent = n; $('#tabTotal').textContent = money(sub);
@@ -629,6 +693,7 @@
       '<div class="sum"><span>' + esc(t('shipping')) + '</span><span>' + (cost === 0 ? esc(t('free')) : money(cost)) + '</span></div>' +
       '<div class="sum tot"><span>' + esc(t('total')) + '</span><span>' + money(tot) + '</span></div>' +
       (sub < min ? '<div class="hint">' + esc(t('min', { x: money(min) })) + '</div>' : '') +
+      custHtml() +
       '<label class="terms"><input type="checkbox" id="agree"' + (agreed ? ' checked' : '') + '><span>' + tc('read') + '</span></label>' +
       '<label class="terms"><input type="checkbox" id="agree2"' + (agreed2 ? ' checked' : '') + '><span>' + tc(isLetter(shipMethod) ? 'und_letter' : 'und') + '</span></label>' +
       '<button type="button" class="btn" id="payBtn"' + (sub < min ? ' disabled' : '') + '>' + esc(t('pay')) + '</button><div class="err" id="err" role="alert"></div>';
@@ -643,13 +708,16 @@
     if (cart.some(function (l) { return isOff(byId[l.id], l.v); })) { toast(tx('cart_off')); return; }
     var err = $('#err'), btn = $('#payBtn'); err.textContent = '';
     if (shipMethod === 'inpost' && !pickup) { err.textContent = pk('e_pick'); pickOpen = true; renderPick(); pkSmack(); var pkb = $('#pick'); if (pkb && pkb.scrollIntoView) pkb.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    custRead();
+    var ce = custCheck();
+    if (ce) { err.textContent = cu(ce[1]); pkSmack(); var bf = $('#cu_' + ce[0]); if (bf) { bf.classList.add('bad'); if (bf.scrollIntoView) bf.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { bf.focus({ preventScroll: true }); } catch (x) {} } return; }
     if (!$('#agree').checked) { err.textContent = tc('e1'); pkSmack(); return; }
     if (!$('#agree2').checked) { err.textContent = tc('e2'); pkSmack(); return; }
     if (!CFG.checkoutEndpoint) { err.textContent = t('e_unset'); return; }
     btn.disabled = true; btn.textContent = t('wait');
     fetch(CFG.checkoutEndpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: cart.map(function (l) { return { id: l.id, v: l.v, o: l.o, q: l.q }; }), shipping: shipMethod, lang: lang, consent: { read: true, understood: true, v: TERMS_V }, pickup: pickPayload() })
+      body: JSON.stringify({ items: cart.map(function (l) { return { id: l.id, v: l.v, o: l.o, q: l.q }; }), shipping: shipMethod, lang: lang, consent: { read: true, understood: true, v: TERMS_V }, pickup: pickPayload(), cust: custPayload() })
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || 'err'); return j; }); })
       .then(function (j) { window.location.href = j.url; })
       .catch(function (e) { err.textContent = t('e_fail') + (e && e.message && e.message !== 'err' ? ' (' + e.message + ')' : ''); btn.disabled = false; btn.textContent = t('pay'); loadStatus(); });   // dopo un errore rilegge lo stato (terminati, vacanza)

@@ -595,32 +595,32 @@
       name: 'Nome e cognome', email: 'Email', phone: 'Telefono', l1: 'Via e numero civico', l2: 'Scala, interno, c/o (facoltativo)',
       zip: 'CAP', city: 'Citt\u00e0', prov: 'Provincia (sigla, es. PU)', cc: 'Paese', ccPick: 'Scegli il paese', bell: 'Nome sul campanello', ig: 'Instagram (facoltativo)',
       e_name: 'Scrivi nome e cognome.', e_email: 'Email non valida.', e_phone: 'Telefono non valido.', e_l1: 'Scrivi via E numero civico.',
-      e_zip: 'CAP non valido (5 cifre).', e_zipw: 'CAP non valido.', e_city: 'Scrivi la citt\u00e0.', e_prov: 'Provincia: 2 lettere (es. PU).', e_cc: 'Scegli il paese.', e_bell: 'Scrivi il nome sul campanello.' },
+      e_zip: 'CAP non valido (5 cifre).', e_zipw: 'CAP non valido.', e_city: 'Scrivi la citt\u00e0.', e_prov: 'Provincia: 2 lettere (es. PU).', e_cc: 'Scegli il paese.', e_bell: 'Scrivi il nome sul campanello.', e_phonep: 'Scrivi il telefono con il prefisso (es. +39).' },
     en: { h: 'Your shipping details', note: 'Saved on this device for your next order.',
       name: 'Name and surname', email: 'Email', phone: 'Phone', l1: 'Street and house number', l2: 'Flat, floor, c/o (optional)',
       zip: 'Postcode', city: 'City', prov: 'Province (2 letters, e.g. PU)', cc: 'Country', ccPick: 'Choose the country', bell: 'Name on the doorbell', ig: 'Instagram (optional)',
       e_name: 'Write name and surname.', e_email: 'Email not valid.', e_phone: 'Phone not valid.', e_l1: 'Write street AND house number.',
-      e_zip: 'Postcode not valid (5 digits).', e_zipw: 'Postcode not valid.', e_city: 'Write the city.', e_prov: 'Province: 2 letters (e.g. PU).', e_cc: 'Choose the country.', e_bell: 'Write the name on the doorbell.' }
+      e_zip: 'Postcode not valid (5 digits).', e_zipw: 'Postcode not valid.', e_city: 'Write the city.', e_prov: 'Province: 2 letters (e.g. PU).', e_cc: 'Choose the country.', e_bell: 'Write the name on the doorbell.', e_phonep: 'Write the phone with the country code (e.g. +39).' }
   };
   function cu(k) { return CU_T[lang === 'en' ? 'en' : 'it'][k]; }
   (function () {                                                         // stile del modulo: sta qui per non toccare style.css
     var st = document.createElement('style');
     st.textContent = '.cust{border:2px solid var(--ink);padding:10px;margin:12px 0}.cust h4{margin:0 0 2px;font-size:.85rem}.cust .cnote{font-size:.7rem;font-weight:400;margin:0 0 8px;opacity:.75}' +
       '.cust label{display:block;font-size:.72rem;font-weight:400;margin:6px 0 0}.cust input,.cust select{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;margin-top:2px}' +
-      '.cust .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cust .bad{border-color:#c62828;outline:2px solid #c62828}';
+      '.cust .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cust .bad{border-color:#c62828;outline:2px solid #c62828}.cust .ferr{display:block;color:#c62828;font-size:.75rem;font-weight:400;margin-top:2px}.cust .ferr:empty{display:none}';
     document.head.appendChild(st);
   })();
   function custCountry() { return shipMethod === 'letterworld' ? (cust.cc && cust.cc !== 'IT' ? cust.cc : '') : 'IT'; }
   function custHtml() {
     var w = shipMethod === 'letterworld', dn = null;
     try { dn = new Intl.DisplayNames([lang === 'en' ? 'en' : 'it'], { type: 'region' }); } catch (e) {}
-    function f(id, ac, type, extra) { return '<label for="cu_' + id + '">' + esc(cu(id)) + '<input id="cu_' + id + '" name="' + ac.split(' ').pop() + '" autocomplete="' + ac + '" type="' + type + '" value="' + esc(cust[id] || '') + '"' + (extra || '') + '></label>'; }
+    function f(id, ac, type, extra) { return '<label for="cu_' + id + '">' + esc(cu(id)) + '<input id="cu_' + id + '" name="' + ac.split(' ').pop() + '" autocomplete="' + ac + '" type="' + type + '" value="' + esc(cust[id] || '') + '"' + (extra || '') + '><small class="ferr" id="fe_' + id + '"></small></label>'; }
     var opts = '<option value="">' + esc(cu('ccPick')) + '</option>' + ABROAD.map(function (c) { return { c: c, n: dn ? dn.of(c) : c }; })
       .sort(function (a, b) { return a.n.localeCompare(b.n); })
       .map(function (o) { return '<option value="' + o.c + '"' + (custCountry() === o.c ? ' selected' : '') + '>' + esc(o.n) + '</option>'; }).join('');
-    return '<form class="cust" id="custF" autocomplete="on" onsubmit="return false"><h4>' + esc(cu('h')) + '</h4><p class="cnote">' + esc(cu('note')) + '</p>' +
-      f('name', 'shipping name', 'text') + f('email', 'email', 'email', ' inputmode="email"') + f('phone', 'shipping tel', 'tel', ' inputmode="tel"') +
-      (w ? '<label for="cu_cc">' + esc(cu('cc')) + '<select id="cu_cc" name="country" autocomplete="shipping country">' + opts + '</select></label>' : '') +
+    return '<form class="cust" id="custF" autocomplete="on" novalidate onsubmit="return false"><h4>' + esc(cu('h')) + '</h4><p class="cnote">' + esc(cu('note')) + '</p>' +
+      f('name', 'shipping name', 'text') + f('email', 'email', 'email', ' inputmode="email"') + f('phone', 'shipping tel', 'tel', ' inputmode="tel" placeholder="' + (w ? '+44 7700 900123' : '+39 333 1234567') + '"') +
+      (w ? '<label for="cu_cc">' + esc(cu('cc')) + '<select id="cu_cc" name="country" autocomplete="shipping country">' + opts + '</select><small class="ferr" id="fe_cc"></small></label>' : '') +
       f('l1', 'shipping address-line1', 'text') + f('l2', 'shipping address-line2', 'text') +
       '<div class="two">' + f('zip', 'shipping postal-code', 'text', w ? '' : ' inputmode="numeric" maxlength="5"') + f('city', 'shipping address-level2', 'text') + '</div>' +
       (w ? '' : '<ul class="pk-sug" id="cusug"></ul>') +
@@ -657,19 +657,37 @@
     }
     if (sg && sg !== cust.prov) { cust.prov = sg; if (el) { el.value = sg; el.classList.remove('bad'); } save(CUST_KEY, cust); }
   }
+  function phoneNorm() {                                                // 00.. -> +..; numero italiano senza prefisso -> +39
+    var el = $('#cu_phone'), v = String(cust.phone || '').trim(); if (!v) return;
+    var n = v;
+    if (/^00\d/.test(n)) n = '+' + n.slice(2);
+    else if (n.charAt(0) !== '+' && shipMethod !== 'letterworld' && /^[03]/.test(n.replace(/[^\d]/g, ''))) n = '+39 ' + n;
+    if (n !== v) { cust.phone = n; if (el) el.value = n; save(CUST_KEY, cust); }
+  }
+  function fieldErr(k) {                                                 // chiave del messaggio d'errore del campo, oppure ''
+    var c = function (x) { return String(cust[x] || '').trim(); }, w = shipMethod === 'letterworld';
+    if (k === 'name') return c('name').split(/\s+/).length < 2 ? 'e_name' : '';
+    if (k === 'email') return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c('email')) ? '' : 'e_email';
+    if (k === 'phone') return c('phone').replace(/\D/g, '').length < 6 ? 'e_phone' : (/^\+\d/.test(c('phone')) ? '' : 'e_phonep');
+    if (k === 'cc') return w && !custCountry() ? 'e_cc' : '';
+    if (k === 'l1') return /\d/.test(c('l1')) ? '' : 'e_l1';
+    if (k === 'zip') return (w ? c('zip').length < 3 : !/^\d{5}$/.test(c('zip'))) ? (w ? 'e_zipw' : 'e_zip') : '';
+    if (k === 'city') return c('city') ? '' : 'e_city';
+    if (k === 'prov') return w || PROV[c('prov').toUpperCase()] ? '' : 'e_prov';
+    if (k === 'bell') return isLetter(shipMethod) && !c('bell') ? 'e_bell' : '';
+    return '';
+  }
+  function fieldShow(k, key) { var el = $('#cu_' + k), m = $('#fe_' + k); if (el) el.classList[key ? 'add' : 'remove']('bad'); if (m) m.textContent = key ? cu(key) : ''; }
   function custCheck() {                                                 // ritorna [campo, messaggio] del primo errore, oppure null
-    var c = function (k) { return String(cust[k] || '').trim(); }, w = shipMethod === 'letterworld';
-    if (c('name').split(/\s+/).length < 2) return ['name', 'e_name'];
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c('email'))) return ['email', 'e_email'];
-    if (c('phone').replace(/\D/g, '').length < 6) return ['phone', 'e_phone'];
-    if (w && !custCountry()) return ['cc', 'e_cc'];
-    if (!/\d/.test(c('l1'))) return ['l1', 'e_l1'];
-    if (w ? c('zip').length < 3 : !/^\d{5}$/.test(c('zip'))) return ['zip', w ? 'e_zipw' : 'e_zip'];
-    if (!c('city')) return ['city', 'e_city'];
-    if (!w && !PROV[c('prov').toUpperCase()]) return ['prov', 'e_prov'];
-    if (isLetter(shipMethod) && !c('bell')) return ['bell', 'e_bell'];
+    var order = ['name', 'email', 'phone', 'cc', 'l1', 'zip', 'city', 'prov', 'bell'];
+    for (var i = 0; i < order.length; i++) { var e = fieldErr(order[i]); if (e) return [order[i], e]; }
     return null;
   }
+  $('#cartFoot').addEventListener('focusout', function (e) {             // appena esci dal campo: errore sotto il campo (se hai scritto qualcosa)
+    var id = e.target.id || ''; if (id.indexOf('cu_') !== 0) return;
+    var k = id.slice(3); custRead(); if (k === 'phone') phoneNorm();
+    if (String(cust[k] || '').trim()) fieldShow(k, fieldErr(k)); else fieldShow(k, '');
+  });
   function custPayload() {
     var c = function (k) { return String(cust[k] || '').trim(); };
     return { name: c('name'), email: c('email'), phone: c('phone'), l1: c('l1'), l2: c('l2'), zip: c('zip'), city: c('city'), prov: shipMethod === 'letterworld' ? '' : c('prov').toUpperCase(), cc: custCountry(), bell: isLetter(shipMethod) ? c('bell') : '', ig: c('ig') };
@@ -742,7 +760,7 @@
   });
   $('#cartFoot').addEventListener('input', function (e) {
     if (!e.target.id || e.target.id.indexOf('cu_') !== 0) return;
-    e.target.classList.remove('bad'); custRead();
+    e.target.classList.remove('bad'); var fm = $('#fe_' + e.target.id.slice(3)); if (fm) fm.textContent = ''; custRead();
     if (shipMethod === 'letterworld') return;
     if (e.target.id === 'cu_city') capLoad(function () { cuShow(cuSugCity(cust.city), 'city'); });
     else if (e.target.id === 'cu_zip') capLoad(cuZipTyped);
@@ -799,7 +817,8 @@
     $$('input[name=ship]', foot).forEach(function (r) { r.addEventListener('change', function () { shipMethod = r.value; agreed2 = false; save(SHIP_KEY, shipMethod); renderCart(); }); });
     $('#agree').addEventListener('change', function (e) { agreed = e.target.checked; });
     $('#agree2').addEventListener('change', function (e) { agreed2 = e.target.checked; });
-    $('#payBtn').addEventListener('click', checkout); if (shipMethod === 'inpost') renderPick();
+    $('#payBtn').addEventListener('click', function () { var fm = $('#custF'); if (fm && fm.requestSubmit) fm.requestSubmit(); else checkout(); });
+    var cf = $('#custF'); if (cf) cf.addEventListener('submit', function (e) { e.preventDefault(); checkout(); }); if (shipMethod === 'inpost') renderPick();
   }
 
   function checkout() {
@@ -807,9 +826,9 @@
     if (cart.some(function (l) { return isOff(byId[l.id], l.v); })) { toast(tx('cart_off')); return; }
     var err = $('#err'), btn = $('#payBtn'); err.textContent = '';
     if (shipMethod === 'inpost' && !pickup) { err.textContent = pk('e_pick'); pickOpen = true; renderPick(); pkSmack(); var pkb = $('#pick'); if (pkb && pkb.scrollIntoView) pkb.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    custRead(); provFix();
+    custRead(); provFix(); phoneNorm();
     var ce = custCheck();
-    if (ce) { err.textContent = cu(ce[1]); pkSmack(); var bf = $('#cu_' + ce[0]); if (bf) { bf.classList.add('bad'); if (bf.scrollIntoView) bf.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { bf.focus({ preventScroll: true }); } catch (x) {} } return; }
+    if (ce) { err.textContent = cu(ce[1]); fieldShow(ce[0], ce[1]); pkSmack(); var bf = $('#cu_' + ce[0]); if (bf) { bf.classList.add('bad'); if (bf.scrollIntoView) bf.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { bf.focus({ preventScroll: true }); } catch (x) {} } return; }
     if (!$('#agree').checked) { err.textContent = tc('e1'); pkSmack(); return; }
     if (!$('#agree2').checked) { err.textContent = tc('e2'); pkSmack(); return; }
     if (!CFG.checkoutEndpoint) { err.textContent = t('e_unset'); return; }

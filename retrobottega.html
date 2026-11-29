@@ -132,6 +132,9 @@ a.ig{color:#b6ff00}
 .stk.lowi{width:62px;color:#9a9a94}.stk.lowx{border-color:#ffb000;color:#ffb000}
 .rubp{border:2px solid #b6ff00;padding:12px;margin-bottom:12px}.rubr{display:grid;grid-template-columns:1fr 64px auto;gap:6px;align-items:center;border-bottom:1px solid #2a2a2a;padding:6px 0;font-size:14px}.rubr small{display:block;color:#9a9a94;font-size:12px}.rubr .small{margin:0}
 .fmtr{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.fmtr .chip{height:38px;font-size:13px}.fmtr .chip.sel{background:#7ab8ff;border-color:#7ab8ff;color:#0b0b0b}
+/* v62: pezzi a blocchi */
+.massa{border:2px solid var(--acid,#b6ff00);padding:12px;margin:12px 0}.massa .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.selc{width:26px;height:26px;flex:none;accent-color:#b6ff00;margin-right:8px;cursor:pointer}.item.selp{outline:2px solid #b6ff00;outline-offset:4px}
 </style>
 </head>
 <body>
@@ -258,13 +261,13 @@ a.ig{color:#b6ff00}
     }
     var hp = isHid(p.id), pr = (st.pre || {})[p.id] || '';
     var sub = esc(cats[p.cat] || '') + ' · ' + (hp ? 'NASCOSTO · ' : '') + (pr ? 'PREORDINE dal ' + esc(pr) + ' · ' : '') + (catOff(p.cat) ? 'SEZIONE SPENTA · ' : '') + (o ? 'ESAURITO' : (p.variants ? n + ' su ' + p.variants.length + ' disponibili' : 'disponibile'));
-    return '<div class="item' + (o ? ' offp' : '') + (hp ? ' hidp' : '') + '"><div class="row"><div class="th">' + esc(initials(p.name)) +
+    return '<div class="item' + (o ? ' offp' : '') + (hp ? ' hidp' : '') + (selez[p.id] ? ' selp' : '') + '"><div class="row"><input type="checkbox" class="selc" data-sel="' + esc(p.id) + '"' + (selez[p.id] ? ' checked' : '') + ' aria-label="Spunta per i pezzi a blocchi"><div class="th">' + esc(initials(p.name)) +
       '<img alt="" src="img/prodotti/' + p.id + '.jpg" onerror="if(this.dataset.t){this.style.display=\'none\'}else{this.dataset.t=1;this.src=this.src.replace(\'.jpg\',\'.png\')}"></div>' +
       '<div class="nm">' + esc(p.name) + '<small>' + sub + '</small></div>' + sw(!o, p.id, p.name + (o ? ' esaurito' : ' disponibile')) + '</div>' + (p.variants ? vs : '<div class="vars"><span class="vs"><label class="lbl">Pezzi</label>' + stkInput(p.id) + lowInput(p.id) + '</span></div>') +
       '<div class="ptools"><button type="button" class="small' + (hp ? ' hidb' : '') + '" data-hide="' + esc(p.id) + '">' + (hp ? '🚫 Nascosto: mostra' : '👁 Nascondi dal sito') + '</button>' +
       '<label class="lbl">Preordine, spedisco dal</label><input class="fld prei" data-pre="' + esc(p.id) + '" maxlength="40" placeholder="es. 15 dicembre" value="' + esc(pr) + '"></div></div>';
   }
-  function render() {
+  function renderAll() {
     var nOff = C.products.filter(function (p) { return off(p.id); }).length, nAny = C.products.filter(anyOff).length;
     $('#top').innerHTML = '<section class="card' + (st.closed ? ' closed' : '') + '"><div><div class="lbl">Negozio</div><div class="big">' + (st.closed ? 'IN VACANZA' : 'APERTO') +
       '</div><div class="sub">' + (st.closed ? 'Spegni l’interruttore per riaprire' : (C.products.length - nOff) + ' disponibili · ' + nOff + ' esauriti') + '</div></div>' +
@@ -287,6 +290,55 @@ a.ig{color:#b6ff00}
     $('#list').innerHTML = l.length ? l.map(row).join('') : '<p class="sub" style="margin-top:14px">Nessun prodotto.</p>';
     $('#bulk').innerHTML = '<button type="button" class="chip" data-bulk="all">Riaccendi tutto (anche le sezioni)</button>';
   }
+  // v62: ridisegnare la lista dopo un salvataggio faceva perdere il clic sulla casella successiva (andava ricliccata).
+  // Ora la casella in cui stai scrivendo resta attiva, con quello che hai gia' scritto.
+  function render() {
+    var a = document.activeElement, at = null, ak = null, av = null, pos = null;
+    if (a && a.getAttribute) ['data-s', 'data-low', 'data-pre'].forEach(function (x) { if (!at && a.hasAttribute(x)) { at = x; ak = a.getAttribute(x); av = a.value; try { pos = a.selectionStart; } catch (e) {} } });
+    renderAll(); renderMassa();
+    if (!at) return;
+    var n = document.querySelector('[' + at + '="' + (window.CSS && CSS.escape ? CSS.escape(ak) : ak) + '"]');
+    if (!n) return;
+    if (n.value !== av) n.value = av;
+    n.focus({ preventScroll: true });
+    try { if (pos != null) n.setSelectionRange(pos, pos); } catch (e) {}
+  }
+  // v62: quantita' a blocchi - spunti gli adesivi e dai a tutti lo stesso numero di pezzi (anche tutte le varianti)
+  var selez = {};
+  function renderMassa() {
+    var box = $('#massa');
+    if (!box) { box = document.createElement('div'); box.id = 'massa'; var l0 = $('#list'); l0.parentNode.insertBefore(box, l0); }
+    var n = Object.keys(selez).length;
+    box.innerHTML = '<section class="massa"><div class="lbl">Pezzi a blocchi: spunta i prodotti qui sotto, scrivi i pezzi e premi Applica</div>' +
+      '<div class="mrow"><input id="mqta" class="fld" inputmode="numeric" placeholder="es. 500" style="width:120px">' +
+      '<button type="button" class="btn small" data-massa="apply"' + (n ? '' : ' disabled') + '>Applica a ' + n + ' prodott' + (n === 1 ? 'o' : 'i') + '</button>' +
+      '<button type="button" class="chip" data-massa="all">Spunta tutti quelli in lista</button>' +
+      '<button type="button" class="chip" data-massa="none">Togli le spunte</button></div>' +
+      '<div class="sub">Vale per tutte le varianti del prodotto. Si sovrascrive il numero che c\'era.</div></section>';
+  }
+  function applyMassa() {
+    var v = String(($('#mqta') || {}).value || '').trim(), num = Math.floor(Number(v));
+    if (v === '' || !(num >= 0 && num <= 99999)) { setStat('Scrivi quanti pezzi (da 0 a 99999)', true); return; }
+    var ids = Object.keys(selez); if (!ids.length) { setStat('Nessun prodotto spuntato', true); return; }
+    var next = {}, x, keys = 0; for (x in stockMap) next[x] = stockMap[x];
+    C.products.forEach(function (p) { if (!selez[p.id]) return; keysOf(p).forEach(function (k) { next[k.k] = num; keys++; }); });
+    if (!confirm('Metto ' + num + ' pezzi a ' + ids.length + ' prodotti (' + keys + ' caselle). Va bene?')) return;
+    setStat('Salvataggio\u2026');
+    oapi('POST', '/admin/stock', { stock: next }).then(function (j) { stockMap = j.stock || {}; if (j.off) st.off = j.off; selez = {}; render(); setStat('Salvato: ' + num + ' pezzi a ' + ids.length + ' prodotti \u00b7 ' + hhmm()); })
+      .catch(function (e) { setStat('NON salvato: ' + e.message, true); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-massa]'); if (!b) return;
+    var a = b.getAttribute('data-massa');
+    if (a === 'apply') applyMassa();
+    if (a === 'all') { visible().forEach(function (p) { selez[p.id] = 1; }); var q0 = ($('#mqta') || {}).value; render(); if ($('#mqta')) $('#mqta').value = q0 || ''; }
+    if (a === 'none') { selez = {}; render(); }
+  });
+  document.addEventListener('change', function (e) {
+    var c = e.target; if (!c.hasAttribute || !c.hasAttribute('data-sel')) return;
+    if (c.checked) selez[c.getAttribute('data-sel')] = 1; else delete selez[c.getAttribute('data-sel')];
+    var q0 = ($('#mqta') || {}).value; renderMassa(); if ($('#mqta')) $('#mqta').value = q0 || '';
+  });
   function preview() { var e = $('#pvt'); if (e) e.textContent = st.msg || (st.mode === 'open' ? 'Siamo in vacanza: puoi ordinare, spediamo dal ' + (st.back || '…') + '.' : 'Siamo in vacanza! Torniamo presto.'); }
 
   // ---- azioni ----

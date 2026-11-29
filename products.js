@@ -1803,6 +1803,56 @@ window.CATALOG = {
   {
    "tags": [],
    "letter": true,
+   "id": "schede-pvc",
+   "name": "Schede in PVC",
+   "cat": "schede",
+   "desc": [
+    "Spessore bancomat, stampate fronte e retro.",
+    "Bank-card thickness, printed on both sides."
+   ],
+   "variants": [
+    {
+     "it": "Chilata",
+     "en": "Chilata"
+    },
+    {
+     "it": "La indovino con una",
+     "en": "La indovino con una"
+    },
+    {
+     "it": "Raglione Marche",
+     "en": "Raglione Marche"
+    },
+    {
+     "it": "Settebello",
+     "en": "Settebello"
+    },
+    {
+     "it": "Ogni luogo ha le sue posate",
+     "en": "Ogni luogo ha le sue posate"
+    },
+    {
+     "it": "Trittico",
+     "en": "Trittico"
+    },
+    {
+     "it": "Zarilandia",
+     "en": "Zarilandia"
+    }
+   ],
+   "options": [
+    {
+     "l": [
+      "Singola",
+      "Single"
+     ],
+     "price": 1
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": true,
    "id": "scheda-porche-madonne",
    "name": "Scheda Porche madonne",
    "cat": "schede",

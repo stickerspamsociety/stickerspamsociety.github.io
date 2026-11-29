@@ -1,4 +1,5 @@
-/* ragliatelle.js  (v1, 29/11/2026) - "Le Ragliatelle di nonna Pina" in fondo alla sezione Schede e santini.
+/* ragliatelle.js  (v2, 29/11/2026) - v2: le 7 schede in PVC portano al prodotto "Schede in PVC" con il disegno gia' scelto.
+   v1 - "Le Ragliatelle di nonna Pina" in fondo alla sezione Schede e santini.
    E' la v26 approvata dall'utente (farina, movimento, logo, mattarello grande) SENZA MUSICA (decisione 29/11).
    11 schede: si sceglie dalla miniatura, il tasto "Gira" usa l'altra faccia. Se la scheda e' in vendita, sotto c'e'
    il nome che porta alla sua scheda prodotto. Sul telefono il tagliere si attiva con un tocco (cosi' la pagina
@@ -8,10 +9,11 @@
 (function () {
   'use strict';
   var DIR = 'img/ragliatelle/', DS = DIR + 'schede/';
-  var SCHEDE = [                                                        // [file, prodotto in vendita (o '')]
+  var SCHEDE = [                                                        // [file, prodotto in vendita, variante]
     ['porche', 'scheda-porche-madonne'], ['belcolpo', 'schede-coppia-bel-colpo'], ['raglioni', 'schede-coppia-migliori-raglioni'],
-    ['elettorale', 'tessera-non-elettorale'], ['chilata', ''], ['laindovino', ''], ['marche', ''], ['settebello', ''],
-    ['tavola', ''], ['trittico', ''], ['zaria', '']
+    ['elettorale', 'tessera-non-elettorale'], ['chilata', 'schede-pvc', 'Chilata'], ['laindovino', 'schede-pvc', 'La indovino con una'],
+    ['marche', 'schede-pvc', 'Raglione Marche'], ['settebello', 'schede-pvc', 'Settebello'], ['tavola', 'schede-pvc', 'Ogni luogo ha le sue posate'],
+    ['trittico', 'schede-pvc', 'Trittico'], ['zaria', 'schede-pvc', 'Zarilandia']
   ];
   var TX = { it: { gira: 'Gira', farina: 'Rimetti la farina', tocca: 'Fai le Ragliatelle come da tradizione' },
              en: { gira: 'Flip', farina: 'Put the flour back', tocca: 'Make Ragliatelle the traditional way' } };
@@ -246,8 +248,14 @@
     var th = box.querySelector('.rg-th'), cache = {};
     function img(nome, f) { var k = nome + '-' + f; return cache[k] || (cache[k] = carica(DS + k + '.webp')); }
     function link() {
-      var a = box.querySelector('.rg-link'), id = SCHEDE[cur][1], n = id && pname(id);
-      a.textContent = n ? '→ ' + n : ''; a.onclick = n ? function () { var c = document.querySelector('article.card[data-id="' + id + '"]'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } : null;
+      var a = box.querySelector('.rg-link'), id = SCHEDE[cur][1], vr = SCHEDE[cur][2], n = id && pname(id);
+      a.textContent = n ? '→ ' + n + (vr ? ' · ' + vr : '') : '';
+      a.onclick = n ? function () {
+        var c = document.querySelector('article.card[data-id="' + id + '"]'); if (!c) return;
+        var sv = vr && c.querySelector('.sel-v');                       // sceglie gia' il disegno giusto nella scheda prodotto
+        if (sv) { [].forEach.call(sv.options, function (o) { if (o.textContent.indexOf(vr) === 0) sv.value = o.value; }); sv.dispatchEvent(new Event('change')); }
+        c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      } : null;
     }
     function scegli(i, f) {
       cur = i; faccia = f || 'a'; cardImg = img(SCHEDE[i][0], faccia);

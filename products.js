@@ -103,24 +103,13 @@ window.CATALOG = {
    ]
   },
   {
-   "id": "cartine",
-   "it": [
-    "Cartine e filtrini",
-    "Linea Elements."
-   ],
-   "en": [
-    "Papers & filters",
-    "Elements line."
-   ]
-  },
-  {
    "id": "manifesti",
    "it": [
-    "Manifesti 70x100",
+    "Manifesti",
     "Disponibili anche personalizzati e fluorescenti."
    ],
    "en": [
-    "Posters 70x100",
+    "Posters",
     "Also available custom and fluorescent."
    ]
   },
@@ -2356,7 +2345,7 @@ window.CATALOG = {
    "letter": false,
    "id": "elements-box-cartine",
    "name": "Box cartine Elements",
-   "cat": "cartine",
+   "cat": "merch",
    "desc": [
     "Ogni box contiene 50 unità.",
     "Each box contains 50 units."
@@ -2376,7 +2365,7 @@ window.CATALOG = {
    "letter": false,
    "id": "elements-box-filtrini",
    "name": "Box filtrini Elements",
-   "cat": "cartine",
+   "cat": "merch",
    "desc": [
     "Ogni box contiene 50 unità.",
     "Each box contains 50 units."
@@ -2396,7 +2385,7 @@ window.CATALOG = {
    "letter": false,
    "id": "elements-box-cartine-corte",
    "name": "Box cartine corte Elements",
-   "cat": "cartine",
+   "cat": "merch",
    "desc": [
     "Ogni box contiene 50 unità.",
     "Each box contains 50 units."
@@ -2416,7 +2405,7 @@ window.CATALOG = {
    "letter": false,
    "id": "elements-box-jilter",
    "name": "Box Jilter Elements",
-   "cat": "cartine",
+   "cat": "merch",
    "desc": [
     "Ogni box contiene 50 unità.",
     "Each box contains 50 units."
@@ -2796,6 +2785,10 @@ window.CATALOG = {
      ],
      "price": 10
     }
+   ],
+   "desc": [
+    "Per i colleghi che stanno in cassa 8 ore e non smascellano.",
+    "For the colleagues stuck at the till for 8 hours without gurning."
    ]
   },
   {

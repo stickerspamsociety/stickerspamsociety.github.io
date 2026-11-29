@@ -1,4 +1,5 @@
-/* muro-manifesti.js  (v2, 29/11/2026) - v2: schede dei manifesti in fila, si scorrono col dito (telefono) o con le frecce (computer).
+/* muro-manifesti.js  (v3, 29/11/2026) - v3: Croccantini e Sticker Spam Society grandi da soli sopra la fila; il muro non passa piu' sopra al menu.
+   v2: v2: schede dei manifesti in fila, si scorrono col dito (telefono) o con le frecce (computer).
    v1 - animazione di ingresso della sezione Manifesti: "il muro dell'attacchino".
    Sotto il titolo della sezione compare un muro di cemento; quando entra nello schermo i manifesti si attaccano uno
    dopo l'altro (prima piano, poi sempre piu' veloci), con la pennellata di colla; per ultimo Croccantini al centro,
@@ -14,7 +15,7 @@
   if (big) { ids = ids.filter(function (id) { return id !== big; }); ids.push(big); }   // il canile per ultimo, grande al centro
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var css = '.muro{position:relative;margin:6px 0 18px;height:var(--h,560px);overflow:hidden;background:#6d6c68;border-top:3px solid var(--ink,#0b0b0b);border-bottom:3px solid var(--ink,#0b0b0b)}' +
+  var css = '.muro{position:relative;isolation:isolate;z-index:0;margin:6px 0 18px;height:var(--h,560px);overflow:hidden;background:#6d6c68;border-top:3px solid var(--ink,#0b0b0b);border-bottom:3px solid var(--ink,#0b0b0b)}' +
     '.muro canvas{position:absolute;inset:0;width:100%;height:100%}' +
     '.muro .ombra{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0) 40%,rgba(0,0,0,.45) 100%);z-index:90}' +
     '.muro.botta{animation:mbotta .16s ease-out}@keyframes mbotta{0%{transform:none}30%{transform:translate(1px,2px)}60%{transform:translate(-1px,-1px)}100%{transform:none}}' +
@@ -28,13 +29,14 @@
     '@keyframes mcolla{0%{opacity:0;background-position:120% 0}15%{opacity:1}100%{opacity:0;background-position:-40% 0}}' +
     '.muro .mf.big{z-index:80!important}.muro .ad{position:absolute;opacity:0;z-index:85;pointer-events:none}' +
     '.muro .ad.su{animation:madesivo .5s cubic-bezier(.2,1.6,.4,1) forwards}@keyframes madesivo{0%{opacity:0;transform:scale(2.4) rotate(calc(var(--r) * 3))}60%{opacity:1}100%{opacity:1;transform:scale(1) rotate(var(--r))}}' +
-    '#manifesti .grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding:4px 2px 14px;overscroll-behavior-x:contain;scrollbar-width:thin}' +
-    '#manifesti .grid{gap:10px}#manifesti .grid>article.card{flex:0 0 calc((100% - 10px)/2.15);scroll-snap-align:start;opacity:1;transform:none}' +
-    '@media(min-width:700px){#manifesti .grid>article.card{flex-basis:calc((100% - 30px)/4.2)}}@media(min-width:1100px){#manifesti .grid>article.card{flex-basis:calc((100% - 50px)/6.2)}}' +
-    '#manifesti .grid .card .body{padding:8px}#manifesti .grid .card h3{font-size:.85rem;margin:0 0 6px}#manifesti .grid .card select{font-size:.75rem;padding:5px}' +
-    '#manifesti .grid .card .mf-n,#manifesti .grid .card .mf-c{font-size:.7rem;line-height:1.3}#manifesti .grid .card .buy{flex-wrap:wrap;gap:6px}' +
-    '#manifesti .grid .card .price{font-size:.85rem}#manifesti .grid .card .add{font-size:.7rem;padding:6px 8px}' +
-    '#manifesti .body-manifesti{position:relative}' +
+    '#manifesti .grid.mf-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding:4px 2px 14px;overscroll-behavior-x:contain;scrollbar-width:thin}' +
+    '#manifesti .grid.mf-row{gap:10px}#manifesti .grid.mf-row>article.card{flex:0 0 calc((100% - 10px)/2.15);scroll-snap-align:start;opacity:1;transform:none}' +
+    '@media(min-width:700px){#manifesti .grid.mf-row>article.card{flex-basis:calc((100% - 30px)/4.2)}}@media(min-width:1100px){#manifesti .grid.mf-row>article.card{flex-basis:calc((100% - 50px)/6.2)}}' +
+    '#manifesti .mf-row .card .body{padding:8px}#manifesti .mf-row .card h3{font-size:.85rem;margin:0 0 6px}#manifesti .mf-row .card select{font-size:.75rem;padding:5px}' +
+    '#manifesti .mf-row .card .mf-n{font-size:.7rem;line-height:1.3}#manifesti .mf-row .card .buy{flex-wrap:wrap;gap:6px}' +
+    '#manifesti .mf-row .card .price{font-size:.85rem}#manifesti .mf-row .card .add{font-size:.7rem;padding:6px 8px}' +
+    '#manifesti .mf-top{margin-bottom:18px}.mf-wrap{position:relative}' +
+    
     '.mf-fr{position:absolute;top:38%;z-index:5;width:48px;height:48px;border:2px solid var(--ink,#0b0b0b);background:var(--acid,#b6ff00);color:#000;font:700 24px/1 sans-serif;cursor:pointer;display:none}' +
     '.mf-fr.sx{left:-6px}.mf-fr.dx{right:-6px}.mf-fr[disabled]{opacity:.25;cursor:default}' +
     '@media (pointer:fine){.mf-fr{display:block}}' +
@@ -105,9 +107,15 @@
     });
     t += 900; ads.forEach(function (a, k) { timers.push(setTimeout(function () { a.classList.add('su'); }, t + k * 260)); });
   }
+  var TOP = ['manifesto-croccantini-canile', 'manifesto-slap-hits'];   // i due importanti: grandi, da soli, sopra la fila
   function arrows(sec) {                                                  // frecce sul computer (sul telefono si scorre col dito)
-    var host = sec.querySelector('.body-manifesti'), g = host && host.querySelector('.grid');
+    var host = sec.querySelector('.body-manifesti'), g = host && host.querySelector('.grid:not(.mf-top)');
     if (!g || host.querySelector('.mf-fr')) return;
+    var top = document.createElement('div'); top.className = 'grid mf-top';
+    TOP.forEach(function (id) { var c = g.querySelector('article.card[data-id="' + id + '"]'); if (c) top.appendChild(c); });
+    if (top.children.length) host.insertBefore(top, g);
+    g.classList.add('mf-row');
+    var wrap = document.createElement('div'); wrap.className = 'mf-wrap'; host.insertBefore(wrap, g); wrap.appendChild(g); host = wrap;
     function step() { return Math.max(200, g.clientWidth * .8); }
     var sx = document.createElement('button'), dx = document.createElement('button');
     sx.type = dx.type = 'button'; sx.className = 'mf-fr sx'; dx.className = 'mf-fr dx'; sx.textContent = '‹'; dx.textContent = '›';

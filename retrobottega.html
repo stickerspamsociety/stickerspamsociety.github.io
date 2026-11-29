@@ -515,7 +515,7 @@ a.ig{color:#b6ff00}
       (o.method === 'brt' || o.method === 'inpost' ? '<div class="fmtr"><span class="lbl">Pacco</span>' + ['s', 'm', 'l'].map(function (f) { return '<button type="button" class="chip' + (o.fmt === f ? ' sel' : '') + '" data-fmt="' + f + '" data-oid="' + o.id + '">' + FMT[f].n + ' ' + FMT[f].kg + ' kg</button>'; }).join('') + '</div>' : '') +
       (o.method === 'brt' ? '<button type="button" class="small" data-pkcsv="' + o.id + '" style="margin-top:8px">⬇ CSV Packlink di questo ordine</button>' : '') +
       (o.method === 'inpost' ? inpostBox(o) : '') +
-      '<div class="rst"><button type="button" class="small" data-restock="' + o.id + '" title="Rimborsato, pacco tornato indietro o rifiutato: rimette i pezzi di questo ordine nel magazzino (una volta sola)">↩ Rimetti in magazzino</button></div>' +
+      '<div class="rst"><button type="button" class="small" data-restock="' + o.id + '" title="Rimborsato, pacco tornato indietro o rifiutato: rimette i pezzi di questo ordine nel magazzino (una volta sola)">📦 Rimetti in magazzino</button></div>' +
       '<div class="meta2"><input class="fld" data-note="' + o.id + '" maxlength="500" placeholder="Nota interna (solo tu)" value="' + esc(o.note) + '"><input class="fld" data-tag="' + o.id + '" maxlength="40" placeholder="Etichetta" value="' + esc(o.tag) + '"></div>' +
       '</div>';
   }
@@ -543,6 +543,7 @@ a.ig{color:#b6ff00}
                                           : '<button type="button" class="small" data-mail="ship" data-oid="' + o.id + '">✉ Manda email spedizione</button><button type="button" class="small" data-done="ship" data-oid="' + o.id + '">✓ Già mandata</button>') +
       '<button type="button" class="small" data-st="delivered" data-oid="' + o.id + '">Consegnato</button>';
     if (o.st === 'shipped' || o.st === 'delivered') acts += '<button type="button" class="small" data-st="packed" data-oid="' + o.id + '" title="Rimetti tra gli ordini da fare">↩</button>';
+    acts += '<button type="button" class="small" data-restock="' + o.id + '" title="Rimborsato, pacco tornato indietro o rifiutato: rimette i pezzi nel magazzino (una volta sola)">📦 Rimetti in magazzino</button>';   // v64: anche su spediti, consegnati, annullati
     if (o.st === 'cancelled') acts += '<a class="small ig" style="display:inline-flex;align-items:center;padding:0 10px;border:2px solid #3a3a37" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Stripe ↗</a>';
     var needCar = o.method === 'brt' && !o.car;          // BRT/SDA senza corriere scelto: menu per sceglierlo
     return '<div class="orow" data-id="' + o.id + '"><div><b>#' + code(o) + '</b> ' + esc(o.name || '') + (o.addr.city ? ' — ' + esc(o.addr.city) : '') + badges(o) +

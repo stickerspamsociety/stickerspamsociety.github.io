@@ -1,4 +1,7 @@
-/* fx.js - tubini v3: il tubino si allinea (anche se la foto e' storta), scende con l'estremita'
+/* fx.js - tubini v3.1 (29/11/2026): sul computer, passando col mouse, l'effetto "ingrandisci al passaggio" delle schede
+   (transizione CSS sulla foto) si mescolava all'animazione e in Firefox i tubini restavano storti o capovolti.
+   Ora sulle schede tubino la foto non ha piu' quella transizione: l'animazione e' la stessa del telefono.
+   v3: il tubino si allinea (anche se la foto e' storta), scende con l'estremita'
    NON metallica e aspira una striscia sottile di farina */
 (function () {
   // ===== REGOLAZIONI =====
@@ -22,6 +25,7 @@
   st.textContent =
     '.fx-pile{position:absolute;z-index:2;pointer-events:none;background:#efe8d6;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.2);opacity:0}' +
     '.fx-floor{position:absolute;left:6%;right:6%;height:0;border-top:2px solid #111;z-index:1;pointer-events:none;opacity:0}' +
+    '.card[data-id^="tubin"] .ph img{transition:none!important}.card[data-id^="tubin"]:hover .ph img{transform:none}' +
     '.fx-g{position:absolute;z-index:3;width:5px;height:5px;margin:-2px 0 0 -2px;border-radius:50%;background:#efe8d6;box-shadow:0 0 0 1px rgba(0,0,0,.25);opacity:0;pointer-events:none}';
   document.head.appendChild(st);
 

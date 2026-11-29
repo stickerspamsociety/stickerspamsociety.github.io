@@ -209,16 +209,17 @@
     if (p.variants) { vi = 0; for (var vv = 0; vv < p.variants.length; vv++) if (!isHidden(p, vv)) { vi = vv; break; } }   // prima variante non nascosta
     var opts = '';
     if (p.options.length > 1) {
-      opts = '<select class="sel-o" aria-label="Opzione">' + p.options.map(function (o, i) { return '<option value="' + i + '">' + esc(olabel(p, i)) + ' – ' + money(o.price) + '</option>'; }).join('') + '</select>';
+      opts = '<select class="sel-o" aria-label="Opzione">' + p.options.map(function (o, i) { return '<option value="' + i + '">' + esc(olabel(p, i)) + (p.poster ? '' : ' – ' + money(o.price)) + '</option>'; }).join('') + '</select>';
     }
     var vars = '';
     if (p.variants) vars = '<select class="sel-v" aria-label="Variante">' + p.variants.map(function (v, i) { return isHidden(p, i) ? '' : '<option value="' + i + '">' + esc(v[lang] || v.it) + (isOff(p, i) ? ' - ' + esc(tx('soldout_s')) : '') + '</option>'; }).join('') + '</select>';
     card.innerHTML =
       '<div class="ph">' + badgeFor(p) + '<img alt="" loading="lazy"><div class="fallback">' + esc(pname(p)) + '</div></div>' +
       '<div class="body"><h3>' + esc(pname(p)) + '</h3>' + (pdesc(p) ? '<p class="d">' + esc(pdesc(p)) + '</p>' : '') + '<p class="d pre-l" hidden></p>' + (p.canile && shopSt.canile ? '<p class="d mf-c">' + esc(mf('count', { n: shopSt.canile })) + '</p>' : '') + vars + opts +
+      (p.poster ? '<p class="d mf-n" style="margin:8px 0 0">' + esc(mf('pn', { x: money(p.options[0].price) })) + '</p>' : '') +
       '<div class="buy"><span class="price"></span><button type="button" class="add">' + esc(t('add')) + '</button></div></div>';
     var img = $('img', card), ph = $('.ph', card), price = $('.price', card);
-    function upd() { price.textContent = money(p.options[oi].price); }
+    function upd() { price.textContent = p.poster ? mf('pp', { x: money(p.options[oi].price * 2 + MF_FEE) }) : money(p.options[oi].price); }   // manifesti: si vendono a coppie
     upd(); setImg(img, ph, sources(p, vi));
     var sv = $('.sel-v', card), so = $('.sel-o', card);
     if (sv) sv.addEventListener('change', function () { vi = +sv.value; sync(); setImg(img, ph, sources(p, vi)); if (p.cat === 'tubini' && window.tubinoFx) setTimeout(function () { window.tubinoFx(img, ph); }, 60); });
@@ -361,7 +362,32 @@
       var tab = $('#cartTab'); tab.classList.remove('bump'); void tab.offsetWidth; tab.classList.add('bump');
     });
   }
-  function subtotal() { return cart.reduce(function (s, l) { return s + byId[l.id].options[l.o].price * l.q; }, 0); }
+  // ---------- stickers uguali (v65) ----------
+  // Lo stesso sticker (anche aggiunto uno alla volta) si paga al prezzo dei pacchi: prima da 10, poi da 5, il resto singoli.
+  // Il Worker fa lo stesso calcolo (v5.10). Testi: suggerimento approvato; riga dello sconto DA APPROVARE.
+  var PK = { it: { more: 'Altri {x} uguali per spendere di meno', disc: 'Sconto stickers uguali' }, en: { more: '{x} more of the same to spend less', disc: 'Same-sticker discount' } };
+  function pkt(k, vars) { var s = (PK[lang === 'en' ? 'en' : 'it'] || PK.it)[k] || k; if (vars) for (var x in vars) s = s.replace('{' + x + '}', vars[x]); return s; }
+  function packable(p) { return p && p.cat === 'stickers' && p.options.some(function (o) { return o.stk === 1; }); }
+  function packCents(p, u) {
+    return p.options.filter(function (o) { return o.stk; }).slice().sort(function (a, b) { return b.stk - a.stk; })
+      .reduce(function (c, o) { var n = Math.floor(u / o.stk); u -= n * o.stk; return c + n * Math.round(o.price * 100); }, 0);
+  }
+  function packGroups() {                                                // { 'id|v': { p, u (stickers), list (centesimi) } }
+    var g = {};
+    cart.forEach(function (l) {
+      var p = byId[l.id]; if (!packable(p)) return;
+      var o = p.options[l.o], k = l.id + '|' + l.v, x = g[k] = g[k] || { p: p, u: 0, list: 0 };
+      x.u += (o.stk || 1) * l.q; x.list += Math.round(o.price * 100) * l.q;
+    });
+    return g;
+  }
+  function packDisc() { var g = packGroups(), d = 0; for (var k in g) d += Math.max(0, g[k].list - packCents(g[k].p, g[k].u)); return d / 100; }
+  function packMore(gr) {                                                // quanti stickers uguali in piu' fanno spendere di meno (0 = nessuno)
+    var now = Math.min(gr.list, packCents(gr.p, gr.u));
+    for (var x = 1; x <= 9; x++) if (packCents(gr.p, gr.u + x) < now) return x;
+    return 0;
+  }
+  function subtotal() { return cart.reduce(function (s, l) { return s + byId[l.id].options[l.o].price * l.q; }, 0) - packDisc(); }
   function count() { return cart.reduce(function (s, l) { return s + l.q; }, 0); }
 
   // ---------- manifesti 70x100 (v64) ----------
@@ -369,15 +395,15 @@
   // Non contano per la lettera ne' per la spedizione gratis. Il manifesto del canile (canile:true) fa scattare la donazione a ENPA.
   // TESTI: approvati dall'utente il 29/11 (manca solo il sottotitolo della sezione in products.js).
   var MF_FEE = 5, MF = {
-    it: { fee: 'Manifesti: tubo e spedizione', only: 'I manifesti partono dalla tipografia con GLS, in un tubo di cartone professionale anti urto.', min: 'Manifesti: minimo 2.', enpa: 'Di questo ordine doniamo {x} a ENPA.', noworld: 'Non disponibile con i manifesti nel carrello (i manifesti si spediscono solo in Italia).', count: 'Manifesti del canile venduti finora: {n}', minp: 'Ordine minimo {x} esclusi i manifesti: i manifesti sono a parte perché hanno bisogno di cura e serietà per arrivare integri, spediti direttamente dalla produzione ancora caldi di inchiostro.' },
-    en: { fee: 'Posters: tube and shipping', only: 'Posters ship from the print shop with GLS, in a professional shock-proof cardboard tube.', min: 'Posters: minimum 2.', enpa: 'From this order we donate {x} to ENPA.', noworld: 'Not available with posters in the cart (posters ship to Italy only).', count: 'Shelter posters sold so far: {n}', minp: 'Minimum order {x} excluding posters: posters are separate because they need care and seriousness to arrive intact, shipped straight from production with the ink still warm.' }
+    it: { fee: 'Manifesti: tubo e spedizione', only: 'I manifesti partono dalla tipografia con GLS, in un tubo di cartone professionale anti urto.', min: 'Manifesti: minimo 2.', enpa: 'Di questo ordine doniamo {x} a ENPA.', noworld: 'Non disponibile con i manifesti nel carrello (i manifesti si spediscono solo in Italia).', count: 'Manifesti del canile venduti finora: {n}', pp: '2 per {x}', pn: 'Minimo 2, poi ogni manifesto in più {x}.', minp: 'Ordine minimo {x} esclusi i manifesti: i manifesti sono a parte perché hanno bisogno di cura e serietà per arrivare integri, spediti direttamente dalla produzione ancora caldi di inchiostro.' },
+    en: { fee: 'Posters: tube and shipping', only: 'Posters ship from the print shop with GLS, in a professional shock-proof cardboard tube.', min: 'Posters: minimum 2.', enpa: 'From this order we donate {x} to ENPA.', noworld: 'Not available with posters in the cart (posters ship to Italy only).', count: 'Shelter posters sold so far: {n}', pp: '2 for {x}', pn: 'Minimum 2, then each extra poster {x}.', minp: 'Minimum order {x} excluding posters: posters are separate because they need care and seriousness to arrive intact, shipped straight from production with the ink still warm.' }
   };
   function mf(k, vars) { var s = (MF[lang === 'en' ? 'en' : 'it'] || MF.it)[k] || k; if (vars) for (var x in vars) s = s.replace('{' + x + '}', vars[x]); return s; }
   function isPoster(l) { var p = byId[l.id]; return !!(p && p.poster); }
   function posterN() { return cart.reduce(function (s, l) { return s + (isPoster(l) ? l.q : 0); }, 0); }
   function canileN() { return cart.reduce(function (s, l) { var p = byId[l.id]; return s + (p && p.poster && p.canile ? l.q : 0); }, 0); }
   function onlyPosters() { return cart.length > 0 && cart.every(isPoster); }
-  function goodsSub() { return cart.reduce(function (s, l) { return s + (isPoster(l) ? 0 : byId[l.id].options[l.o].price * l.q); }, 0); }
+  function goodsSub() { return cart.reduce(function (s, l) { return s + (isPoster(l) ? 0 : byId[l.id].options[l.o].price * l.q); }, 0) - packDisc(); }
   function posterFee() { return posterN() ? MF_FEE : 0; }
   function enpaEur() { var c = canileN(), n = posterN(); return c && n >= 2 ? 7 + 7.5 * Math.min(c - 1, n - 2) : 0; }
   function shipSend() { return onlyPosters() ? 'manifesti' : shipMethod; }
@@ -824,12 +850,15 @@
     if (onlyPosters() && isLetter(shipMethod)) shipMethod = 'inpost';   // solo manifesti: nessun metodo da scegliere (non salvato: torna quello di prima se aggiungi stickers)
     var lines = $('#cartLines'), foot = $('#cartFoot');
     if (!cart.length) { lines.innerHTML = '<p class="empty">' + esc(t('empty')) + '</p>'; foot.innerHTML = ''; return; }
+    var pg = packGroups(), lastOf = {};
+    cart.forEach(function (l, i) { if (pg[l.id + '|' + l.v]) lastOf[l.id + '|' + l.v] = i; });
     lines.innerHTML = cart.map(function (l, i) {
-      var p = byId[l.id], o = p.options[l.o];
+      var p = byId[l.id], o = p.options[l.o], gk = l.id + '|' + l.v, more = lastOf[gk] === i ? packMore(pg[gk]) : 0;
       var sub2 = [vlabel(p, l.v), p.options.length > 1 ? olabel(p, l.o) : '', preOf(p, l.v) ? tx('pre') + ' · ' + tx('pre_s', { x: preOf(p, l.v) }) : ''].filter(Boolean).join(' · ');
       return '<div class="line' + (isOff(p, l.v) ? ' soldout-line' : '') + '" data-i="' + i + '"><div class="th"><img alt=""></div>' +
         '<div><div class="nm">' + esc(pname(p)) + '</div>' + (sub2 ? '<div class="vr">' + esc(sub2) + '</div>' : '') +
-        '<div class="qty"><button type="button" data-d="-1" aria-label="-">−</button><span>' + l.q + '</span><button type="button" data-d="1" aria-label="+">+</button></div></div>' +
+        '<div class="qty"><button type="button" data-d="-1" aria-label="-">−</button><span>' + l.q + '</span><button type="button" data-d="1" aria-label="+">+</button></div>' +
+        (more ? '<div class="vr" style="color:var(--acid-ink)">' + esc(pkt('more', { x: more })) + '</div>' : '') + '</div>' +
         '<div class="pr">' + money(o.price * l.q) + '<button type="button" class="rm" data-rm="1">' + esc(t('remove')) + '</button></div></div>';
     }).join('');
     $$('.line', lines).forEach(function (row) {
@@ -843,7 +872,7 @@
       $('[data-rm]', row).addEventListener('click', function () { cart.splice(i, 1); save(CART_KEY, cart); renderCart(); });
     });
     var S = C.config.shipping, lokIT = letterOk('letter'), lokW = letterOk('letterworld'), free = C.config.freeShippingFrom, min = C.config.minOrder;
-    var gsub = goodsSub(), oP = onlyPosters(), pN = posterN(), fee = posterFee(), enpa = enpaEur();
+    var pdisc = packDisc(), gsub = goodsSub(), oP = onlyPosters(), pN = posterN(), fee = posterFee(), enpa = enpaEur();
     var cost = shipCost(gsub), tot = sub + cost + fee;
     function m(id, name, price, small, off) {
       return '<label class="' + (off ? 'off' : '') + '"><input type="radio" name="ship" value="' + id + '"' + (shipMethod === id ? ' checked' : '') + (off ? ' disabled' : '') + '><span>' + esc(name) + ' – ' + money(price) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span></label>';
@@ -859,6 +888,7 @@
         m('letter', t('m_letter'), S.letter.price, lokIT ? t('m_letter_s') : t('m_letter_off'), !lokIT) +
         m('letterworld', t('m_world'), letterCfg('letterworld').price, lokW ? t('m_world_s') : (pN ? mf('noworld') : t('m_world_off')), !lokW) +
       '</div>' + (shipMethod === 'inpost' ? '<div class="pick" id="pick"></div>' : '') + bar) +
+      (pdisc > 0 ? '<div class="sum"><span>' + esc(pkt('disc')) + '</span><span>−' + money(pdisc) + '</span></div>' : '') +
       '<div class="sum"><span>' + esc(t('subtotal')) + '</span><span>' + money(sub) + '</span></div>' +
       (oP ? '' : '<div class="sum"><span>' + esc(t('shipping')) + '</span><span>' + (cost === 0 ? esc(t('free')) : money(cost)) + '</span></div>') +
       (fee ? '<div class="sum"><span>' + esc(mf('fee')) + '</span><span>' + money(fee) + '</span></div>' : '') +

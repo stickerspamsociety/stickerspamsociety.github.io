@@ -14,11 +14,11 @@
       cart: 'Carrello', hero_sub: 'Non solo stickers.', cta_box: 'Prendi il box da 400', cta_shop: 'Vai agli stickers',
       ship_title: 'Spedizioni',
       ship_1: 'Italia: pacchi con InPost al locker (5,50€) o a domicilio con BRT o SDA (7,50€). All’estero per ora solo lettera.',
-      ship_2: 'Lettera: 3€ in Italia, 7€ all’estero (Europa compresa, fino a 100 stickers). Senza tracking, senza rispedizione e senza rimborso. All’estero ti mandiamo il video di quando la imbuchiamo alle poste.',
+      ship_2: 'Lettera: 3€ in Italia, 7€ all’estero (Europa compresa). Senza tracking, senza rispedizione e senza rimborso. All’estero ti mandiamo il video di quando la imbuchiamo alle poste.',
       ship_3: 'Spedizione gratis sui pacchi da 50€.', ship_4: 'Ordine minimo 5€.',
       ship_5: 'Prepariamo l’ordine in 1-2 giorni e lo consegniamo al corriere entro 1 giorno.',
       ship_6: 'Corrieri: Poste per le lettere, InPost, BRT e SDA per i pacchi. Con BRT, se la consegna a domicilio non va a buon fine, facciamo arrivare il pacco al punto di ritiro BRT pi\u00f9 vicino.',
-      ship_7: 'La lettera va bene solo per stickers, tubini, schede, santini e portaclipper: massimo 2 oggetti (devono stare in una busta a bolle 20x13) e 50 stickers in Italia, 100 all’estero.',
+      ship_7: 'Cosa sta in una lettera (busta a bolle 20x13): fino a 50 stickers + 2 tubini + 10 schede (2 santini contano come 1 scheda); oppure 2 pianali tascabili + 2 tubini; oppure 1 portaclipper + 1 tubino.',
       ship_8: 'Ritiro a mano: alle feste tekno.',
       custom_title: 'Ordini personalizzati', custom_h: 'Hai un logo?',
       custom_p: 'Facciamo ordini personalizzati con i loghi dei clienti. Scrivici e ne parliamo.', custom_cta: 'Scrivici',
@@ -33,9 +33,9 @@
       m_inpost: 'InPost locker', m_inpost_s: 'Solo Italia, ritiro al locker.',
       m_brt: 'BRT / SDA', m_brt_s: 'Solo Italia, a domicilio.',
       m_letter: 'Lettera Italia', m_letter_s: 'Solo Italia. No tracking, no reship, no refund.',
-      m_letter_off: 'Non disponibile per questo carrello (solo stickers, tubini, schede, santini, portaclipper: max 50 stickers o 2 oggetti).',
+      m_letter_off: 'Non disponibile per questo carrello: in lettera stanno 50 stickers + 2 tubini + 10 schede, oppure 2 pianali tascabili + 2 tubini, oppure 1 portaclipper + 1 tubino.',
       m_world: 'Lettera estero', m_world_s: 'Tutto il mondo tranne l’Italia. Senza tracking, può andare persa: ti mandiamo il video di quando la imbuchiamo.',
-      m_world_off: 'Non disponibile per questo carrello (solo stickers, tubini, schede, santini, portaclipper: max 100 stickers o 2 oggetti).',
+      m_world_off: 'Non disponibile per questo carrello: in lettera stanno 50 stickers + 2 tubini + 10 schede, oppure 2 pianali tascabili + 2 tubini, oppure 1 portaclipper + 1 tubino.',
       left: 'Ti mancano {x} per la spedizione gratis sui pacchi.', gotfree: 'Spedizione gratis sui pacchi!',
       min: 'Ordine minimo {x}.',
       agree: 'Ho letto i <a href="termini.html" target="_blank">termini</a> e accetto le condizioni di spedizione (la lettera non è tracciata, può andare persa e non si rimborsa).',
@@ -49,11 +49,11 @@
       cart: 'Cart', hero_sub: 'Not just stickers.', cta_box: 'Get the 400 box', cta_shop: 'Go to stickers',
       ship_title: 'Shipping',
       ship_1: 'Italy: parcels with InPost to a locker (€5.50) or home delivery with BRT or SDA (€7.50). Abroad: letter only for now.',
-      ship_2: 'Letter: €3 in Italy, €7 abroad (Europe included, up to 100 stickers). No tracking, no reship and no refund. Abroad, we send you a video of us dropping the letter in the mailbox.',
+      ship_2: 'Letter: €3 in Italy, €7 abroad (Europe included). No tracking, no reship and no refund. Abroad, we send you a video of us dropping the letter in the mailbox.',
       ship_3: 'Free shipping on parcels from €50.', ship_4: 'Minimum order €5.',
       ship_5: 'We prepare your order in 1-2 days and hand it to the courier within 1 day.',
       ship_6: 'Couriers: Poste for letters, InPost, BRT and SDA for parcels. With BRT, if home delivery fails, we have the parcel sent to the nearest BRT pickup point.',
-      ship_7: 'Letters are only for stickers, tubes, cards, holy cards and lighter holders: max 2 items (they must fit in a 20x13 bubble mailer) and 50 stickers in Italy, 100 abroad.',
+      ship_7: 'What fits in a letter (20x13 bubble mailer): up to 50 stickers + 2 tubes + 10 cards (2 holy cards count as 1 card); or 2 pocket trays + 2 tubes; or 1 lighter holder + 1 tube.',
       ship_8: 'Hand pickup: at tekno parties.',
       custom_title: 'Custom orders', custom_h: 'Got a logo?',
       custom_p: 'We make custom orders with your logo. Write to us and let’s talk.', custom_cta: 'Write to us',
@@ -68,9 +68,9 @@
       m_inpost: 'InPost locker', m_inpost_s: 'Italy only, pick up at the locker.',
       m_brt: 'BRT / SDA', m_brt_s: 'Italy only, home delivery.',
       m_letter: 'Letter Italy', m_letter_s: 'Italy only. No tracking, no reship, no refund.',
-      m_letter_off: 'Not available for this cart (only stickers, tubes, cards, holy cards, lighter holders: max 50 stickers or 2 items).',
+      m_letter_off: 'Not available for this cart: a letter holds 50 stickers + 2 tubes + 10 cards, or 2 pocket trays + 2 tubes, or 1 lighter holder + 1 tube.',
       m_world: 'Letter abroad', m_world_s: 'Worldwide except Italy. No tracking, it can get lost: we send you a video of us dropping it in the mailbox.',
-      m_world_off: 'Not available for this cart (only stickers, tubes, cards, holy cards, lighter holders: max 100 stickers or 2 items).',
+      m_world_off: 'Not available for this cart: a letter holds 50 stickers + 2 tubes + 10 cards, or 2 pocket trays + 2 tubes, or 1 lighter holder + 1 tube.',
       left: 'Add {x} more for free parcel shipping.', gotfree: 'Free parcel shipping!',
       min: 'Minimum order {x}.',
       agree: 'I read the <a href="termini.html" target="_blank">terms</a> and accept the shipping conditions (letters are untracked, can get lost and are non-refundable).',
@@ -469,23 +469,45 @@
     if (kind === 'letterworld') return S.letterWorld || { price: 7, maxStickers: 100, maxObjects: 2 };
     return S.letter;
   }
+  // v71: carico massimo di una lettera (decisione 29/11, uguale in Italia e all'estero; lo ricontrolla anche il worker v5.14)
+  //   A) 50 stickers + 2 tubini + 10 schede (2 santini = 1 scheda)  B) 2 pianali tascabili + 2 tubini  C) 1 portaclipper + 1 tubino
+  function isPocket(p) { return p.cat === 'pianali' && p.sub === 'grafiche'; }
+  function isHolder(p) { return p.cat === 'clipper' && /portaclipper/.test(p.id); }
+  function letterPieces(p, o) {
+    var l = String((o.l && o.l[0]) || ''), m = /(\d+)/.exec(l), n = m ? +m[1] : (/coppia|pair/i.test(l) ? 2 : 1);
+    return /santin/i.test(p.id + ' ' + p.name) ? n / 2 : n;
+  }
+  function cartLoad() {
+    var L = { st: 0, tu: 0, sc: 0, pi: 0, pc: 0, no: 0 };
+    cart.forEach(function (l) {
+      var p = byId[l.id], o = p.options[l.o], q = l.q;
+      if (p.poster) return;                                              // i manifesti viaggiano a parte
+      if (!(p.letter || isPocket(p))) L.no = 1;
+      if (p.cat === 'tubini') L.tu += q;
+      else if (p.cat === 'schede') L.sc += letterPieces(p, o) * q;
+      else if (isPocket(p)) L.pi += q;
+      else if (isHolder(p)) L.pc += q;
+      else if (o.stk) L.st += o.stk * q;
+      else L.tu += q;
+    });
+    return L;
+  }
+  function letterFits(L) {
+    if (!L || L.no || !(L.st || L.tu || L.sc || L.pi || L.pc)) return false;
+    if (!L.pi && !L.pc && L.st <= 50 && L.tu <= 2 && L.sc <= 10) return true;
+    if (!L.st && !L.sc && !L.pc && L.pi <= 2 && L.tu <= 2) return true;
+    return !L.st && !L.sc && !L.pi && L.pc <= 1 && L.tu <= 1;
+  }
+  function sumLoad(a, b) { var L = {}; ['st', 'tu', 'sc', 'pi', 'pc', 'no'].forEach(function (k) { L[k] = (+(a && a[k]) || 0) + (+(b && b[k]) || 0); }); return L; }
   function letterOk(kind) {
     if (!cart.length) return false;
-    var L = letterCfg(kind), stk = 0, obj = 0, any = false;
     if (kind === 'letterworld' && posterN()) return false;              // manifesti: solo Italia
-    for (var i = 0; i < cart.length; i++) {
-      var p = byId[cart[i].id], o = p.options[cart[i].o];
-      if (p.poster) continue;                                            // i manifesti viaggiano a parte
-      any = true;
-      if (!p.letter) return false;
-      if (o.stk) stk += o.stk * cart[i].q; else obj += cart[i].q;
-    }
-    return any && stk <= L.maxStickers && obj <= L.maxObjects;
+    return letterFits(cartLoad());
   }
   function isLetter(m) { return m === 'letter' || m === 'letterworld'; }
   function shipCost(sub) {
     var S = C.config.shipping;
-    if (onlyPosters()) return 0;
+    if (onlyPosters() || addon) return 0;                              // v71: aggiunta alla stessa spedizione = spedizione gratis
     if (isLetter(shipMethod)) return letterCfg(shipMethod).price;
     if (sub >= C.config.freeShippingFrom) return 0;
     return S[shipMethod].price;
@@ -876,10 +898,75 @@
   });
   $('#cartFoot').addEventListener('change', function (e) { if (e.target.id && e.target.id.indexOf('cu_') === 0) { e.target.classList.remove('bad'); custRead(); if (e.target.id === 'cu_prov' || e.target.id === 'cu_city') capLoad(provFix); } });
 
+
+  // ---------- v71: aggiunta alla stessa spedizione (testi approvati dall'utente il 29/11) ----------
+  // Codice ordine + email del primo ordine: spedizione gratis, stesso indirizzo, niente ordine minimo, 48 ore.
+  var ADD_KEY = 'ssc_add', ADD_MS = 48 * 3600000, addOpen = false;
+  var AD_T = {
+    it: { q: 'Hai già ordinato? Aggiungi alla stessa spedizione', code: 'Codice ordine (es. BS-ETNA-GIGANTE-383)', email: 'Email usata nell’ordine', go: 'Collega', ok: 'Aggiunta a {c}: spedizione gratis, stesso indirizzo.', rm: 'Togli il collegamento',
+      nf: 'Ordine non trovato, oppure l’email non è quella dell’ordine.', late: 'Questo ordine non si può più allungare: è già spedito o sono passate più di 48 ore.', room: 'Nella lettera non c’è più posto: togli qualcosa oppure fai un ordine nuovo.', poster: 'I manifesti non si possono aggiungere: fai un ordine a parte.' },
+    en: { q: 'Already ordered? Add to the same shipment', code: 'Order code', email: 'Email used for the order', go: 'Link', ok: 'Added to {c}: free shipping, same address.', rm: 'Remove link',
+      nf: 'Order not found, or the email doesn’t match the order.', late: 'This order can’t be extended anymore: it has shipped or more than 48 hours have passed.', room: 'There’s no more room in the letter: remove something or place a new order.', poster: 'Posters can’t be added: please place a separate order.' }
+  };
+  function ad(k, v) { var x = (AD_T[lang === 'en' ? 'en' : 'it'] || AD_T.it)[k] || k; if (v) for (var y in v) x = x.replace('{' + y + '}', v[y]); return x; }
+  var addon = load(ADD_KEY, null);
+  if (!addon || !addon.code || !(Date.now() - (addon.at || 0) < ADD_MS)) { addon = null; try { localStorage.removeItem(ADD_KEY); } catch (e) {} }
+  function addProblem() {                                                // ritorna la chiave del testo d'errore, oppure ''
+    if (!addon) return '';
+    if (posterN()) return 'poster';
+    if (isLetter(addon.m) && !letterFits(sumLoad(addon.load, cartLoad()))) return 'room';
+    return '';
+  }
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.addon{border:2px solid var(--ink);padding:10px;margin:0 0 12px}.addon summary{cursor:pointer;font-weight:700;font-size:.85rem}' +
+      '.addon label{display:block;font-size:.72rem;font-weight:400;margin:8px 0 0}.addon input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;margin-top:2px}' +
+      '.addon .btn{margin-top:10px}.addon .aerr{color:#c62828;font-size:.8rem;margin-top:6px}.addon .aerr:empty{display:none}.addon.on{background:var(--acid,#c6ff00);color:#000}.addon .arm{background:none;border:0;padding:0;margin-top:6px;font:inherit;font-size:.75rem;text-decoration:underline;cursor:pointer;color:inherit}';
+    document.head.appendChild(st);
+  })();
+  function addHtml() {
+    if (addon) {
+      var pb = addProblem();
+      return '<div class="addon on"><div style="font-weight:700;font-size:.85rem">' + esc(ad('ok', { c: addon.code })) + '</div>' +
+        (pb ? '<div class="aerr" style="color:#c62828;font-weight:700">' + esc(ad(pb)) + '</div>' : '') +
+        '<button type="button" class="arm" id="addRm">' + esc(ad('rm')) + '</button></div>';
+    }
+    return '<details class="addon" id="addBox"' + (addOpen ? ' open' : '') + '><summary>' + esc(ad('q')) + '</summary>' +
+      '<label for="ad_code">' + esc(ad('code')) + '<input id="ad_code" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + esc(addOpen && $('#ad_code') ? $('#ad_code').value : '') + '"></label>' +
+      '<label for="ad_email">' + esc(ad('email')) + '<input id="ad_email" type="email" autocomplete="email" value="' + esc(cust.email || '') + '"></label>' +
+      '<button type="button" class="btn" id="addGo">' + esc(ad('go')) + '</button><div class="aerr" id="addErr" role="alert"></div></details>';
+  }
+  function addLink() {
+    var c = ($('#ad_code').value || '').trim(), e = ($('#ad_email').value || '').trim(), b = $('#addGo'), er = $('#addErr');
+    er.textContent = '';
+    if (!c || !e) { er.textContent = ad('nf'); return; }
+    if (!CFG.checkoutEndpoint) { er.textContent = t('e_unset'); return; }
+    b.disabled = true; b.textContent = t('wait');
+    fetch(CFG.checkoutEndpoint.replace(/\/+$/, '') + '/addon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: c, email: e, lang: lang }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) { er.textContent = ad(j && j.ak && AD_T.it[j.ak] ? j.ak : 'nf'); b.disabled = false; b.textContent = ad('go'); return; }
+        addon = { code: j.code, email: e, m: j.m, load: j.load || null, at: Date.now() }; save(ADD_KEY, addon); addOpen = false; renderCart();
+      })
+      .catch(function () { er.textContent = t('e_fail'); b.disabled = false; b.textContent = ad('go'); });
+  }
+  function addRefresh() {                                              // all'apertura del sito ricontrolla il collegamento (posto rimasto, 48 ore, spedito)
+    if (!addon || !CFG.checkoutEndpoint) return;
+    fetch(CFG.checkoutEndpoint.replace(/\/+$/, '') + '/addon', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: addon.code, email: addon.email, lang: lang }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.ok) { addon.load = j.load || null; addon.m = j.m; save(ADD_KEY, addon); renderCart(); }
+        else if (j && (j.ak === 'nf' || j.ak === 'late')) addUnlink();
+      }).catch(function () {});
+  }
+  setTimeout(addRefresh, 0);
+  function addUnlink() { addon = null; try { localStorage.removeItem(ADD_KEY); } catch (e) {} shipMethod = load(SHIP_KEY, 'inpost'); agreed2 = false; renderCart(); }
+
   function renderCart() {
     var n = count(), sub = subtotal();
+    if (addon) shipMethod = addon.m === 'manifesti' ? 'inpost' : addon.m;   // aggiunta: la spedizione e' quella del primo ordine (non salvata)
     $('#cartCount').textContent = n; $('#tabCount').textContent = n; $('#tabTotal').textContent = money(sub + posterFee() + (posterN() === 1 ? 7.5 : 0));   // con i manifesti: 2 = 20 euro anche nella linguetta
-    if (isLetter(shipMethod) && !letterOk(shipMethod) && !(onlyPosters() && shipMethod === 'letter')) { shipMethod = 'inpost'; agreed2 = false; save(SHIP_KEY, shipMethod); }
+    if (!addon && isLetter(shipMethod) && !letterOk(shipMethod) && !(onlyPosters() && shipMethod === 'letter')) { shipMethod = 'inpost'; agreed2 = false; save(SHIP_KEY, shipMethod); }
     if (onlyPosters() && isLetter(shipMethod)) shipMethod = 'inpost';   // solo manifesti: nessun metodo da scegliere (non salvato: torna quello di prima se aggiungi stickers)
     var lines = $('#cartLines'), foot = $('#cartFoot');
     if (!cart.length) { lines.innerHTML = '<p class="empty">' + esc(t('empty')) + '</p>'; foot.innerHTML = ''; return; }
@@ -919,9 +1006,9 @@
     }
     var inpostP = gsub >= free ? 0 : S.inpost.price, brtP = gsub >= free ? 0 : S.brt.price;
     var bar = !oP && !isLetter(shipMethod) ? '<div class="bar"><i style="width:' + Math.min(100, gsub / free * 100) + '%"></i></div><div class="hint">' + (gsub >= free ? esc(t('gotfree')) : esc(t('left', { x: money(free - gsub) }))) + '</div>' : '';
-    var lowMin = gsub > 0 && gsub < min, blocked = lowMin || pN === 1;   // ordine minimo: solo stickers e oggetti, non i manifesti
-    foot.innerHTML =
-      (oP ? '<div class="hint" style="color:var(--ink)">' + esc(mf('only')) + '</div>' :
+    var aPb = addProblem(), lowMin = !addon && gsub > 0 && gsub < min, blocked = lowMin || (!addon && pN === 1) || !!aPb;   // ordine minimo: solo stickers e oggetti, non i manifesti
+    foot.innerHTML = addHtml() +
+      (addon ? '' : oP ? '<div class="hint" style="color:var(--ink)">' + esc(mf('only')) + '</div>' :
       '<div class="hint" style="color:var(--ink)">' + esc(t('ship_h')) + '</div><div class="ship">' +
         m('inpost', t('m_inpost'), inpostP, t('m_inpost_s')) +
         m('brt', t('m_brt'), brtP, t('m_brt_s')) +
@@ -930,14 +1017,14 @@
       '</div>' + (shipMethod === 'inpost' ? '<div class="pick" id="pick"></div>' : '') + bar) +
       (pdisc > 0 ? '<div class="sum"><span>' + esc(pkt('disc')) + '</span><span>−' + money(pdisc) + '</span></div>' : '') +
       '<div class="sum"><span>' + esc(t('subtotal')) + '</span><span>' + money(sub) + '</span></div>' +
-      (oP ? '' : '<div class="sum"><span>' + esc(t('shipping')) + '</span><span>' + (cost === 0 ? esc(t('free')) : money(cost)) + '</span></div>') +
+      (oP && !addon ? '' : '<div class="sum"><span>' + esc(t('shipping')) + '</span><span>' + (cost === 0 ? esc(t('free')) : money(cost)) + '</span></div>') +
       (due ? '<div class="sum"><span>' + esc(mf('due')) + '</span><span>' + money(due) + '</span></div>' : '') +
       (fee ? '<div class="sum"><span>' + esc(mf('fee')) + '</span><span>' + money(fee) + '</span></div>' : '') +
       '<div class="sum tot"><span>' + esc(t('total')) + '</span><span>' + money(tot) + '</span></div>' +
-      (pN === 1 ? '<div class="hint" style="color:#d40000;font-weight:700">' + esc(mf('min')) + '</div>' : '') +
+      (pN === 1 && !addon ? '<div class="hint" style="color:#d40000;font-weight:700">' + esc(mf('min')) + '</div>' : '') +
       (enpa > 0 ? '<div class="hint">' + esc(mf('enpa', { x: money(enpa) })) + '</div>' : '') +
       (lowMin ? '<div class="hint">' + esc(pN ? mf('minp', { x: money(min) }) : t('min', { x: money(min) })) + '</div>' : '') +
-      custHtml() +
+      (addon ? '' : custHtml()) +
       '<label class="terms"><input type="checkbox" id="agree"' + (agreed ? ' checked' : '') + '><span>' + tc('read') + '</span></label>' +
       '<label class="terms"><input type="checkbox" id="agree2"' + (agreed2 ? ' checked' : '') + '><span>' + tc(isLetter(shipMethod) ? 'und_letter' : 'und') + '</span></label>' +
       '<button type="button" class="btn" id="payBtn"' + (blocked ? ' disabled' : '') + '>' + esc(t('pay')) + '</button><div class="err" id="err" role="alert"></div>';
@@ -945,17 +1032,22 @@
     $('#agree').addEventListener('change', function (e) { agreed = e.target.checked; });
     $('#agree2').addEventListener('change', function (e) { agreed2 = e.target.checked; });
     $('#payBtn').addEventListener('click', function () { var fm = $('#custF'); if (fm && fm.requestSubmit) fm.requestSubmit(); else checkout(); });
-    var cf = $('#custF'); if (cf) cf.addEventListener('submit', function (e) { e.preventDefault(); checkout(); }); if (!oP && shipMethod === 'inpost') renderPick();
+    var cf = $('#custF'); if (cf) cf.addEventListener('submit', function (e) { e.preventDefault(); checkout(); }); if (!addon && !oP && shipMethod === 'inpost') renderPick();
+    var ab = $('#addBox'); if (ab) ab.addEventListener('toggle', function () { addOpen = ab.open; });
+    var ag = $('#addGo'); if (ag) ag.addEventListener('click', addLink);
+    $$('#ad_code,#ad_email', foot).forEach(function (x) { x.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addLink(); } }); });
+    var ar = $('#addRm'); if (ar) ar.addEventListener('click', addUnlink);
   }
 
   function checkout() {
     if (shopClosed()) { toast(tx('closed_cart')); return; }
     if (cart.some(function (l) { return isOff(byId[l.id], l.v); })) { toast(tx('cart_off')); return; }
     var err = $('#err'), btn = $('#payBtn'); err.textContent = '';
-    if (posterN() === 1) { err.textContent = mf('min'); pkSmack(); return; }
-    if (!onlyPosters() && shipMethod === 'inpost' && !pickup) { err.textContent = pk('e_pick'); pickOpen = true; renderPick(); pkSmack(); var pkb = $('#pick'); if (pkb && pkb.scrollIntoView) pkb.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    custRead(); provFix(); phoneNorm();
-    var ce = custCheck();
+    var aPb = addProblem(); if (aPb) { err.textContent = ad(aPb); pkSmack(); return; }
+    if (!addon && posterN() === 1) { err.textContent = mf('min'); pkSmack(); return; }
+    if (!addon && !onlyPosters() && shipMethod === 'inpost' && !pickup) { err.textContent = pk('e_pick'); pickOpen = true; renderPick(); pkSmack(); var pkb = $('#pick'); if (pkb && pkb.scrollIntoView) pkb.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if (!addon) { custRead(); provFix(); phoneNorm(); }
+    var ce = addon ? null : custCheck();
     if (ce) { err.textContent = cu(ce[1]); fieldShow(ce[0], ce[1]); pkSmack(); var bf = $('#cu_' + ce[0]); if (bf) { bf.classList.add('bad'); if (bf.scrollIntoView) bf.scrollIntoView({ block: 'center', behavior: 'smooth' }); try { bf.focus({ preventScroll: true }); } catch (x) {} } return; }
     if (!$('#agree').checked) { err.textContent = tc('e1'); pkSmack(); return; }
     if (!$('#agree2').checked) { err.textContent = tc('e2'); pkSmack(); return; }
@@ -979,10 +1071,13 @@
     btn.disabled = true; btn.textContent = t('wait');
     fetch(CFG.checkoutEndpoint, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items: cart.map(function (l) { return { id: l.id, v: l.v, o: l.o, q: l.q }; }), shipping: shipSend(), lang: lang, consent: { read: true, understood: true, v: TERMS_V }, pickup: onlyPosters() ? null : pickPayload(), cust: custPayload() })
-    }).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || 'err'); return j; }); })
+      body: JSON.stringify(addon ? { items: cart.map(function (l) { return { id: l.id, v: l.v, o: l.o, q: l.q }; }), shipping: addon.m, lang: lang, consent: { read: true, understood: true, v: TERMS_V }, addto: { code: addon.code, email: addon.email } }
+        : { items: cart.map(function (l) { return { id: l.id, v: l.v, o: l.o, q: l.q }; }), shipping: shipSend(), lang: lang, consent: { read: true, understood: true, v: TERMS_V }, pickup: onlyPosters() ? null : pickPayload(), cust: custPayload() })
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.url) { var x = new Error(j.error || 'err'); if (j && j.ak && AD_T.it[j.ak]) x.ak = j.ak; throw x; } return j; }); })
       .then(function (j) { window.location.href = j.url; })
-      .catch(function (e) { err.textContent = t('e_fail') + (e && e.message && e.message !== 'err' ? ' (' + e.message + ')' : ''); btn.disabled = false; btn.textContent = t('pay'); loadStatus(); });   // dopo un errore rilegge lo stato (terminati, vacanza)
+      .catch(function (e) {
+        if (e && e.ak) { if (e.ak === 'nf' || e.ak === 'late') addUnlink(); else renderCart(); var e3 = $('#err'); if (e3) e3.textContent = ad(e.ak); return; }   // v71: errori dell'aggiunta, testi approvati
+        err.textContent = t('e_fail') + (e && e.message && e.message !== 'err' ? ' (' + e.message + ')' : ''); btn.disabled = false; btn.textContent = t('pay'); loadStatus(); });   // dopo un errore rilegge lo stato (terminati, vacanza)
   }
 
   // ---------- drawer / toast ----------

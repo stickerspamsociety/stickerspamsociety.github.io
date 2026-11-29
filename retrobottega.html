@@ -65,6 +65,7 @@ textarea.fld{padding:12px 14px;height:84px;resize:none}
 .info span.ok{border-color:#b6ff00;color:#b6ff00}.info span.bad{border-color:#ff7b7b;color:#ff7b7b}
 .acc{border:1px solid #3a3a37;padding:8px 10px;margin-bottom:6px;font-size:13px;line-height:1.45}.acc.no{border-color:#ff7b7b}.acc.odd{border-color:#ffb000}.acc b{font-weight:700}.acc .g{color:#9a9a94}.g{color:#9a9a94}#secbox .bad{color:#ff7b7b}
 .key{font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.06em;background:#141414;border:2px solid #3a3a37;padding:12px;margin:6px 0 12px;word-break:break-all;user-select:all}
+.addx{background:#b6ff00;color:#0b0b0b;font-weight:700;padding:4px 8px;margin:6px 0;font-size:13px}
 .sbox{border:2px solid #3a3a37;padding:14px;margin-bottom:14px}.sbox p{margin:0 0 10px;font-size:14px;line-height:1.5}
 .testbar{background:#ff7b7b;color:#0b0b0b;padding:8px 12px;font-weight:700;font-size:13px;margin-bottom:12px}
 .ord{border:2px solid #3a3a37;padding:12px;margin-bottom:12px}
@@ -533,11 +534,17 @@ a.ig{color:#b6ff00}
     if (o.method !== 'brt') return '<span class="om" style="align-self:center">' + esc((TRACK[o.car] || {}).n || '') + '</span>';
     return '<span class="carx' + (NEEDCAR[o.id] && !o.car ? ' need' : '') + '">' + ['brt', 'sda'].map(function (c) { return '<button type="button" class="chip' + (o.car === c ? ' sel' : '') + '" data-carp="' + c + '" data-oid="' + o.id + '">' + c.toUpperCase() + '</button>'; }).join('') + '</span>';
   }
+  // v66: aggiunta alla stessa spedizione (worker v5.14): i due ordini vanno nello STESSO pacco
+  function addInfo(o) {
+    if (o.addto) return '<div class="addx">➕ AGGIUNTA a #' + esc(o.addto) + ' — stesso pacco</div>';
+    var l = orders.filter(function (x) { return x.addto && x.addto === o.code; });
+    return l.length ? '<div class="addx">+ aggiunta: ' + l.map(function (x) { return '#' + esc(code(x)); }).join(', ') + ' — stesso pacco</div>' : '';
+  }
   function oCard(o) {                                  // scheda grande: ordini da fare
     var a = o.addr, ig = igLink(o);
     var items = o.items.map(function (i) { return '• ' + i.q + '× ' + esc(i.n); }).join('<br>');
     return '<div class="ord ' + o.st + '" data-id="' + o.id + '">' +
-      '<div class="oh"><b>#' + code(o) + '</b><span>' + when(o) + (o.paid ? '' : ' · NON PAGATO') + '</span></div>' +
+      '<div class="oh"><b>#' + code(o) + '</b><span>' + when(o) + (o.paid ? '' : ' · NON PAGATO') + '</span></div>' + addInfo(o) +
       '<div class="on">' + esc(o.name || '(senza nome)') + (a.city ? ' — ' + esc(a.city) : '') + badges(o) + '</div>' +
       '<div class="oi">' + items + '</div>' +
       '<div class="om">' + esc(METHODS[o.method] || o.method) + ' · totale <b>' + eur(o.total) + '</b>' + (o.method === 'manifesti' ? '' : o.ship ? ' (sped. ' + eur(o.ship) + ')' : ' (sped. gratis)') + '</div>' +
@@ -553,7 +560,7 @@ a.ig{color:#b6ff00}
       '<div class="shp">' + carSelect(o) + '<input class="fld" data-trk="' + o.id + '" maxlength="60" placeholder="Tracking: scrivilo e passa a Spediti" value="' + esc(o.trk) + '">' +
       '<button type="button" class="small" data-ship="' + o.id + '">Spedito</button></div>' +
       (o.method === 'brt' || o.method === 'inpost' ? '<div class="fmtr"><span class="lbl">Pacco</span>' + ['s', 'm', 'l'].map(function (f) { return '<button type="button" class="chip' + (o.fmt === f ? ' sel' : '') + '" data-fmt="' + f + '" data-oid="' + o.id + '">' + FMT[f].n + ' ' + FMT[f].kg + ' kg</button>'; }).join('') + '</div>' : '') +
-      (o.method === 'brt' ? '<button type="button" class="small" data-pkcsv="' + o.id + '" style="margin-top:8px">⬇ CSV Packlink di questo ordine</button>' : '') +
+      (o.method === 'brt' && !o.addto ? '<button type="button" class="small" data-pkcsv="' + o.id + '" style="margin-top:8px">⬇ CSV Packlink di questo ordine</button>' : '') +
       (o.method === 'inpost' ? inpostBox(o) : '') +
       '<div class="rst"><button type="button" class="small" data-restock="' + o.id + '" title="Rimborsato, pacco tornato indietro o rifiutato: rimette i pezzi di questo ordine nel magazzino (una volta sola)">📦 Rimetti in magazzino</button></div>' +
       '<div class="meta2"><input class="fld" data-note="' + o.id + '" maxlength="500" placeholder="Nota interna (solo tu)" value="' + esc(o.note) + '"><input class="fld" data-tag="' + o.id + '" maxlength="40" placeholder="Etichetta" value="' + esc(o.tag) + '"></div>' +
@@ -586,7 +593,7 @@ a.ig{color:#b6ff00}
     acts += '<button type="button" class="small" data-restock="' + o.id + '" title="Rimborsato, pacco tornato indietro o rifiutato: rimette i pezzi nel magazzino (una volta sola)">📦 Rimetti in magazzino</button>';   // v64: anche su spediti, consegnati, annullati
     if (o.st === 'cancelled') acts += '<a class="small ig" style="display:inline-flex;align-items:center;padding:0 10px;border:2px solid #3a3a37" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Stripe ↗</a>';
     var needCar = o.method === 'brt' && !o.car;          // BRT/SDA senza corriere scelto: menu per sceglierlo
-    return '<div class="orow" data-id="' + o.id + '"><div><b>#' + code(o) + '</b> ' + esc(o.name || '') + (o.addr.city ? ' — ' + esc(o.addr.city) : '') + badges(o) +
+    return '<div class="orow" data-id="' + o.id + '"><div><b>#' + code(o) + '</b> ' + esc(o.name || '') + (o.addr.city ? ' — ' + esc(o.addr.city) : '') + badges(o) + addInfo(o) +
       (needCar ? '<div style="max-width:160px;margin-top:6px">' + carSelect(o) + '</div>' : '') +
       '<div class="om">' + (o.sh ? esc((TRACK[o.car] || {}).n || METHODS[o.method] || '') + ' · ' + trk + ' · spedito ' + dmy(o.sh) + (o.dv ? ' · consegnato ' + dmy(o.dv) : '') + ' · ' : esc(METHODS[o.method] || '') + ' · ' + (STNAME[o.st] || '') + ' · ') + eur(o.total) + '</div>' +
       (o.note ? '<div class="om">Nota: ' + esc(o.note) + '</div>' : '') + '</div><div class="acts">' + acts + '</div></div>';

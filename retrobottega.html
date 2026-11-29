@@ -135,6 +135,7 @@ a.ig{color:#b6ff00}
 /* v62: pezzi a blocchi */
 .massa{border:2px solid var(--acid,#b6ff00);padding:12px;margin:12px 0}.massa .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .selc{width:26px;height:26px;flex:none;accent-color:#b6ff00;margin-right:8px;cursor:pointer}.item.selp{outline:2px solid #b6ff00;outline-offset:4px}
+.rst{margin:8px 0}
 </style>
 </head>
 <body>
@@ -514,6 +515,7 @@ a.ig{color:#b6ff00}
       (o.method === 'brt' || o.method === 'inpost' ? '<div class="fmtr"><span class="lbl">Pacco</span>' + ['s', 'm', 'l'].map(function (f) { return '<button type="button" class="chip' + (o.fmt === f ? ' sel' : '') + '" data-fmt="' + f + '" data-oid="' + o.id + '">' + FMT[f].n + ' ' + FMT[f].kg + ' kg</button>'; }).join('') + '</div>' : '') +
       (o.method === 'brt' ? '<button type="button" class="small" data-pkcsv="' + o.id + '" style="margin-top:8px">⬇ CSV Packlink di questo ordine</button>' : '') +
       (o.method === 'inpost' ? inpostBox(o) : '') +
+      '<div class="rst"><button type="button" class="small" data-restock="' + o.id + '" title="Rimborsato, pacco tornato indietro o rifiutato: rimette i pezzi di questo ordine nel magazzino (una volta sola)">↩ Rimetti in magazzino</button></div>' +
       '<div class="meta2"><input class="fld" data-note="' + o.id + '" maxlength="500" placeholder="Nota interna (solo tu)" value="' + esc(o.note) + '"><input class="fld" data-tag="' + o.id + '" maxlength="40" placeholder="Etichetta" value="' + esc(o.tag) + '"></div>' +
       '</div>';
   }
@@ -608,6 +610,18 @@ a.ig{color:#b6ff00}
         if (o.es && !v.es) setStat('ATTENZIONE: il Worker non salva le email mandate. Controlla che su Cloudflare ci sia il Worker v5.5.', true); else setStat('Salvato · ' + hhmm()); renderOrders(); })
       .catch(function (e) { setStat('NON salvato: ' + e.message + (/dati non validi/.test(e.message) ? ' (su Cloudflare c\'è un Worker vecchio: serve il v5.5)' : ''), true); });
   }
+  // v63: "Rimetti in magazzino" - per rimborsi, pacchi tornati indietro (smarriti/rifiutati). Non rimborsa i soldi.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-restock]'); if (!b) return;
+    var id = b.getAttribute('data-restock');
+    if (!confirm('Rimetto in magazzino i pezzi di questo ordine?\n\nUsalo quando hai rimborsato, o quando il pacco ti e\' tornato indietro (smarrito o rifiutato).\nSi puo\' fare una volta sola per ordine. I soldi NON vengono rimborsati da qui: il rimborso si fa a mano su Stripe.')) return;
+    b.disabled = true; setStat('Rimetto in magazzino\u2026');
+    oapi('POST', '/admin/restock', { id: id }).then(function (j) {
+      setStat('Pezzi rimessi in magazzino \u00b7 ' + hhmm());
+      alert('Fatto. Pezzi rimessi in magazzino:\n\n' + ((j.notes || []).join('\n') || '(nessun prodotto contato in magazzino)'));
+      if (typeof loadStock === 'function') loadStock();
+    }).catch(function (er) { b.disabled = false; setStat('Non rimesso: ' + er.message, true); alert('Non fatto: ' + er.message); });
+  });
   function setState(o, st) { if (st === 'problem' && o.st !== 'problem') { o.ep = 0; o.rs = 0; } o.st = st; saveOrder(o); renderOrders(); }   // nuovo problema: l'email va rimandata
   function copyText(t) {
     function ok() { setStat('Copiato · ' + hhmm()); }

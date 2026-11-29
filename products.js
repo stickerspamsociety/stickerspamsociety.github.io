@@ -86,8 +86,8 @@ window.CATALOG = {
     },
     {
      "id": "grafiche",
-     "it": "Grafiche",
-     "en": "Graphics"
+     "it": "Tascabili",
+     "en": "Pocket"
     }
    ]
   },

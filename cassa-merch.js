@@ -1,4 +1,5 @@
-/* cassa-merch.js  (v1, 29/11/2026) - animazione di ingresso della T-shirt Eurospeed nella sezione Merch: "Eurospeed in cassa".
+/* cassa-merch.js  (v2, 29/11/2026) - v2: sulla foto della T-shirt un bollino "Tocca per vedere il retro"; si gira col tocco/clic.
+   v1 - animazione di ingresso della T-shirt Eurospeed nella sezione Merch: "Eurospeed in cassa".
    Sul fondo il sound system (la cassa) che pompa; un carrello verde acido sfreccia con la maglia, frena, impenna e spara
    una fiammata dalla marmitta; la maglia si gira (retro) e torna; cartellino giallo con il prezzo e 12 stelline intorno.
    Toccando la scena si va alla scheda. Sulla scheda: foto fronte, toccandola (o col mouse sopra) si vede il retro.
@@ -50,6 +51,8 @@
     '.cassa.go .prezzo{animation:cprezzo .45s cubic-bezier(.2,1.7,.4,1) 3.4s forwards}@keyframes cprezzo{0%{transform:rotate(30deg) scale(2.6);opacity:0}60%{opacity:1}100%{transform:rotate(8deg) scale(1);opacity:1}}' +
     '.cassa.go .giro{animation:cgira 1.4s ease-in-out 2.5s forwards}@keyframes cgira{0%{transform:rotateY(0)}35%{transform:rotateY(180deg)}65%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}' +
     '.cassa.fermo .carro{transform:translateX(-50%)}.cassa.fermo .prezzo{transform:rotate(8deg)}.cassa.fermo .stelle{opacity:1}' +
+    '.ph .giratee{position:absolute;left:8px;bottom:8px;z-index:3;background:#b6ff00;color:#0b0b0b;border:2px solid #0b0b0b;padding:5px 10px;font-size:.75rem;font-weight:800;font-style:italic;text-transform:uppercase;box-shadow:3px 3px 0 #0b0b0b;transform:rotate(-3deg);pointer-events:none}' +
+    '.ph[data-flip]{cursor:pointer;position:relative}' +
     'article.card.cassa-qui{outline:4px solid var(--acid,#b6ff00);outline-offset:3px}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -86,10 +89,10 @@
     var R = 'img/prodotti/' + ID + '-retro.jpg', pre = new Image(); pre.src = R;
     var front = null, onBack = false;
     function show(b) { if (b === onBack) return; if (!front) front = im.src; onBack = b; im.src = b ? R : front; }
-    if (window.matchMedia && matchMedia('(hover: hover)').matches) {    // computer: col mouse sopra
-      ph.addEventListener('mouseenter', function () { show(true); });
-      ph.addEventListener('mouseleave', function () { show(false); });
-    } else ph.addEventListener('click', function () { show(!onBack); });   // telefono: un tocco gira la maglia
+    ph.addEventListener('click', function () { show(!onBack); bollino(); });   // un tocco (o clic) gira la maglia
+    var b = document.createElement('span'); b.className = 'giratee'; ph.appendChild(b);
+    function bollino() { var en = (document.documentElement.lang || 'it').slice(0, 2) === 'en'; b.textContent = en ? (onBack ? '↻ Tap for the front' : '↻ Tap for the other side') : (onBack ? '↻ Tocca per il fronte' : '↻ Tocca per vedere il retro'); }
+    bollino();
     var sv = c.querySelector('.sel-v'); if (sv) sv.addEventListener('change', function () { front = null; onBack = false; });
   }
   function attach() {

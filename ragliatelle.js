@@ -1,4 +1,6 @@
-/* ragliatelle.js  (v2, 29/11/2026) - v2: le 7 schede in PVC portano al prodotto "Schede in PVC" con il disegno gia' scelto.
+/* ragliatelle.js  (v3, 29/11/2026) - v3: tagliere grande che riempie il riquadro, uova/olio/ravioli/mattarello/logo appoggiati
+   sul tagliere; tolta l'ombra chiara dietro la scheda; col dito la scheda sta un po' sopra il dito (cosi' si vede).
+   v2: - v2: le 7 schede in PVC portano al prodotto "Schede in PVC" con il disegno gia' scelto.
    v1 - "Le Ragliatelle di nonna Pina" in fondo alla sezione Schede e santini.
    E' la v26 approvata dall'utente (farina, movimento, logo, mattarello grande) SENZA MUSICA (decisione 29/11).
    11 schede: si sceglie dalla miniatura, il tasto "Gira" usa l'altra faccia. Se la scheda e' in vendita, sotto c'e'
@@ -43,8 +45,8 @@
     function labels() { box.querySelector('.rg-gira').textContent = tx('gira'); box.querySelector('.rg-reset').textContent = tx('farina'); box.querySelector('.rg-tocca').textContent = tx('tocca'); link(); }
 
     var cv = box.querySelector('canvas');
-    var CW = 1600, CH = 900, BX = 40, BY = 110, BW = 1000, BH = 679;
-    var S = 3, W = 334, H = 226, HALF = 43, HCAP = 6.5, LW = W * S, LH = H * S, CUT = 1.4;
+    var CW = 1560, CH = 1060, BX = 12, BY = 10, BW = 1536, BH = 1040;
+    var S = 4.6, W = 334, H = 226, HALF = 43, HCAP = 6.5, LW = Math.round(W * S), LH = Math.round(H * S), CUT = 1.4;
     cv.width = CW; cv.height = CH;
     var ctx = cv.getContext('2d');
     var off = document.createElement('canvas'); off.width = W; off.height = H;
@@ -52,7 +54,7 @@
     var layer = document.createElement('canvas'); layer.width = LW; layer.height = LH;
     var lctx = layer.getContext('2d'), pattern = null;
     var flour = new Float32Array(W * H), noise = new Float32Array(W * H), inside = new Uint8Array(W * H);
-    var pos = { x: BX + BW * 0.5, y: BY + BH * 0.86 }, last = null, premuto = false, ang = 0, attivo = 200, entra = 0, T0 = 0;
+    var pos = { x: BX + BW * 0.42, y: BY + BH * 0.8 }, last = null, premuto = false, ang = 0, attivo = 200, entra = 0, T0 = 0;
     function carica(src) { var im = new Image(); im.src = src; return im; }
     var imgTagliere = carica(DIR + 'tagliere-legno.webp'), imgUova = carica(DIR + 'uova.webp'), imgOlio = carica(DIR + 'olio.webp');
     var imgMatt = carica(DIR + 'mattarello-farina.webp'), imgRavioli = carica(DIR + 'ravioli.webp'), imgLogo = carica(DIR + 'logo-ragliatelle.webp');
@@ -171,23 +173,22 @@
     }
     function sfondo() {
       var g = ctx.createRadialGradient(CW * 0.5, CH * 0.45, 150, CW * 0.5, CH * 0.5, CW * 0.72);
-      g.addColorStop(0, '#7d766c'); g.addColorStop(1, '#34302c'); ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
-      if (ok(imgTagliere)) disegna(imgTagliere, BX, BY, BW, BH, 34);
+      g.addColorStop(0, '#3a332c'); g.addColorStop(1, '#1c1a18'); ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
+      if (ok(imgTagliere)) disegna(imgTagliere, BX, BY, BW, BH, 0);
     }
     function oggetti() {
-      if (ok(imgLogo)) { var lw = imgLogo.naturalWidth, lh = imgLogo.naturalHeight, k = Math.min(520 / lw, 360 / lh); disegna(imgLogo, 1320 - lw * k / 2, 30 + (360 - lh * k) / 2, lw * k, lh * k, 0); }
-      if (ok(imgUova)) { ombraTerra(1190, 842, 135, 22); disegna(imgUova, 1062, 630, 250, 207, 10); }
-      if (ok(imgOlio)) { ombraTerra(1505, 862, 62, 12); disegna(imgOlio, 1440, 585, 140, 227, 8); }
-      if (ok(imgRavioli)) { ombraTerra(1405, 855, 100, 16); disegna(imgRavioli, 1300, 735, 200, 129, 6); }
-      if (ok(imgMatt)) disegna(imgMatt, -120, CH - 430, 430, 430, 0);
+      // tutto appoggiato sul tagliere, ai bordi (al centro resta la farina)
+      if (ok(imgLogo)) { var lw = imgLogo.naturalWidth, lh = imgLogo.naturalHeight, k = Math.min(330 / lw, 330 / lh); disegna(imgLogo, BX + BW - 40 - lw * k, BY + 30, lw * k, lh * k, 0); }
+      if (ok(imgUova)) disegna(imgUova, BX + BW - 330, BY + BH - 285, 300, 248, 14);
+      if (ok(imgOlio)) disegna(imgOlio, BX + BW - 470, BY + BH - 300, 130, 211, 12);
+      if (ok(imgRavioli)) disegna(imgRavioli, BX + BW - 690, BY + BH - 175, 220, 142, 10);
+      if (ok(imgMatt)) disegna(imgMatt, BX - 70, BY + BH - 470, 470, 470, 0);
     }
     function blade() {
       var e = entra; e = e * e * (3 - 2 * e);
       var len = HALF * 2 * S, c = Math.cos(ang), s = Math.sin(ang), im = ok(cardImg) ? cardImg : null;
       var iw = im ? im.naturalWidth : 344, ih = im ? im.naturalHeight : 208, faceH = len * (Math.min(iw, ih) / Math.max(iw, ih)) * 0.5;
       ctx.save(); ctx.globalAlpha = e; ctx.translate(pos.x, pos.y + (1 - e) * 260); ctx.rotate(ang);
-      var g = ctx.createLinearGradient(0, 0, 0, -faceH * 0.9); g.addColorStop(0, 'rgba(0,0,0,.38)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-len / 2 + 6, 0); ctx.lineTo(len / 2 - 6, 0); ctx.lineTo(len / 2 + 18, -faceH * 0.9); ctx.lineTo(-len / 2 + 30, -faceH * 0.9); ctx.closePath(); ctx.fill();
       if (im) {
         ctx.save(); ctx.transform(1, 0, -0.18, 1, 0, 0);
         if (iw >= ih) ctx.drawImage(im, -len / 2, -faceH, len, faceH);
@@ -213,7 +214,10 @@
     new IntersectionObserver(function (en) { visibile = en[0].isIntersecting; if (!visibile && !fine) box.classList.remove('on'); }, { threshold: 0 }).observe(box);
     loop();
 
-    function coord(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * CW, y: (e.clientY - r.top) / r.height * CH }; }
+    function coord(e) {                                                  // col dito il punto di spinta sta 55 px sopra il dito, cosi' la scheda si vede
+      var r = cv.getBoundingClientRect(), up = e.pointerType === 'touch' ? 55 : 0;
+      return { x: (e.clientX - r.left) / r.width * CW, y: (e.clientY - up - r.top) / r.height * CH };
+    }
     function toGrid(p) { return { x: (p.x - BX) / S, y: (p.y - BY) / S }; }
     function norm(a) { while (a > Math.PI) a -= 2 * Math.PI; while (a <= -Math.PI) a += 2 * Math.PI; return a; }
     var scia2 = [], girando = false;
@@ -260,7 +264,7 @@
     function scegli(i, f) {
       cur = i; faccia = f || 'a'; cardImg = img(SCHEDE[i][0], faccia);
       [].forEach.call(th.children, function (el, j) { el.className = j === i ? 'sel' : ''; });
-      premuto = false; last = null; ang = 0; pos = { x: BX + BW * 0.5, y: BY + BH * 0.86 }; entra = 0; T0 = 0; link();
+      premuto = false; last = null; ang = 0; pos = { x: BX + BW * 0.42, y: BY + BH * 0.8 }; entra = 0; T0 = 0; link();
     }
     SCHEDE.forEach(function (s, i) { var t = document.createElement('img'); t.alt = ''; t.src = DS + s[0] + '-a.webp'; t.addEventListener('click', function () { scegli(i); }); th.appendChild(t); });
     box.querySelector('.rg-gira').addEventListener('click', function () { scegli(cur, faccia === 'a' ? 'b' : 'a'); });

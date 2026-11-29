@@ -344,7 +344,7 @@ a.ig{color:#b6ff00}
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'errore ' + r.status); return j; }); });
   }
   function eur(c) { return (c / 100).toFixed(2).replace('.', ',') + ' €'; }
-  var METHODS = { inpost: 'InPost locker', brt: 'BRT / SDA', letter: 'Lettera Italia', letterworld: 'Lettera estero' };
+  var METHODS = { inpost: 'InPost locker', brt: 'BRT / SDA', letter: 'Lettera Italia', letterworld: 'Lettera estero', manifesti: 'Manifesti 70x100' };
   var STS = [['new', 'Nuovo'], ['todo', 'Da produrre'], ['problem', 'Problema'], ['packed', 'Imballato']];
   var OPEN = { new: 1, todo: 1, problem: 1, packed: 1 };
   function setTab(t) {
@@ -447,7 +447,8 @@ a.ig{color:#b6ff00}
       '<div class="oh"><b>#' + code(o) + '</b><span>' + when(o) + (o.paid ? '' : ' · NON PAGATO') + '</span></div>' +
       '<div class="on">' + esc(o.name || '(senza nome)') + (a.city ? ' — ' + esc(a.city) : '') + badges(o) + '</div>' +
       '<div class="oi">' + items + '</div>' +
-      '<div class="om">' + esc(METHODS[o.method] || o.method) + ' · totale <b>' + eur(o.total) + '</b>' + (o.ship ? ' (sped. ' + eur(o.ship) + ')' : ' (sped. gratis)') + '</div>' +
+      '<div class="om">' + esc(METHODS[o.method] || o.method) + ' · totale <b>' + eur(o.total) + '</b>' + (o.method === 'manifesti' ? '' : o.ship ? ' (sped. ' + eur(o.ship) + ')' : ' (sped. gratis)') + '</div>' +
+      (o.manif ? '<div class="om"><b>Manifesti 70x100: ' + o.manif + '</b> · da ordinare alla tipografia, pacco a parte (tubo 5,00 € nel totale)' + (o.enpa ? ' · <b>Donazione ENPA: ' + eur(o.enpa) + '</b> (canile: ' + o.canile + ')' : '') + '</div>' : '') +
       '<details><summary>Indirizzo e contatti</summary>' +
       '<p>' + esc(a.l1) + (a.l2 ? ', ' + esc(a.l2) : '') + '</p><p>' + esc(a.zip) + ' ' + esc(a.city) + (a.prov ? ' (' + esc(a.prov) + ')' : '') + ' · ' + esc(a.cc) + '</p>' +
       (o.phone ? '<p>Tel: ' + esc(o.phone) + '</p>' : '') + (o.email ? '<p>Email: ' + esc(o.email) + '</p>' : '') +

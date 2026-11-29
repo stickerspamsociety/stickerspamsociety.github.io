@@ -67,11 +67,11 @@ window.CATALOG = {
    "id": "pianali",
    "it": [
     "Pianali",
-    "Le basi per rollare."
+    "Voi stendete, noi stiriamo."
    ],
    "en": [
     "Trays",
-    "Rolling bases."
+    "You spread, we iron."
    ],
    "subs": [
     {
@@ -114,14 +114,25 @@ window.CATALOG = {
    ]
   },
   {
+   "id": "manifesti",
+   "it": [
+    "Manifesti 70x100",
+    "Disponibili anche personalizzati e fluorescenti."
+   ],
+   "en": [
+    "Posters 70x100",
+    "Also available custom and fluorescent."
+   ]
+  },
+  {
    "id": "merch",
    "it": [
     "Merch e varie",
-    "T-shirt, manifesti e accessori."
+    "T-shirt e accessori."
    ],
    "en": [
     "Merch & misc",
-    "T-shirts, posters and accessories."
+    "T-shirts and accessories."
    ]
   }
  ],
@@ -1542,9 +1553,33 @@ window.CATALOG = {
    "id": "tubino-zebrato",
    "name": "Tubino zebrato",
    "cat": "tubini",
-   "desc": ["Tubino in acciaio con collanina e gancetto.", "Steel tube with a little chain and a clasp."],
-   "variants": [{"it": "Bianco", "en": "White"}, {"it": "Giallo", "en": "Yellow"}, {"it": "Fetish (nero e acciaio)", "en": "Fetish (black and steel)"}],
-   "options": [{"l": ["Tubino", "Tube"], "price": 15}]
+   "desc": [
+    "Tubino in acciaio con collanina e gancetto.",
+    "Steel tube with a little chain and a clasp."
+   ],
+   "variants": [
+    {
+     "it": "Bianco",
+     "en": "White"
+    },
+    {
+     "it": "Giallo",
+     "en": "Yellow"
+    },
+    {
+     "it": "Fetish (nero e acciaio)",
+     "en": "Fetish (black and steel)"
+    }
+   ],
+   "options": [
+    {
+     "l": [
+      "Tubino",
+      "Tube"
+     ],
+     "price": 15
+    }
+   ]
   },
   {
    "tags": [],
@@ -1552,9 +1587,41 @@ window.CATALOG = {
    "id": "tubino-pitonato",
    "name": "Tubino pitonato",
    "cat": "tubini",
-   "desc": ["Tubino in acciaio con collanina e gancetto.", "Steel tube with a little chain and a clasp."],
-   "variants": [{"it": "Rosso", "en": "Red"}, {"it": "Giallo", "en": "Yellow"}, {"it": "Verde", "en": "Green"}, {"it": "Blu", "en": "Blue"}, {"it": "Viola", "en": "Purple"}],
-   "options": [{"l": ["Tubino", "Tube"], "price": 15}]
+   "desc": [
+    "Tubino in acciaio con collanina e gancetto.",
+    "Steel tube with a little chain and a clasp."
+   ],
+   "variants": [
+    {
+     "it": "Rosso",
+     "en": "Red"
+    },
+    {
+     "it": "Giallo",
+     "en": "Yellow"
+    },
+    {
+     "it": "Verde",
+     "en": "Green"
+    },
+    {
+     "it": "Blu",
+     "en": "Blue"
+    },
+    {
+     "it": "Viola",
+     "en": "Purple"
+    }
+   ],
+   "options": [
+    {
+     "l": [
+      "Tubino",
+      "Tube"
+     ],
+     "price": 15
+    }
+   ]
   },
   {
    "tags": [],
@@ -1562,9 +1629,29 @@ window.CATALOG = {
    "id": "tubino-maculato",
    "name": "Tubino maculato",
    "cat": "tubini",
-   "desc": ["Tubino in acciaio con collanina e gancetto.", "Steel tube with a little chain and a clasp."],
-   "variants": [{"it": "Bianco e rosa", "en": "White and pink"}, {"it": "Rosa, giallo e nero", "en": "Pink, yellow and black"}],
-   "options": [{"l": ["Tubino", "Tube"], "price": 15}]
+   "desc": [
+    "Tubino in acciaio con collanina e gancetto.",
+    "Steel tube with a little chain and a clasp."
+   ],
+   "variants": [
+    {
+     "it": "Bianco e rosa",
+     "en": "White and pink"
+    },
+    {
+     "it": "Rosa, giallo e nero",
+     "en": "Pink, yellow and black"
+    }
+   ],
+   "options": [
+    {
+     "l": [
+      "Tubino",
+      "Tube"
+     ],
+     "price": 15
+    }
+   ]
   },
   {
    "tags": [],
@@ -1572,9 +1659,41 @@ window.CATALOG = {
    "id": "tubino-collezione-primavera-inglese",
    "name": "Tubino collezione primavera inglese",
    "cat": "tubini",
-   "desc": ["Tubino in acciaio con collanina e gancetto.", "Steel tube with a little chain and a clasp."],
-   "variants": [{"it": "Bianco e verde", "en": "White and green"}, {"it": "Blu, azzurro e bianco", "en": "Blue, light blue and white"}, {"it": "Rosa, verde chiaro e bianco", "en": "Pink, light green and white"}, {"it": "Arancione e verde", "en": "Orange and green"}, {"it": "Giallo e blu", "en": "Yellow and blue"}],
-   "options": [{"l": ["Tubino", "Tube"], "price": 15}]
+   "desc": [
+    "Tubino in acciaio con collanina e gancetto.",
+    "Steel tube with a little chain and a clasp."
+   ],
+   "variants": [
+    {
+     "it": "Bianco e verde",
+     "en": "White and green"
+    },
+    {
+     "it": "Blu, azzurro e bianco",
+     "en": "Blue, light blue and white"
+    },
+    {
+     "it": "Rosa, verde chiaro e bianco",
+     "en": "Pink, light green and white"
+    },
+    {
+     "it": "Arancione e verde",
+     "en": "Orange and green"
+    },
+    {
+     "it": "Giallo e blu",
+     "en": "Yellow and blue"
+    }
+   ],
+   "options": [
+    {
+     "l": [
+      "Tubino",
+      "Tube"
+     ],
+     "price": 15
+    }
+   ]
   },
   {
    "tags": [],
@@ -1582,8 +1701,19 @@ window.CATALOG = {
    "id": "tubino-muccato-milka",
    "name": "Tubino muccato Milka",
    "cat": "tubini",
-   "desc": ["Tubino in acciaio con collanina e gancetto. Viola, bianco e nero.", "Steel tube with a little chain and a clasp. Purple, white and black."],
-   "options": [{"l": ["Tubino", "Tube"], "price": 15}]
+   "desc": [
+    "Tubino in acciaio con collanina e gancetto. Viola, bianco e nero.",
+    "Steel tube with a little chain and a clasp. Purple, white and black."
+   ],
+   "options": [
+    {
+     "l": [
+      "Tubino",
+      "Tube"
+     ],
+     "price": 15
+    }
+   ]
   },
   {
    "tags": [],
@@ -1591,8 +1721,19 @@ window.CATALOG = {
    "id": "tubino-not-just-for-horses",
    "name": "Tubino Not just for horses",
    "cat": "tubini",
-   "desc": ["Tubino in acciaio con collanina e gancetto.", "Steel tube with a little chain and a clasp."],
-   "options": [{"l": ["Tubino", "Tube"], "price": 15}]
+   "desc": [
+    "Tubino in acciaio con collanina e gancetto.",
+    "Steel tube with a little chain and a clasp."
+   ],
+   "options": [
+    {
+     "l": [
+      "Tubino",
+      "Tube"
+     ],
+     "price": 15
+    }
+   ]
   },
   {
    "tags": [],
@@ -1600,8 +1741,19 @@ window.CATALOG = {
    "id": "tubino-tirare-tirare-tirare",
    "name": "Tubino Tirare tirare tirare",
    "cat": "tubini",
-   "desc": ["Tubino in acciaio con collanina e gancetto.", "Steel tube with a little chain and a clasp."],
-   "options": [{"l": ["Tubino", "Tube"], "price": 15}]
+   "desc": [
+    "Tubino in acciaio con collanina e gancetto.",
+    "Steel tube with a little chain and a clasp."
+   ],
+   "options": [
+    {
+     "l": [
+      "Tubino",
+      "Tube"
+     ],
+     "price": 15
+    }
+   ]
   },
   {
    "tags": [],
@@ -2282,6 +2434,343 @@ window.CATALOG = {
   {
    "tags": [],
    "letter": false,
+   "id": "manifesto-croccantini-canile",
+   "name": "Croccantini",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ],
+   "canile": true
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-slap-hits",
+   "name": "Sticker Spam Society",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-santo-isomero-s",
+   "name": "Sant'Isomero S",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-san-pezzata",
+   "name": "San Pezzata",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-san-metilene",
+   "name": "San Metilene",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-san-basato",
+   "name": "San Basato",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-madonna-delle-pastiglie",
+   "name": "Madonna delle Pastiglie",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-frate-karate",
+   "name": "Frate Karate",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-addolorata",
+   "name": "Addolorata del mezzo grammo scarso",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-san-richiamino",
+   "name": "San Richiamino",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-san-teodore",
+   "name": "San Theodore di Cann4bis",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-vergine-aperitivo",
+   "name": "Vergine dell'aperitivo",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-san-sinapsy",
+   "name": "San Sinapsy",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
+   "id": "manifesto-san-valentino",
+   "name": "San Valentino",
+   "cat": "manifesti",
+   "poster": true,
+   "options": [
+    {
+     "l": [
+      "100×70 cm",
+      "100×70 cm"
+     ],
+     "price": 7.5
+    },
+    {
+     "l": [
+      "70×50 cm",
+      "70×50 cm"
+     ],
+     "price": 7.5
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": false,
    "id": "tshirt-eurospeed",
    "name": "T-shirt Eurospeed",
    "cat": "merch",
@@ -2304,55 +2793,6 @@ window.CATALOG = {
      "l": [
       "T-shirt",
       "T-shirt"
-     ],
-     "price": 10
-    }
-   ]
-  },
-  {
-   "tags": [],
-   "letter": false,
-   "id": "manifesto",
-   "name": "Manifesto",
-   "cat": "merch",
-   "desc": [
-    "Stampa grande formato.",
-    "Large format print."
-   ],
-   "variants": [
-    {
-     "it": "Madonna delle pastiglie",
-     "en": "Madonna delle pastiglie"
-    },
-    {
-     "it": "San Basato",
-     "en": "San Basato"
-    },
-    {
-     "it": "Addolorata del mezzo grammo scarso",
-     "en": "Addolorata del mezzo grammo scarso"
-    },
-    {
-     "it": "San Metilene",
-     "en": "San Metilene"
-    },
-    {
-     "it": "Sant'Isomero",
-     "en": "Sant'Isomero"
-    }
-   ],
-   "options": [
-    {
-     "l": [
-      "50×70 cm",
-      "50×70 cm"
-     ],
-     "price": 10
-    },
-    {
-     "l": [
-      "100×70 cm",
-      "100×70 cm"
      ],
      "price": 10
     }

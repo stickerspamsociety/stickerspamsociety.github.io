@@ -137,7 +137,7 @@ a.ig{color:#b6ff00}
 .rubp{border:2px solid #b6ff00;padding:12px;margin-bottom:12px}.rubr{display:grid;grid-template-columns:1fr 64px auto;gap:6px;align-items:center;border-bottom:1px solid #2a2a2a;padding:6px 0;font-size:14px}.rubr small{display:block;color:#9a9a94;font-size:12px}.rubr .small{margin:0}
 .fmtr{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.fmtr .chip{height:38px;font-size:13px}.fmtr .chip.sel{background:#7ab8ff;border-color:#7ab8ff;color:#0b0b0b}
 /* v62: pezzi a blocchi */
-.massa{border:2px solid var(--acid,#b6ff00);padding:12px;margin:12px 0}.massa .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.massa{border:2px solid var(--acid,#b6ff00);padding:12px;margin:12px 0}#carico textarea{width:100%;box-sizing:border-box;margin:8px 0 4px;font-family:inherit}.cart{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.cart th,.cart td{border-bottom:1px solid #3a3a37;padding:6px 4px;text-align:left;vertical-align:top}.cart select{max-width:100%;font:inherit;background:#141414;color:inherit;border:1px solid #3a3a37;padding:4px}.cart tr.bad td{color:#ff7b7b}.cart tr.dub td{background:rgba(255,176,0,.08)}.massa .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .selc{width:26px;height:26px;flex:none;accent-color:#b6ff00;margin-right:8px;cursor:pointer}.item.selp{outline:2px solid #b6ff00;outline-offset:4px}
 .rst{margin:8px 0}
 </style>
@@ -335,7 +335,7 @@ a.ig{color:#b6ff00}
   function render() {
     var a = document.activeElement, at = null, ak = null, av = null, pos = null;
     if (a && a.getAttribute) ['data-s', 'data-low', 'data-pre'].forEach(function (x) { if (!at && a.hasAttribute(x)) { at = x; ak = a.getAttribute(x); av = a.value; try { pos = a.selectionStart; } catch (e) {} } });
-    renderAll(); renderMassa();
+    renderAll(); renderMassa(); renderCarico();
     if (!at) return;
     var n = document.querySelector('[' + at + '="' + (window.CSS && CSS.escape ? CSS.escape(ak) : ak) + '"]');
     if (!n) return;
@@ -356,6 +356,120 @@ a.ig{color:#b6ff00}
       '<button type="button" class="chip" data-massa="none">Togli le spunte</button></div>' +
       '<div class="sub">Vale per tutte le varianti del prodotto. Si sovrascrive il numero che c\'era.</div></section>';
   }
+  // ---- v67: CARICO VELOCE (incolla righe) e CSV del magazzino ----
+  // Righe come in chat: "acab 150" = imposta 150 pezzi; "acab +50" = aggiunge 50; "acab -3" = toglie 3.
+  // Il numero puo' stare anche prima del nome ("450 giovanni raglia"). Si vede l'anteprima e si conferma.
+  // CSV: si scarica con tutti i prodotti e i pezzi attuali, si modifica la colonna "pezzi" e si ricarica.
+  var carRows = [];
+  function allKeys() { var a = []; C.products.forEach(function (p) { keysOf(p).forEach(function (x) { a.push({ k: x.k, n: x.n, p: p }); }); }); return a; }
+  function toks(s) { return norm(String(s)).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(function (t) { return t && ['di', 'da', 'il', 'la', 'le', 'e', 'del', 'della', 'per', 'con', 'in'].indexOf(t) < 0; }); }
+  function leet(t) { return /[a-z]/.test(t) ? t.replace(/4/g, 'a').replace(/3/g, 'e').replace(/1/g, 'i').replace(/0/g, 'o') : t; }
+  function score(q, cand) {               // quante parole scritte si ritrovano nel nome (anche solo l'inizio), con l'ordine giusto vale di piu'
+    q = q.map(leet);
+    var ct = toks(cand.n + ' ' + (cand.p.cat || '')), hit = 0;
+    q.forEach(function (t) {
+      var best = 0;
+      ct.forEach(function (c) { if (c === t) best = 1; else if (t.length >= 3 && (c.indexOf(t) === 0 || t.indexOf(c) === 0 && c.length >= 4)) best = Math.max(best, .8); else if (t.length >= 4 && c.indexOf(t.slice(0, 4)) === 0) best = Math.max(best, .5); });
+      hit += best;
+    });
+    var sc = q.length ? hit / q.length - Math.max(0, ct.length - q.length) * 0.02 : 0;
+    var qs = q.join(' '), cs = toks(cand.n).join(' ');
+    if (q.length > 1 && cs.indexOf(qs) >= 0) sc += 0.3;                                   // stesse parole nello stesso ordine
+    var qc = q.join(''), cc = toks(cand.n).join(''); if (qc.length >= 4 && cc.indexOf(qc) >= 0) sc = Math.max(sc, 0.9 + (cc === qc ? .2 : 0));   // "k hole" = "khole"
+    var vi = cand.n.lastIndexOf(' - '); if (vi > 0) { var vt = toks(cand.n.slice(vi + 3)); if (vt.length && q.indexOf(vt[0]) >= 0) sc += 0.1; }   // la variante comincia con una parola scritta
+    return sc;
+  }
+  function parseLines(txt) {
+    var keys = allKeys(), out = [];
+    String(txt).split(/\r?\n/).forEach(function (raw) {
+      var line = raw.trim(); if (!line) return;
+      var m = line.match(/(^|\s)([+-]?)(\d{1,5})(?=\s|$)/); if (!m) { out.push({ raw: raw, err: 'manca il numero' }); return; }
+      var sign = m[2], num = Number(m[3]);
+      var name = (line.slice(0, m.index) + ' ' + line.slice(m.index + m[0].length)).replace(/\b(pezzi|pz|unita|adesivi|sticker|stickers)\b/gi, ' ').trim();
+      var q = toks(name); if (!q.length) { out.push({ raw: raw, err: 'manca il nome' }); return; }
+      var ranked = keys.map(function (c) { return { c: c, s: score(q, c) }; }).filter(function (x) { return x.s > 0.34; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 6);
+      out.push({ raw: raw, mode: sign === '+' ? 'add' : sign === '-' ? 'sub' : 'set', num: num, cands: ranked.map(function (x) { return x.c; }), pick: ranked.length ? ranked[0].c.k : '', sure: ranked.length && (ranked.length === 1 || ranked[0].s - ranked[1].s > 0.15) });
+    });
+    return out;
+  }
+  function newVal(r) { var cur = Number(stockMap[r.pick]) || 0; return r.mode === 'add' ? cur + r.num : r.mode === 'sub' ? Math.max(0, cur - r.num) : r.num; }
+  function renderCarPrev() {
+    var el = $('#carprev'); if (!el) return;
+    if (!carRows.length) { el.innerHTML = ''; return; }
+    var ok = 0, h = '<table class="cart"><tr><th>Hai scritto</th><th>Prodotto</th><th>Prima</th><th>Dopo</th></tr>';
+    carRows.forEach(function (r, i) {
+      if (r.err || !r.cands.length) { h += '<tr class="bad"><td>' + esc(r.raw) + '</td><td colspan="3">' + (r.err ? esc(r.err) : 'non trovato: scrivilo come nel sito') + '</td></tr>'; return; }
+      var has = Object.prototype.hasOwnProperty.call(stockMap, r.pick);
+      h += '<tr' + (r.sure ? '' : ' class="dub"') + '><td>' + esc(r.raw) + '</td><td><select data-carpick="' + i + '">' +
+        r.cands.map(function (c) { return '<option value="' + esc(c.k) + '"' + (c.k === r.pick ? ' selected' : '') + '>' + esc(c.n) + '</option>'; }).join('') +
+        '<option value=""' + (r.pick ? '' : ' selected') + '>— salta questa riga —</option></select>' + (r.sure ? '' : '<div class="sub">controlla: ci sono nomi simili</div>') + '</td>' +
+        '<td>' + (r.pick ? (has ? stockMap[r.pick] : '–') : '') + '</td><td><b>' + (r.pick ? newVal(r) : '') + '</b>' + (r.mode === 'add' ? ' <small>(+' + r.num + ')</small>' : r.mode === 'sub' ? ' <small>(−' + r.num + ')</small>' : '') + '</td></tr>';
+      if (r.pick) ok++;
+    });
+    h += '</table><div class="mrow"><button type="button" class="btn small" data-car="apply"' + (ok ? '' : ' disabled') + '>Salva ' + ok + ' riga' + (ok === 1 ? '' : 'he') + '</button><button type="button" class="chip" data-car="clear">Annulla</button></div>';
+    el.innerHTML = h;
+  }
+  function renderCarico() {
+    if ($('#carico')) return;
+    var box = document.createElement('div'); box.id = 'carico'; var m = $('#massa') || $('#list'); m.parentNode.insertBefore(box, m);
+    box.innerHTML = '<section class="massa"><div class="lbl">Carico veloce: incolla le righe, una per prodotto</div>' +
+      '<textarea id="cartxt" class="fld" rows="5" placeholder="acab 150&#10;zebrato bianco +2&#10;450 giovanni raglia&#10;capsula 0"></textarea>' +
+      '<div class="sub">Solo numero = metti quei pezzi. Con + li aggiungi a quelli che ci sono, con − li togli.</div>' +
+      '<div class="mrow"><button type="button" class="btn small" data-car="prev">Anteprima</button>' +
+      '<button type="button" class="chip" data-car="csvout">⬇ Scarica CSV magazzino</button>' +
+      '<label class="chip" style="cursor:pointer">⬆ Carica CSV<input type="file" id="carcsv" accept=".csv,text/csv" hidden></label></div>' +
+      '<div id="carprev"></div></section>';
+  }
+  function csvOut() {
+    var lines = ['chiave;categoria;prodotto;pezzi'];
+    C.products.forEach(function (p) { keysOf(p).forEach(function (x) { var has = Object.prototype.hasOwnProperty.call(stockMap, x.k); lines.push([x.k, p.cat, x.n, has ? stockMap[x.k] : ''].map(csvCell).join(';')); }); });
+    saveCsv(lines, 'magazzino-' + new Date().toISOString().slice(0, 10) + '.csv'); setStat('CSV del magazzino scaricato: cambia solo la colonna "pezzi" e ricaricalo');
+  }
+  function csvSplit(line, sep) { var out = [], cur = '', q = false; for (var i = 0; i < line.length; i++) { var ch = line[i]; if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; } else if (ch === '"') q = true; else if (ch === sep) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; }
+  function csvIn(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var txt = String(fr.result).replace(/^﻿/, ''), L = txt.split(/\r?\n/).filter(function (x) { return x.trim(); }); if (!L.length) return;
+      var sep = L[0].indexOf(';') >= 0 ? ';' : ',', head = csvSplit(L[0], sep).map(function (h) { return norm(h.trim()); });
+      var ik = head.indexOf('chiave'), iq = head.indexOf('pezzi'), ip = head.indexOf('prodotto');
+      if (iq < 0) { setStat('CSV: manca la colonna "pezzi"', true); return; }
+      var keys = allKeys(), byK = {}; keys.forEach(function (k) { byK[k.k] = k; });
+      carRows = [];
+      L.slice(1).forEach(function (line) {
+        var c = csvSplit(line, sep), v = String(c[iq] || '').trim(); if (v === '') return;
+        var num = Math.floor(Number(v.replace(/^\+/, ''))), k = ik >= 0 ? String(c[ik] || '').trim() : '';
+        if (!(num >= 0 && num <= 99999)) { carRows.push({ raw: line, err: 'pezzi non validi: ' + v }); return; }
+        if (k && byK[k]) { if (Number(stockMap[k]) !== num || !Object.prototype.hasOwnProperty.call(stockMap, k)) carRows.push({ raw: byK[k].n, mode: /^\+/.test(v) ? 'add' : 'set', num: num, cands: [byK[k]], pick: k, sure: true }); return; }
+        var r = parseLines((ip >= 0 ? c[ip] : line) + ' ' + v)[0]; if (r) carRows.push(r);
+      });
+      if (!carRows.length) { setStat('CSV: nessun numero cambiato'); }
+      renderCarPrev(); if ($('#carprev')) $('#carprev').scrollIntoView({ block: 'nearest' });
+    };
+    fr.readAsText(file, 'utf-8');
+  }
+  function carApply() {
+    var next = {}, x, n = 0, lines = [];
+    for (x in stockMap) next[x] = stockMap[x];
+    carRows.forEach(function (r) { if (r.err || !r.pick) return; next[r.pick] = newVal({ pick: r.pick, mode: r.mode, num: r.num }); n++; });
+    if (!n) return;
+    if (!confirm('Salvo ' + n + ' numeri nel magazzino. Va bene?')) return;
+    setStat('Salvataggio…');
+    oapi('POST', '/admin/stock', { stock: next }).then(function (j) { stockMap = j.stock || {}; if (j.off) st.off = j.off; carRows = []; if ($('#cartxt')) $('#cartxt').value = ''; renderCarPrev(); render(); setStat('Salvati ' + n + ' numeri · ' + hhmm()); })
+      .catch(function (e) { setStat('NON salvato: ' + e.message, true); });
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-car]'); if (!b) return;
+    var a = b.getAttribute('data-car');
+    if (a === 'prev') { carRows = parseLines(($('#cartxt') || {}).value || ''); renderCarPrev(); }
+    if (a === 'clear') { carRows = []; renderCarPrev(); }
+    if (a === 'apply') carApply();
+    if (a === 'csvout') csvOut();
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t.id === 'carcsv' && t.files && t.files[0]) { csvIn(t.files[0]); t.value = ''; }
+    if (t.hasAttribute && t.hasAttribute('data-carpick')) { var r = carRows[Number(t.getAttribute('data-carpick'))]; if (r) { r.pick = t.value; r.sure = true; renderCarPrev(); } }
+  });
   function applyMassa() {
     var v = String(($('#mqta') || {}).value || '').trim(), num = Math.floor(Number(v));
     if (v === '' || !(num >= 0 && num <= 99999)) { setStat('Scrivi quanti pezzi (da 0 a 99999)', true); return; }

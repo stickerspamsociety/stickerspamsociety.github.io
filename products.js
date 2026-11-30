@@ -1510,8 +1510,8 @@ window.CATALOG = {
    "name": "Tubino zebrato",
    "cat": "tubini",
    "desc": [
-    "Tubino in acciaio con collanina e gancetto.",
-    "Steel tube with a little chain and a clasp."
+    "Tubino in acciaio con collanina e gancetto. Il colore del laccetto è casuale.",
+    "Steel tube with a little chain and a clasp. Lanyard colour is random."
    ],
    "variants": [
     {
@@ -1544,8 +1544,8 @@ window.CATALOG = {
    "name": "Tubino pitonato",
    "cat": "tubini",
    "desc": [
-    "Tubino in acciaio con collanina e gancetto.",
-    "Steel tube with a little chain and a clasp."
+    "Tubino in acciaio con collanina e gancetto. Il colore del laccetto è casuale.",
+    "Steel tube with a little chain and a clasp. Lanyard colour is random."
    ],
    "variants": [
     {
@@ -1586,8 +1586,8 @@ window.CATALOG = {
    "name": "Tubino maculato",
    "cat": "tubini",
    "desc": [
-    "Tubino in acciaio con collanina e gancetto.",
-    "Steel tube with a little chain and a clasp."
+    "Tubino in acciaio con collanina e gancetto. Il colore del laccetto è casuale.",
+    "Steel tube with a little chain and a clasp. Lanyard colour is random."
    ],
    "variants": [
     {
@@ -1616,8 +1616,8 @@ window.CATALOG = {
    "name": "Tubino collezione primavera inglese",
    "cat": "tubini",
    "desc": [
-    "Tubino in acciaio con collanina e gancetto.",
-    "Steel tube with a little chain and a clasp."
+    "Tubino in acciaio con collanina e gancetto. Il colore del laccetto è casuale.",
+    "Steel tube with a little chain and a clasp. Lanyard colour is random."
    ],
    "variants": [
     {
@@ -1658,8 +1658,8 @@ window.CATALOG = {
    "name": "Tubino muccato Milka",
    "cat": "tubini",
    "desc": [
-    "Tubino in acciaio con collanina e gancetto. Viola, bianco e nero.",
-    "Steel tube with a little chain and a clasp. Purple, white and black."
+    "Tubino in acciaio con collanina e gancetto. Viola, bianco e nero. Il colore del laccetto è casuale.",
+    "Steel tube with a little chain and a clasp. Purple, white and black. Lanyard colour is random."
    ],
    "options": [
     {
@@ -1678,8 +1678,8 @@ window.CATALOG = {
    "name": "Tubino Not just for horses",
    "cat": "tubini",
    "desc": [
-    "Tubino in acciaio con collanina e gancetto.",
-    "Steel tube with a little chain and a clasp."
+    "Tubino in acciaio con collanina e gancetto. Il colore del laccetto è casuale.",
+    "Steel tube with a little chain and a clasp. Lanyard colour is random."
    ],
    "options": [
     {
@@ -1698,8 +1698,8 @@ window.CATALOG = {
    "name": "Tubino Tirare tirare tirare",
    "cat": "tubini",
    "desc": [
-    "Tubino in acciaio con collanina e gancetto.",
-    "Steel tube with a little chain and a clasp."
+    "Tubino in acciaio con collanina e gancetto. Il colore del laccetto è casuale.",
+    "Steel tube with a little chain and a clasp. Lanyard colour is random."
    ],
    "options": [
     {
@@ -1814,6 +1814,26 @@ window.CATALOG = {
       "Single"
      ],
      "price": 1
+    }
+   ]
+  },
+  {
+   "tags": [],
+   "letter": true,
+   "id": "schede-pvc-collezione",
+   "name": "Collezione schede in PVC",
+   "cat": "schede",
+   "desc": [
+    "Edizione limitata: tutte e 7 le schede in PVC, comprese quelle non più disponibili singole.",
+    "Limited edition: all 7 PVC cards, including the ones no longer sold on their own."
+   ],
+   "options": [
+    {
+     "l": [
+      "7 schede",
+      "7 cards"
+     ],
+     "price": 10
     }
    ]
   },
@@ -1963,7 +1983,7 @@ window.CATALOG = {
       "Pianale",
       "Tray"
      ],
-     "price": 30
+     "price": 25
     }
    ]
   },

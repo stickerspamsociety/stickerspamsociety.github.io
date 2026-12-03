@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Collezione schede in PVC</title><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:transparent;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f1e8}
+.wrap{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;gap:10px}
+#st{position:relative;width:min(420px,100%);aspect-ratio:9/16;max-height:calc(100vh - 60px);overflow:hidden;border-radius:14px;
+ background:radial-gradient(120% 80% at 50% 40%,#2a2620 0%,#121110 60%,#080808 100%);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.card{position:absolute;left:50%;top:44%;perspective:1200px;opacity:0}
+.inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 14px 18px rgba(0,0,0,.55))}
+.face img{width:100%;height:100%;object-fit:contain;display:block}
+.face.b{transform:rotateY(180deg)}
+.count{position:absolute;top:14px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.2em;color:#c6ff00;font-weight:800;opacity:0}
+.fin{position:absolute;left:0;right:0;bottom:9%;text-align:center;opacity:0}
+.fin .l1{font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:#c6ff00;font-weight:800}
+.fin .l2{font-size:30px;font-weight:900;margin-top:4px}
+.fin img{width:58%;margin-top:12px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.again{font:inherit;font-size:13px;background:none;color:#f4f1e8;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:7px 16px;cursor:pointer}
+</style></head><body>
+<div class="wrap"><div id="st"><div class="count" id="cnt"></div><div class="fin" id="fin"><div class="l1" id="l1">Edizione limitata</div><div class="l2" id="l2">7 schede · 10 €</div><img alt="Sticker Spam Society" src="img/logo.png"></div><div class="flash" id="fl"></div></div>
+<button class="again" id="again" type="button" style="visibility:hidden">↻ Rivedi</button></div>
+<script>
+(function(){
+var Q=new URLSearchParams(location.search),EN=Q.get('lang')==='en',NUM=(Q.get('p')||'10').replace(/[^0-9,]/g,''),PR=EN?'€'+NUM.replace(',','.'):NUM+' €';
+var IM={"chilata": "img/ragliatelle/schede/chilata-a.webp", "chilata-b": "img/ragliatelle/schede/chilata-b.webp", "marche": "img/ragliatelle/schede/marche-a.webp", "marche-b": "img/ragliatelle/schede/marche-b.webp", "settebello": "img/ragliatelle/schede/settebello-a.webp", "settebello-b": "img/ragliatelle/schede/settebello-b.webp", "tavola": "img/ragliatelle/schede/tavola-a.webp", "tavola-b": "img/ragliatelle/schede/tavola-b.webp", "trittico": "img/ragliatelle/schede/trittico-a.webp", "trittico-b": "img/ragliatelle/schede/trittico-b.webp", "zaria": "img/ragliatelle/schede/zaria-a.webp", "zaria-b": "img/ragliatelle/schede/zaria-b.webp", "laindovino": "img/ragliatelle/schede/laindovino-a.webp", "laindovino-b": "img/ragliatelle/schede/laindovino-b.webp"};
+// ordine e fronte/retro (La indovino ha il retro in verticale: niente giro)
+var CARDS=[['chilata',1],['marche',1],['settebello',1],['tavola',1],['laindovino',0],['trittico',1],['zaria',1]];
+document.getElementById('l1').textContent=EN?'Limited edition':'Edizione limitata';document.getElementById('l2').textContent=(EN?'7 cards · ':'7 schede · ')+PR;document.getElementById('again').textContent=EN?'↻ Watch again':'↻ Rivedi';
+var st=document.getElementById('st'),cnt=document.getElementById('cnt'),fin=document.getElementById('fin'),fl=document.getElementById('fl'),els=[],run=0;
+function A(el,fr,o){return el.animate(fr,Object.assign({fill:'forwards'},o||{}));}
+function wait(ms){var r=run;return new Promise(function(ok,no){setTimeout(function(){r===run?ok():no('stop');},ms);});}
+function size(k){var land=(k==='marche'||k==='zaria'||k==='laindovino');return land?{w:64,h:40}:{w:40,h:64};}   // in % della larghezza
+function make(k,flip){var s=size(k),d=document.createElement('div');d.className='card';
+ var W=st.clientWidth;d.style.width=(s.w/100*W)+'px';d.style.height=(s.h/100*W)+'px';d.style.marginLeft=(-s.w/200*W)+'px';d.style.marginTop=(-s.h/200*W)+'px';
+ d.innerHTML='<div class="inner"><div class="face a"><img alt="" src="'+IM[k]+'"></div>'+(flip?'<div class="face b"><img alt="" src="'+IM[k+'-b']+'"></div>':'')+'</div>';st.appendChild(d);return d;}
+async function play(){
+ run++;els.forEach(function(e){e.remove();});els=[];document.getAnimations().forEach(function(a){a.cancel();});
+ A(cnt,[{opacity:0},{opacity:.9}],{duration:300});
+ for(var i=0;i<CARDS.length;i++){
+  var k=CARDS[i][0],flip=CARDS[i][1],c=make(k,flip),inner=c.querySelector('.inner'),r=(Math.random()*6-3).toFixed(1);els.push(c);
+  cnt.textContent=(i+1)+' / 7';
+  A(c,[{opacity:0,transform:'translateY(40px) scale(1.25) rotate('+(r*3)+'deg)'},{opacity:1,transform:'translateY(0) scale(1) rotate('+r+'deg)'}],{duration:380,easing:'cubic-bezier(.2,.9,.3,1.15)'});
+  await wait(380+550);
+  if(flip){A(inner,[{transform:'rotateY(0)'},{transform:'rotateY(180deg)'}],{duration:450,easing:'cubic-bezier(.45,0,.2,1)'});await wait(450+500);
+           A(inner,[{transform:'rotateY(180deg)'},{transform:'rotateY(360deg)'}],{duration:450,easing:'cubic-bezier(.45,0,.2,1)'});await wait(450);}
+  else await wait(500);
+  // la scheda va al suo posto nel ventaglio, piccola, in alto
+  var H=st.clientHeight,W=st.clientWidth,ang=(i-3)*9,tx=(i-3)*W*0.085;
+  c.dataset.park='translate('+tx+'px,'+(-0.29*H)+'px) scale(.36) rotate('+ang+'deg)';
+  A(c,[{transform:'translateY(0) scale(1) rotate('+r+'deg)'},{transform:c.dataset.park}],{duration:420,easing:'cubic-bezier(.6,0,.3,1)'});
+  c.style.zIndex=i;
+  await wait(250);
+ }
+ A(cnt,[{opacity:.9},{opacity:0}],{duration:300});
+ // tutte e 7 insieme: un piccolo colpo e il ventaglio si allarga
+ A(fl,[{opacity:0},{opacity:.35,offset:.2},{opacity:0}],{duration:300});
+ var H=st.clientHeight,W=st.clientWidth;els.forEach(function(c,i){var ang=(i-3)*12,tx=(i-3)*W*0.1;A(c,[{transform:c.dataset.park},{transform:'translate('+tx+'px,'+(-0.04*H)+'px) scale(.55) rotate('+ang+'deg)'}],{duration:550,delay:i*30,easing:'cubic-bezier(.2,.9,.3,1.2)'});});
+ await wait(450);A(fin,[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:500});document.getElementById('again').style.visibility='visible';
+}
+document.getElementById('again').addEventListener('click',function(){fin.style.opacity=0;play().catch(function(){});});
+Promise.all(Object.keys(IM).map(function(k){return new Promise(function(ok){var i=new Image();i.onload=i.onerror=ok;i.src=IM[k];});})).then(function(){play().catch(function(){});});
+})();
+</script></body></html>

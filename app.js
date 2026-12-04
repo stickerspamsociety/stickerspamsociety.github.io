@@ -1,3 +1,4 @@
+/* v72 (4/12/2026): testi spedizioni/assicurazione/lettera e canali ufficiali */
 /* Sticker Spam Society - negozio (carrello, IT/EN, filtri, animazioni) */
 (function () {
   'use strict';
@@ -19,7 +20,11 @@
       ship_5: 'Prepariamo l’ordine in 1-2 giorni e lo consegniamo al corriere entro 1 giorno.',
       ship_6: 'Corrieri: Poste per le lettere, InPost, BRT e SDA per i pacchi. Con BRT, se la consegna a domicilio non va a buon fine, facciamo arrivare il pacco al punto di ritiro BRT pi\u00f9 vicino.',
       ship_7: 'Cosa sta in una lettera (busta a bolle 20x13): fino a 50 stickers + 2 tubini + 10 schede (2 santini contano come 1 scheda); oppure 2 pianali tascabili + 2 tubini; oppure 1 portaclipper + 1 tubino.',
-      ship_8: 'Ritiro a mano: alle feste tekno.',
+      ship_8: 'Ritiro a mano: alle feste tekno.',  // v72: testi approvati 4/12/2026
+      ship_care: "Ogni pacco lo preparo io, a mano, uno per uno. E quando parte non finisce lì: se qualcosa va storto nella consegna, ci sono e faccio tutto il possibile perché arrivi. Ti chiedo solo una mano: segui il tuo pacco con il codice di tracciamento su <a href=\"https://telegram.me/TrackBot\" target=\"_blank\" rel=\"noopener\"><u>TrackBot</u></a>, <a href=\"https://services.brt.it/it/tracking\" target=\"_blank\" rel=\"noopener\"><u>BRT</u></a>, <a href=\"https://www.sda.it/filiale_virtuale/frmFV_mo.htm\" target=\"_blank\" rel=\"noopener\"><u>SDA</u></a> o <a href=\"https://www.17track.net/en/carriers/sda\" target=\"_blank\" rel=\"noopener\"><u>17track</u></a>.",
+      ship_ins: "<b>Assicurazione:</b> se vuoi stare più tranquillo, su richiesta posso assicurare la spedizione. Costa da 1 a 9 €, in base al valore dell'ordine.",
+      ship_letter: "<b>La lettera:</b> spedire una lettera, per me, non è una cosa da poco. La preparo con la stessa cura di un pacco, la chiudo bene e la porto io alla cassetta rossa. Ti mando anche il video mentre la imbuco, così sai che è partita. La lettera però non ha tracciamento: da quel momento il viaggio è nelle mani delle Poste, e se si perde non posso garantirne l'arrivo né rimborsarla. Se per te conta avere la certezza, scegli la spedizione tracciata.",
+      contact_official: "Canali ufficiali: questo sito e il profilo Instagram <b>@stickerspams</b>. Vendiamo anche in DM, ma solo da @stickerspams: se ti scrive un altro profilo a nome nostro, non è noi.",
       custom_title: 'Ordini personalizzati', custom_h: 'Hai un logo?',
       custom_p: 'Facciamo ordini personalizzati con i loghi dei clienti. Scrivici e ne parliamo.', custom_cta: 'Scrivici',
       whole_h: 'Bancarelle e rivenditori', whole_p: 'Hai una bancarella o vuoi rivendere i nostri prodotti? Contattaci.', whole_cta: 'Contattaci',
@@ -55,6 +60,10 @@
       ship_6: 'Couriers: Poste for letters, InPost, BRT and SDA for parcels. With BRT, if home delivery fails, we have the parcel sent to the nearest BRT pickup point.',
       ship_7: 'What fits in a letter (20x13 bubble mailer): up to 50 stickers + 2 tubes + 10 cards (2 holy cards count as 1 card); or 2 pocket trays + 2 tubes; or 1 lighter holder + 1 tube.',
       ship_8: 'Hand pickup: at tekno parties.',
+      ship_care: "I pack every order myself, by hand, one by one. And once it ships, I don't just walk away: if something goes wrong with the delivery, I'm here and I'll do everything I can to get it to you. I only ask for a little help: follow your parcel with the tracking code on <a href=\"https://telegram.me/TrackBot\" target=\"_blank\" rel=\"noopener\"><u>TrackBot</u></a>, <a href=\"https://services.brt.it/it/tracking\" target=\"_blank\" rel=\"noopener\"><u>BRT</u></a>, <a href=\"https://www.sda.it/filiale_virtuale/frmFV_mo.htm\" target=\"_blank\" rel=\"noopener\"><u>SDA</u></a> or <a href=\"https://www.17track.net/en/carriers/sda\" target=\"_blank\" rel=\"noopener\"><u>17track</u></a>.",
+      ship_ins: "<b>Insurance:</b> if you want extra peace of mind, I can insure your shipment on request. It costs €1 to €9, depending on the order value.",
+      ship_letter: "<b>The letter:</b> sending a letter isn't a small thing to me. I pack it with the same care as a parcel, seal it well and take it to the red postbox myself. I'll also send you a video of me posting it, so you know it's on its way. A letter has no tracking, though: from that moment the journey is in the postal service's hands, and if it gets lost I can't guarantee it will arrive or refund it. If certainty matters to you, choose tracked shipping.",
+      contact_official: "Official channels: this website and the Instagram profile <b>@stickerspams</b>. We also sell via DM, but only from @stickerspams: if any other profile contacts you on our behalf, it isn't us.",
       custom_title: 'Custom orders', custom_h: 'Got a logo?',
       custom_p: 'We make custom orders with your logo. Write to us and let’s talk.', custom_cta: 'Write to us',
       whole_h: 'Stalls and resellers', whole_p: 'Run a stall or want to resell our stuff? Get in touch.', whole_cta: 'Get in touch',
@@ -187,6 +196,7 @@
   function applyLang() {
     document.documentElement.lang = lang;
     $$('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+    $$('[data-i18n-html]').forEach(function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });   // v72: testi con link (scritti da noi, non dagli utenti)
     $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false'); });
     var title = $('#heroTitle');
     var txt = lang === 'en' ? 'The sticker shop you were looking for' : 'Il negozio di stickers che cercavi';

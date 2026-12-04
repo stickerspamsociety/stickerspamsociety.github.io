@@ -1,4 +1,6 @@
-/* ragliatelle.js  (v3, 29/11/2026) - v3: tagliere grande che riempie il riquadro, uova/olio/ravioli/mattarello/logo appoggiati
+/* ragliatelle.js  (v4, 4/12/2026) - v4: sul computer il riquadro si rimpicciolisce per stare tutto nello schermo
+   (tagliere, logo e pulsanti visibili insieme); sul telefono non cambia niente. Spostato a INIZIO sezione Schede e santini (prima stava in fondo).
+   (v3, 29/11/2026) - v3: tagliere grande che riempie il riquadro, uova/olio/ravioli/mattarello/logo appoggiati
    sul tagliere; tolta l'ombra chiara dietro la scheda; col dito la scheda sta un po' sopra il dito (cosi' si vede).
    v2: - v2: le 7 schede in PVC portano al prodotto "Schede in PVC" con il disegno gia' scelto.
    v1 - "Le Ragliatelle di nonna Pina" in fondo alla sezione Schede e santini.
@@ -32,14 +34,21 @@
     '.rag button{padding:8px 16px;font:inherit;font-size:.8rem;cursor:pointer;background:#2a2622;color:#eee;border:1px solid #4a443d;border-radius:20px}' +
     '.rag .rg-link{color:#f0c040;font-size:.85rem;text-decoration:underline;cursor:pointer;min-height:1.2em}' +
     '.rag .rg-tocca{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);background:rgba(0,0,0,.6);color:#fff;border:2px solid #f0c040;border-radius:24px;padding:10px 18px;font-size:.9rem;pointer-events:none}' +
-    '.rag.on .rg-tocca{display:none}';
+    '.rag.on .rg-tocca{display:none}' +
+    '.rag{margin-left:auto;margin-right:auto;max-width:min(100%,calc((100vh - 280px) * 1.47))}' +   // v4: sta tutto nello schermo
+    '@supports (height:100dvh){.rag{max-width:min(100%,calc((100dvh - 280px) * 1.47))}}';
 
   function start(sec) {
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var box = document.createElement('div'); box.className = 'rag';
     box.innerHTML = '<canvas></canvas><div class="rg-tocca"></div><div class="rg-bar"><div class="rg-th"></div>' +
       '<button type="button" class="rg-gira"></button><button type="button" class="rg-reset"></button></div><div class="rg-bar"><a class="rg-link"></a></div>';
-    function place() { var s = document.getElementById('schede'); if (s && box.parentNode !== s) s.appendChild(box); }
+    function place() {                                                    // v4: a inizio sezione, subito dopo il titolo, prima dei prodotti
+      var s = document.getElementById('schede'); if (!s) return;
+      var b = s.querySelector('.body-schede');
+      if (!b) { if (box.parentNode !== s) s.appendChild(box); return; }
+      if (box.parentNode !== s || box.nextSibling !== b) s.insertBefore(box, b);
+    }
     place();
     new MutationObserver(place).observe(sec.parentNode, { childList: true, subtree: true });   // app.js ricostruisce le sezioni: torna in fondo
     function labels() { box.querySelector('.rg-gira').textContent = tx('gira'); box.querySelector('.rg-reset').textContent = tx('farina'); box.querySelector('.rg-tocca').textContent = tx('tocca'); link(); }

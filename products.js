@@ -1174,24 +1174,8 @@ window.CATALOG = {
       "1 sticker",
       "1 sticker"
      ],
-     "price": 0.5,
+     "price": 1,
      "stk": 1
-    },
-    {
-     "l": [
-      "5 stickers",
-      "5 stickers"
-     ],
-     "price": 2,
-     "stk": 5
-    },
-    {
-     "l": [
-      "10 stickers",
-      "10 stickers"
-     ],
-     "price": 3,
-     "stk": 10
     }
    ]
   },
@@ -1619,6 +1603,80 @@ window.CATALOG = {
    "letter": true,
    "id": "sticker-raglioni-a-destra",
    "name": "Raglioni a destra",
+   "cat": "stickers",
+   "options": [
+    {
+     "l": [
+      "1 sticker",
+      "1 sticker"
+     ],
+     "price": 0.5,
+     "stk": 1
+    },
+    {
+     "l": [
+      "5 stickers",
+      "5 stickers"
+     ],
+     "price": 2,
+     "stk": 5
+    },
+    {
+     "l": [
+      "10 stickers",
+      "10 stickers"
+     ],
+     "price": 3,
+     "stk": 10
+    }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
+   ]
+  },
+  {
+   "tags": [],
+   "letter": true,
+   "id": "ragazze-della-parola-di-dio",
+   "name": "Ragazze della parola di Dio",
+   "cat": "stickers",
+   "options": [
+    {
+     "l": [
+      "1 sticker",
+      "1 sticker"
+     ],
+     "price": 0.5,
+     "stk": 1
+    },
+    {
+     "l": [
+      "5 stickers",
+      "5 stickers"
+     ],
+     "price": 2,
+     "stk": 5
+    },
+    {
+     "l": [
+      "10 stickers",
+      "10 stickers"
+     ],
+     "price": 3,
+     "stk": 10
+    }
+   ],
+   "size": [
+    "5×5 cm",
+    "5×5 cm"
+   ]
+  },
+  {
+   "tags": [],
+   "letter": true,
+   "id": "jurassic-crack",
+   "name": "Jurassic Crack",
    "cat": "stickers",
    "options": [
     {

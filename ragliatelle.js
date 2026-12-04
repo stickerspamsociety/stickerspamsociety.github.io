@@ -1,4 +1,5 @@
-/* ragliatelle.js  (v4, 4/12/2026) - v4: sul computer il riquadro si rimpicciolisce per stare tutto nello schermo
+/* ragliatelle.js  (v5, 4/12/2026) - v5: tolto il velo grigio staccato dalle schede verticali (il riflesso ora sta sopra la scheda).
+   (v4, 4/12/2026) - v4: sul computer il riquadro si rimpicciolisce per stare tutto nello schermo
    (tagliere, logo e pulsanti visibili insieme); sul telefono non cambia niente. Spostato a INIZIO sezione Schede e santini (prima stava in fondo).
    (v3, 29/11/2026) - v3: tagliere grande che riempie il riquadro, uova/olio/ravioli/mattarello/logo appoggiati
    sul tagliere; tolta l'ombra chiara dietro la scheda; col dito la scheda sta un po' sopra il dito (cosi' si vede).
@@ -201,7 +202,7 @@
       if (im) {
         ctx.save(); ctx.transform(1, 0, -0.18, 1, 0, 0);
         if (iw >= ih) ctx.drawImage(im, -len / 2, -faceH, len, faceH);
-        else { ctx.translate(-len / 2, 0); ctx.rotate(-Math.PI / 2); ctx.drawImage(im, 0, 0, faceH, len); }
+        else { ctx.save(); ctx.translate(-len / 2, 0); ctx.rotate(-Math.PI / 2); ctx.drawImage(im, 0, 0, faceH, len); ctx.restore(); }   // v5: la rotazione resta solo sull'immagine
         var lg = ctx.createLinearGradient(0, -faceH, 0, 0); lg.addColorStop(0, 'rgba(255,255,255,.12)'); lg.addColorStop(1, 'rgba(0,0,0,.18)');
         ctx.fillStyle = lg; ctx.fillRect(-len / 2, -faceH, len, faceH); ctx.restore();
       }

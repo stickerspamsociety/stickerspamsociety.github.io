@@ -1,3 +1,4 @@
+/* v73 (4/12/2026): misura degli stickers sotto il nome (campo size in products.js) */
 /* v72 (4/12/2026): testi spedizioni/assicurazione/lettera e canali ufficiali */
 /* Sticker Spam Society - negozio (carrello, IT/EN, filtri, animazioni) */
 (function () {
@@ -230,7 +231,8 @@
     if (p.variants) vars = '<select class="sel-v" aria-label="Variante">' + p.variants.map(function (v, i) { return isHidden(p, i) ? '' : '<option value="' + i + '">' + esc(v[lang] || v.it) + (isOff(p, i) ? ' - ' + esc(tx('soldout_s')) : '') + '</option>'; }).join('') + '</select>';
     card.innerHTML =
       '<div class="ph">' + badgeFor(p) + '<img alt="" loading="lazy"><div class="fallback">' + esc(pname(p)) + '</div></div>' +
-      '<div class="body"><h3>' + esc(pname(p)) + '</h3>' + (pdesc(p) ? '<p class="d">' + esc(pdesc(p)) + '</p>' : '') + '<p class="d pre-l" hidden></p>' + (p.canile && shopSt.canile ? '<p class="d mf-c">' + esc(mf('count', { n: shopSt.canile })) + '</p>' : '') + vars + opts +
+      '<div class="body"><h3>' + esc(pname(p)) + '</h3>' + (p.size ? '<p class="d sz">' + esc(p.size[lang === 'en' ? 1 : 0] || p.size[0]) + '</p>' : '') +   // v73: misura dello sticker
+       (pdesc(p) ? '<p class="d">' + esc(pdesc(p)) + '</p>' : '') + '<p class="d pre-l" hidden></p>' + (p.canile && shopSt.canile ? '<p class="d mf-c">' + esc(mf('count', { n: shopSt.canile })) + '</p>' : '') + vars + opts +
       (p.poster ? '<p class="d mf-n" style="margin:8px 0 0">' + esc(mf('pn', { x: money(p.options[0].price) })) + '</p>' : '') +
       '<div class="buy"><span class="price"></span><button type="button" class="add">' + esc(t('add')) + '</button></div></div>';
     var img = $('img', card), ph = $('.ph', card), price = $('.price', card);

@@ -1,4 +1,5 @@
-/* griglia-telefono.js  (v2, 4/12/2026) - v2: SOLO la sezione Stickers e 2 per riga (la v1 toccava tutte le sezioni,
+/* griglia-telefono.js  (v3, 4/12/2026) - v3: nella griglia si vede anche la misura dello sticker.
+   (v2, 4/12/2026) - v2: SOLO la sezione Stickers e 2 per riga (la v1 toccava tutte le sezioni,
    4 per riga era troppo piccolo e nascondeva tubini, schede e santini). Tutte le altre sezioni restano come prima.
    (v1) Solo su telefono (schermo fino a 640px):
    gli stickers stanno 2 per riga (foto, nome e prezzo). Un tocco su un prodotto lo apre ingrandito in primo piano,
@@ -18,7 +19,8 @@
     G + ':hover { transform: none; box-shadow: none; border-color: var(--line); }' +
     G + ':hover .ph img { transform: none; }' +
     G + ':not(.gt-big) .body { padding: 8px 8px 10px; gap: 4px; }' +
-    G + ':not(.gt-big) .body > :not(h3):not(.buy) { display: none; }' +
+    G + ':not(.gt-big) .body > :not(h3):not(.buy):not(.sz) { display: none; }' +
+    G + ':not(.gt-big) .sz { font-size: .7rem; margin: 0; }' +
     G + ':not(.gt-big) .add { display: none; }' +
     G + ':not(.gt-big) h3 { font-size: .82rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }' +
     G + ':not(.gt-big) .buy { justify-content: flex-start; }' +

@@ -178,6 +178,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -211,6 +215,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -244,6 +252,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -277,6 +289,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -310,6 +326,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -343,6 +363,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "8×8 cm",
+    "8×8 cm"
    ]
   },
   {
@@ -376,6 +400,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -409,6 +437,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -442,6 +474,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "8,5×5,5 cm",
+    "8.5×5.5 cm"
    ]
   },
   {
@@ -487,6 +523,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "8,5×5,5 cm",
+    "8.5×5.5 cm"
    ]
   },
   {
@@ -520,6 +560,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "8,5×5,5 cm",
+    "8.5×5.5 cm"
    ]
   },
   {
@@ -596,6 +640,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "Dimensione reale",
+    "Actual size"
    ]
   },
   {
@@ -629,6 +677,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×10 cm",
+    "10×10 cm"
    ]
   },
   {
@@ -662,6 +714,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×3 cm",
+    "10×3 cm"
    ]
   },
   {
@@ -695,6 +751,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -728,6 +788,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "8,5×5,5 cm",
+    "8.5×5.5 cm"
    ]
   },
   {
@@ -761,6 +825,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "8×8 cm",
+    "8×8 cm"
    ]
   },
   {
@@ -794,6 +862,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -827,6 +899,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -860,6 +936,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -893,6 +973,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -926,6 +1010,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -959,6 +1047,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -992,6 +1084,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -1025,6 +1121,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "21×3,5 cm",
+    "21×3.5 cm"
    ]
   },
   {
@@ -1126,6 +1226,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "7×7 cm",
+    "7×7 cm"
    ]
   },
   {
@@ -1161,6 +1265,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×10 cm",
+    "10×10 cm"
    ]
   },
   {
@@ -1194,6 +1302,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -1227,6 +1339,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -1260,6 +1376,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -1293,6 +1413,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "15×5 cm",
+    "15×5 cm"
    ]
   },
   {
@@ -1326,6 +1450,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -1363,6 +1491,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -1402,6 +1534,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -1435,6 +1571,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "5×5 cm",
+    "5×5 cm"
    ]
   },
   {
@@ -1468,6 +1608,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -1501,6 +1645,10 @@ window.CATALOG = {
      "price": 3,
      "stk": 10
     }
+   ],
+   "size": [
+    "10×7 cm",
+    "10×7 cm"
    ]
   },
   {
@@ -1765,6 +1913,10 @@ window.CATALOG = {
      ],
      "price": 1
     }
+   ],
+   "desc": [
+    "Linea Collezione: rigida come un bancomat.",
+    "Collector line: rigid, like a bank card."
    ]
   },
   {
@@ -1824,8 +1976,8 @@ window.CATALOG = {
    "name": "Collezione schede in PVC",
    "cat": "schede",
    "desc": [
-    "Edizione limitata: tutte e 7 le schede in PVC, comprese quelle non più disponibili singole.",
-    "Limited edition: all 7 PVC cards, including the ones no longer sold on their own."
+    "Edizione limitata: tutte e 7 le schede in PVC, comprese quelle non più disponibili singole. Linea Collezione: rigida come un bancomat.",
+    "Limited edition: all 7 PVC cards, including the ones no longer sold on their own. Collector line: rigid, like a bank card."
    ],
    "options": [
     {
@@ -1851,6 +2003,10 @@ window.CATALOG = {
      ],
      "price": 1
     }
+   ],
+   "desc": [
+    "Linea Collezione: rigida come un bancomat.",
+    "Collector line: rigid, like a bank card."
    ]
   },
   {
@@ -1860,8 +2016,8 @@ window.CATALOG = {
    "name": "Schede coppia – Bel colpo",
    "cat": "schede",
    "desc": [
-    "Coppia di schede.",
-    "Pair of cards."
+    "Coppia di schede. Linea Lavoro: sottile e flessibile come le vecchie schede telefoniche, pensata per l’uso di tutti i giorni.",
+    "Pair of cards. Work line: thin and flexible like old phone cards, made for everyday use."
    ],
    "options": [
     {
@@ -1880,8 +2036,8 @@ window.CATALOG = {
    "name": "Schede coppia – Migliori raglioni",
    "cat": "schede",
    "desc": [
-    "Coppia di schede.",
-    "Pair of cards."
+    "Coppia di schede. Linea Lavoro: sottile e flessibile come le vecchie schede telefoniche, pensata per l’uso di tutti i giorni.",
+    "Pair of cards. Work line: thin and flexible like old phone cards, made for everyday use."
    ],
    "options": [
     {
@@ -1900,8 +2056,8 @@ window.CATALOG = {
    "name": "Santini – Collezione 1",
    "cat": "schede",
    "desc": [
-    "5 santini.",
-    "5 holy cards."
+    "5 santini. Linea Lavoro: sottile e flessibile come le vecchie schede telefoniche, pensata per l’uso di tutti i giorni.",
+    "5 holy cards. Work line: thin and flexible like old phone cards, made for everyday use."
    ],
    "options": [
     {
@@ -1920,8 +2076,8 @@ window.CATALOG = {
    "name": "Santini – Collezione 2",
    "cat": "schede",
    "desc": [
-    "5 santini.",
-    "5 holy cards."
+    "5 santini. Linea Lavoro: sottile e flessibile come le vecchie schede telefoniche, pensata per l’uso di tutti i giorni.",
+    "5 holy cards. Work line: thin and flexible like old phone cards, made for everyday use."
    ],
    "options": [
     {
@@ -1940,8 +2096,8 @@ window.CATALOG = {
    "name": "Santini – Collezione da 20",
    "cat": "schede",
    "desc": [
-    "20 santini.",
-    "20 holy cards."
+    "20 santini. Linea Lavoro: sottile e flessibile come le vecchie schede telefoniche, pensata per l’uso di tutti i giorni.",
+    "20 holy cards. Work line: thin and flexible like old phone cards, made for everyday use."
    ],
    "options": [
     {

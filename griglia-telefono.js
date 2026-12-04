@@ -1,32 +1,34 @@
-/* griglia-telefono.js  (v1, 4/12/2026) - Solo su telefono (schermo fino a 640px):
-   i prodotti stanno 4 per riga (foto, nome e prezzo). Un tocco su un prodotto lo apre ingrandito in primo piano,
+/* griglia-telefono.js  (v2, 4/12/2026) - v2: SOLO la sezione Stickers e 2 per riga (la v1 toccava tutte le sezioni,
+   4 per riga era troppo piccolo e nascondeva tubini, schede e santini). Tutte le altre sezioni restano come prima.
+   (v1) Solo su telefono (schermo fino a 640px):
+   gli stickers stanno 2 per riga (foto, nome e prezzo). Un tocco su un prodotto lo apre ingrandito in primo piano,
    con tutto quello che c'e' oggi (varianti, opzioni, Aggiungi, animazione dei tubini, bollini).
    Si chiude con la X, toccando fuori, col tasto Indietro del telefono o con Esc.
    Sul computer non cambia niente. Non tocca carrello, pagamenti e magazzino: sposta solo la scheda che esiste gia'.
    Per tornare a com'era: togliere la riga <script src="griglia-telefono.js..."> da index.html. */
 (function () {
   'use strict';
-  var COLS = 4;                       // prodotti per riga sul telefono
+  var COLS = 2;                       // stickers per riga sul telefono
   var MQ = window.matchMedia('(max-width: 640px)');
-  var G = '#shop .grid > article.card';
+  var G = '#stickers .grid > article.card';
   var css =
     '@media (max-width: 640px) {' +
-    '#shop .grid { grid-template-columns: repeat(' + COLS + ', minmax(0, 1fr)); gap: 6px; }' +
+    '#stickers .grid { grid-template-columns: repeat(' + COLS + ', minmax(0, 1fr)); gap: 10px; }' +
     G + ':not(.gt-big) { border-width: 1px; cursor: zoom-in; }' +
     G + ':hover { transform: none; box-shadow: none; border-color: var(--line); }' +
     G + ':hover .ph img { transform: none; }' +
-    G + ':not(.gt-big) .body { padding: 5px 4px 6px; gap: 2px; }' +
+    G + ':not(.gt-big) .body { padding: 8px 8px 10px; gap: 4px; }' +
     G + ':not(.gt-big) .body > :not(h3):not(.buy) { display: none; }' +
     G + ':not(.gt-big) .add { display: none; }' +
-    G + ':not(.gt-big) h3 { font-size: .58rem; line-height: 1.12; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }' +
+    G + ':not(.gt-big) h3 { font-size: .82rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }' +
     G + ':not(.gt-big) .buy { justify-content: flex-start; }' +
-    G + ':not(.gt-big) .price { font-size: .68rem; }' +
-    G + ':not(.gt-big) .badge { font-size: .45rem; padding: 1px 3px; top: 3px; left: 3px; }' +
+    G + ':not(.gt-big) .price { font-size: .95rem; }' +
+    G + ':not(.gt-big) .badge { font-size: .6rem; padding: 2px 5px; top: 5px; left: 5px; }' +
     G + ':not(.gt-big) .ph > button { display: none; }' +
-    G + ':not(.gt-big) .ph .fallback { font-size: .5rem; padding: 4px; }' +
-    G + '.soldout:not(.gt-big) .ph::after { font-size: .45rem; letter-spacing: .03em; bottom: 4px; padding: 2px 0; }' +
+    G + ':not(.gt-big) .ph .fallback { font-size: .75rem; padding: 8px; }' +
+    G + '.soldout:not(.gt-big) .ph::after { font-size: .65rem; letter-spacing: .06em; bottom: 8px; padding: 3px 0; }' +
     '}' +
-    '#shop .grid > article.card.gt-big { position: fixed; z-index: 86; left: 0; right: 0; top: 5vh; margin: 0 auto; width: min(92vw, 420px); max-height: 90vh; max-height: 90dvh; overflow-y: auto; transform: none !important; opacity: 1 !important; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--acid); background: var(--bg); cursor: auto; }' +
+    '#stickers .grid > article.card.gt-big { position: fixed; z-index: 86; left: 0; right: 0; top: 5vh; margin: 0 auto; width: min(92vw, 420px); max-height: 90vh; max-height: 90dvh; overflow-y: auto; transform: none !important; opacity: 1 !important; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--acid); background: var(--bg); cursor: auto; }' +
     '.gt-veil { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,.6); }' +
     '.gt-x { position: fixed; top: 10px; right: 10px; z-index: 87; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #f4f1e8; background: #0b0b0b; color: #f4f1e8; font-size: 20px; line-height: 1; cursor: pointer; }';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

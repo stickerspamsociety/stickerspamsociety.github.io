@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0b0b">
 <title>Retrobottega</title>
+<!-- v68 (4/12/2026): scheda OGGI (prima schermata: da preparare, pronti da spedire, spediti oggi, un pulsante per corriere, TrackBot); pulsanti di servizio degli Ordini in "Altro"; corretto "Invalid Date" sugli ordini. -->
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,500;1,700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -58,6 +59,12 @@ textarea.fld{padding:12px 14px;height:84px;resize:none}
 #lerr{color:#ff7b7b;font-size:14px;margin:8px 0;min-height:20px}
 .rem{display:flex;gap:10px;align-items:center;margin:12px 0;font-size:14px}.rem input{width:22px;height:22px;accent-color:#b6ff00}
 .tabs{display:flex;gap:8px;margin-bottom:14px}
+.tsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}.tsum>div{border:2px solid #3a3a37;padding:10px;text-align:center}.tbig{font-size:26px;font-weight:700;font-style:italic;line-height:1.1}
+.talert{border:2px solid #f0c040;padding:8px 10px;margin-bottom:12px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tsec{margin:16px 0 8px}.tday .tact{margin:8px 0}.tday details.tact summary{cursor:pointer;display:inline-block;border:2px solid #b6ff00;color:#b6ff00;padding:8px 12px;font-weight:700;list-style:none}.tday details.tact summary::-webkit-details-marker{display:none}
+.tday .tdone{width:100%;margin-top:10px}.tlink{color:inherit;text-decoration:none;display:inline-flex;align-items:center;padding:0 10px;border:2px solid #3a3a37;margin-top:6px;min-height:34px}
+@media (max-width:700px){.tabs{position:sticky;top:0;z-index:20;background:#0b0b0b;padding:6px 0}}
+
 .tabs button{flex:1;height:48px;border:2px solid #3a3a37;background:transparent;font-style:italic;font-weight:700;text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
 .tabs button.sel{background:#f4f4f0;color:#0b0b0b;border-color:#f4f4f0}
 .info{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-size:12px}
@@ -144,7 +151,7 @@ a.ig{color:#b6ff00}
 </head>
 <body>
 <div class="top"><div class="logo">Retro<b>bottega</b></div><span id="stat"></span></div>
-<nav class="tabs" id="tabs" hidden><button type="button" data-tab="orders">Ordini</button><button type="button" data-tab="prod">Prodotti</button><button type="button" data-tab="new">+ Nuovo</button><button type="button" data-tab="sec" aria-label="Sicurezza" title="Sicurezza">🔒</button></nav>
+<nav class="tabs" id="tabs" hidden><button type="button" data-tab="today">Oggi</button><button type="button" data-tab="orders">Ordini</button><button type="button" data-tab="prod">Prodotti</button><button type="button" data-tab="new">+ Nuovo</button><button type="button" data-tab="sec" aria-label="Sicurezza" title="Sicurezza">🔒</button></nav>
 
 <section id="login">
 <label class="lbl" for="pw">Password</label>
@@ -157,6 +164,7 @@ a.ig{color:#b6ff00}
 </section>
 
 <main id="app" hidden>
+<section id="today" hidden><div id="tsum"></div><div id="tlist"></div></section>
 <section id="orders" hidden>
 <div id="info" class="info"></div>
 <div id="testbar"></div>
@@ -167,7 +175,8 @@ a.ig{color:#b6ff00}
 <div id="sender"></div>
 <div id="olist"></div>
 <div id="omore"></div>
-<div class="bulk" style="flex-wrap:wrap">
+<details class="omore2" style="margin-top:12px"><summary style="cursor:pointer;color:#9a9a94">⋯ Altro: CSV, preparazione, mittente, avviso di prova</summary>
+<div class="bulk" style="flex-wrap:wrap;margin-top:8px">
 <button type="button" class="chip" id="oref">Aggiorna</button>
 <button type="button" class="chip" id="oprep">Preparazione</button>
 <button type="button" class="chip" id="osender">Mittente Packlink</button>
@@ -177,6 +186,7 @@ a.ig{color:#b6ff00}
 <button type="button" class="chip" data-csvp="month">CSV mese</button>
 <button type="button" class="chip" id="otest">Invia avviso di prova</button>
 </div>
+</details>
 </section>
 <section id="newp" hidden>
 <div id="nform"></div>
@@ -531,7 +541,7 @@ a.ig{color:#b6ff00}
   // ================= ORDINI =================
   // Stati: new = Nuovo, todo = Da produrre (manca qualcosa), problem = Problema (48h), packed = Imballato,
   //        shipped = Spedito (va giu' in "Spediti"), delivered = Consegnato (va in "Archivio").
-  var orders = [], hasMore = false, lastId = '', ofilter = 'todo', oq = '', info = null, tab = 'orders', loading = false, showPrep = false;
+  var orders = [], hasMore = false, lastId = '', ofilter = 'todo', oq = '', info = null, tab = 'today', loading = false, showPrep = false;
   var FERMO_GG = 2;                                   // dopo quanti giorni un ordine non spedito e' "fermo"
   var PROB_H = 48;                                    // ore per la risposta del cliente in caso di problema
   var GMAIL = 'stickerspamsociety@gmail.com';         // da qui partono le email ai clienti
@@ -556,10 +566,10 @@ a.ig{color:#b6ff00}
   var STS = [['new', 'Nuovo'], ['todo', 'Da produrre'], ['problem', 'Problema'], ['packed', 'Imballato']];
   var OPEN = { new: 1, todo: 1, problem: 1, packed: 1 };
   function setTab(t) {
-    tab = t; $('#orders').hidden = t !== 'orders'; $('#prod').hidden = t !== 'prod'; $('#newp').hidden = t !== 'new'; if (t === 'new') renderNew(); $('#secp').hidden = t !== 'sec'; if (t === 'sec') loadSec();
+    tab = t; $('#today').hidden = t !== 'today'; if (t === 'today') renderToday(); $('#orders').hidden = t !== 'orders'; $('#prod').hidden = t !== 'prod'; $('#newp').hidden = t !== 'new'; if (t === 'new') renderNew(); $('#secp').hidden = t !== 'sec'; if (t === 'sec') loadSec();
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.className = b.getAttribute('data-tab') === t ? 'sel' : ''; });
   }
-  function initOrders() { $('#tabs').hidden = false; setTab('orders'); loadInfo(); loadOrders(true); loadExtra(); loadStock(); }
+  function initOrders() { $('#tabs').hidden = false; setTab('today'); loadInfo(); loadOrders(true); loadExtra(); loadStock(); }
   function loadInfo() {
     oapi('GET', '/admin/info').then(function (j) { info = j; renderInfo(); }).catch(function (e) { $('#info').innerHTML = '<span class="bad">Info non disponibili: ' + esc(e.message) + '</span>'; });
   }
@@ -753,6 +763,7 @@ a.ig{color:#b6ff00}
       (l.length ? '<p class="om" style="margin-top:8px">Ordini: ' + l.map(function (o) { return '#' + code(o) + ' ' + esc(o.name); }).join(' · ') + '</p><button type="button" class="small" id="oprepcsv" style="margin-top:8px">CSV preparazione</button> <button type="button" class="small" id="oprepprint" style="margin-top:8px">🖨 Stampa preparazione</button>' : '') + '</div>';
   }
   function renderOrders() {
+    if (typeof renderToday === 'function' && tab === 'today') renderToday();
     var nTodo = orders.filter(function (o) { return OPEN[o.st]; }).length, nShip = orders.filter(function (o) { return o.st === 'shipped'; }).length, nF = orders.filter(isFermo).length;
     var nP = orders.filter(function (o) { return o.st === 'problem'; }).length;
     $('#ochips').innerHTML = [['todo', 'Da fare · ' + nTodo], ['prob', 'Problemi · ' + nP], ['fermi', 'Fermi · ' + nF], ['ship', 'Spediti · ' + nShip], ['arch', 'Archivio'], ['all', 'Tutti']].map(function (c) {
@@ -765,6 +776,62 @@ a.ig{color:#b6ff00}
     renderTodo(); renderPrep();
   }
   function find(id) { return orders.filter(function (o) { return o.id === id; })[0]; }
+
+  // ---- v68: OGGI - la prima schermata: quanti ordini spedire, un pulsante per l'etichetta, "Fatto" e via ----
+  function renderToday() {
+    if (!$('#today') || $('#today').hidden) return;
+    var mid = new Date(); mid.setHours(0, 0, 0, 0); var t0 = mid.getTime() / 1000;
+    var prep = orders.filter(function (o) { return o.paid && (o.st === 'new' || o.st === 'todo'); }).sort(function (a, b) { return a.t - b.t; });
+    var pack = orders.filter(function (o) { return o.st === 'packed'; }).sort(function (a, b) { return a.t - b.t; });
+    var shipT = orders.filter(function (o) { return o.st === 'shipped' && o.sh >= mid.getTime(); });
+    var prob = orders.filter(function (o) { return o.st === 'problem'; }).length;
+    var mail = orders.filter(function (o) { return (o.st === 'shipped' && !o.es) || (o.st === 'problem' && !o.ep); }).length;
+    var inc = orders.filter(function (o) { return o.paid && o.t >= t0 && o.st !== 'cancelled'; }).reduce(function (s, o) { return s + (o.total || 0); }, 0);
+    $('#tsum').innerHTML = '<div class="tsum"><div><div class="tbig">' + prep.length + '</div><div class="lbl">da preparare</div></div>' +
+      '<div><div class="tbig">' + pack.length + '</div><div class="lbl">pronti da spedire</div></div>' +
+      '<div><div class="tbig">' + eur(inc) + '</div><div class="lbl">incassato oggi</div></div></div>' +
+      (prob || mail ? '<div class="talert">' + (prob ? '⚠ ' + prob + (prob === 1 ? ' problema' : ' problemi') : '') + (prob && mail ? ' · ' : '') + (mail ? '✉ ' + mail + (mail === 1 ? ' email da mandare' : ' email da mandare') : '') +
+        ' <button type="button" class="small" data-tab="orders">Vai</button></div>' : '') +
+      (loading && !orders.length ? '<p class="sub">Carico gli ordini…</p>' : '');
+    var h = '';
+    h += '<div class="lbl tsec">Da preparare' + (prep.length ? ' · il più vecchio in alto' : '') + '</div>';
+    h += prep.length ? prep.map(tPrep).join('') : '<p class="sub">Niente da preparare. ✓</p>';
+    if (pack.length) h += '<div class="lbl tsec">Pronti da spedire: scrivi il tracking quando torni</div>' + pack.map(tPack).join('');
+    if (shipT.length) h += '<div class="lbl tsec">Spediti oggi</div>' + shipT.map(tShip).join('');
+    if (hasMore) h += '<p class="sub" style="margin-top:10px">Ci sono ordini più vecchi non caricati: <button type="button" class="small" data-tab="orders">vedi Ordini</button></p>';
+    $('#tlist').innerHTML = h;
+  }
+  function tHead(o) {
+    return '<div class="oh"><b>#' + code(o) + '</b><span>' + when(o) + '</span></div>' + addInfo(o) +
+      '<div class="on">' + esc(o.name || '(senza nome)') + (o.addr.city ? ' — ' + esc(o.addr.city) : '') + badges(o) + '</div>' +
+      '<div class="om">' + esc(METHODS[o.method] || o.method) + ' · ' + eur(o.total) + '</div>';
+  }
+  function tPrep(o) {
+    var items = o.items.map(function (i) { return '• ' + i.q + '× ' + esc(i.n); }).join('<br>'), a = o.addr, act = '';
+    if (o.method === 'inpost') act = '<details class="tact"><summary>📋 Dati InPost</summary>' + inpostBox(o) + '<a class="small tlink" href="https://inpost.it/" target="_blank" rel="noopener">Apri InPost ↗</a></details>';
+    else if (o.method === 'brt') act = o.addto ? '<p class="sub">Va nello stesso pacco di #' + esc(o.addto) + '.</p>' :
+      '<div class="tact">' + carSelect(o) + ' <button type="button" class="small" data-pkcsv="' + o.id + '">⬇ Etichetta Packlink</button> <a class="small tlink" href="' + PACKLINK + '" target="_blank" rel="noopener">Packlink ↗</a></div>';
+    else if (o.method === 'manifesti') act = '<p class="sub">Manifesti: da ordinare alla tipografia.</p>';
+    else act = '<details class="tact"><summary>📋 Indirizzo</summary><p>' + esc(addrText(o)).replace(/\n/g, '<br>') + '</p><button type="button" class="small" data-copy="' + o.id + '">Copia indirizzo</button></details>';
+    return '<div class="ord tday" data-id="' + o.id + '">' + tHead(o) + '<div class="oi">' + items + '</div>' + probBox(o) + act +
+      '<button type="button" class="btn lime tdone" data-st="packed" data-oid="' + o.id + '">✓ Fatto, vado a spedire</button></div>';
+  }
+  function tPack(o) {
+    return '<div class="ord tday" data-id="' + o.id + '">' + tHead(o) +
+      '<div class="shp">' + carSelect(o) + '<input class="fld" data-trk="' + o.id + '" maxlength="60" placeholder="Tracking (o vuoto per la lettera)" value="' + esc(o.trk) + '">' +
+      '<button type="button" class="small" data-ship="' + o.id + '">Spedito</button></div>' +
+      '<button type="button" class="small" data-st="new" data-oid="' + o.id + '" style="margin-top:6px">↩ Non ancora pronto</button></div>';
+  }
+  function tShip(o) {
+    return '<div class="ord tday" data-id="' + o.id + '">' + tHead(o) +
+      '<div class="om">Tracking: <b>' + esc(o.trk || '—') + '</b></div>' +
+      (o.trk ? '<button type="button" class="small" data-tbot="' + esc(o.trk) + '">📍 Copia e apri TrackBot</button> ' : '') +
+      (o.es ? '<span class="okmail">✓ email mandata</span>' : '<button type="button" class="small" data-mail="ship" data-oid="' + o.id + '">✉ Avvisa il cliente</button>') + '</div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-tbot]'); if (!b) return;
+    copyText(b.getAttribute('data-tbot')); window.open('https://t.me/TrackBot', '_blank', 'noopener');
+  });
   function saveOrder(o) {
     setStat('Salvataggio…');
     oapi('POST', '/admin/order', { id: o.id, st: o.st, trk: o.trk || '', car: o.car || '', note: o.note || '', tag: o.tag || '', es: o.es || 0, ep: o.ep || 0, rs: o.rs || 0, fmt: o.fmt || '' })
@@ -942,7 +1009,7 @@ a.ig{color:#b6ff00}
     $('#secbox').innerHTML = '<p class="g">Carico…</p>';
     oapi('GET', '/admin/security').then(function (j) { sec = j; renderSec(); }).catch(function (e) { $('#secbox').innerHTML = '<p class="bad">Non riesco a leggere la sicurezza: ' + esc(e.message) + '</p>'; });
   }
-  function when(t) { return new Date(t).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }); }
+  function whenMs(t) { return new Date(t).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }); }
   function renderSec() {
     var j = sec, h = '';
     h += '<div class="sbox"><div class="lbl" style="margin-bottom:8px">Verifica in due passaggi (2FA)</div>';
@@ -972,7 +1039,7 @@ a.ig{color:#b6ff00}
     if (!j.log.length) h += '<p class="g">Ancora nessun accesso registrato.</p>';
     j.log.forEach(function (a) {
       var odd = a.why && a.why.length;
-      h += '<div class="acc' + (!a.ok ? ' no' : odd ? ' odd' : '') + '"><b>' + (a.ok ? '✓ ' : '✗ ') + esc(a.what) + '</b> · ' + when(a.t) + '<br>' +
+      h += '<div class="acc' + (!a.ok ? ' no' : odd ? ' odd' : '') + '"><b>' + (a.ok ? '✓ ' : '✗ ') + esc(a.what) + '</b> · ' + whenMs(a.t) + '<br>' +
         esc((a.city ? a.city + ', ' : '') + (a.country || '?')) + ' – ' + esc(a.ua) + '<br><span class="g">' + esc(a.org || 'rete sconosciuta') + ' · ' + esc(a.ip) + '</span>' +
         (odd ? '<br><span style="color:#ffb000">⚠️ Strano: ' + esc(a.why.join(', ')) + '</span>' : '') + '</div>';
     });
@@ -1079,7 +1146,7 @@ a.ig{color:#b6ff00}
     if (el.hasAttribute('data-note')) { var on = find(el.getAttribute('data-note')); if (on) { on.note = el.value; saveOrder(on); } return; }
     if (el.hasAttribute('data-tag')) { var ot = find(el.getAttribute('data-tag')); if (ot) { ot.tag = el.value.trim(); saveOrder(ot); } return; }
   });
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('#app').hidden && tab === 'orders') loadOrders(true); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && !$('#app').hidden && (tab === 'orders' || tab === 'today')) loadOrders(true); });
 
   // ================= NUOVO PRODOTTO =================
   var BASE_N = C.products.length, extras = [], nf = null, nsrcq = '', nlast = null;

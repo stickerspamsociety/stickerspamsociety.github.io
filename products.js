@@ -20,6 +20,17 @@ window.CATALOG = {
  },
  "categories": [
   {
+   "id": "xtc",
+   "it": [
+    "XTC Art",
+    "Sticker 3D sagomati, a grandezza reale."
+   ],
+   "en": [
+    "XTC Art",
+    "Shaped 3D stickers, actual size."
+   ]
+  },
+  {
    "id": "offerte",
    "it": [
     "Box & offerte",
@@ -78,11 +89,6 @@ window.CATALOG = {
      "id": "warner",
      "it": "Warner Bros",
      "en": "Warner Bros"
-    },
-    {
-     "id": "xtc",
-     "it": "XTC Art",
-     "en": "XTC Art"
     },
     {
      "id": "grafiche",
@@ -2203,11 +2209,34 @@ window.CATALOG = {
   },
   {
    "tags": [],
+   "letter": true,
+   "id": "xtc-art-adesiva",
+   "name": "XTC Art adesiva · kit da 5",
+   "cat": "xtc",
+   "desc": [
+    "Kit da 5 sticker 3D sagomati, a dimensioni e spessore reali: grandi come un tasto del computer. Sul retro un adesivo 3M super tenace: attaccali nei posti più assurdi come decorazione. Artwork da collezione. Non resistono al lavaggio in lavastoviglie ad alta temperatura.",
+    "Kit of 5 shaped 3D stickers, actual size and thickness: as big as a computer key. Super-strong 3M adhesive on the back: stick them in the most absurd places as decoration. Collectible artwork. They can't take a high-temperature dishwasher wash."
+   ],
+   "options": [
+    {
+     "l": [
+      "Kit da 5",
+      "Kit of 5"
+     ],
+     "price": 15
+    }
+   ],
+   "size": [
+    "Dimensioni reali",
+    "Actual size"
+   ]
+  },
+  {
+   "tags": [],
    "letter": false,
    "id": "pianale-xtc-heineken",
    "name": "Pianale Heineken",
-   "cat": "pianali",
-   "sub": "xtc",
+   "cat": "xtc",
    "desc": [
     "Pianale sagomato XTC Art.",
     "Shaped XTC Art tray."
@@ -2227,8 +2256,7 @@ window.CATALOG = {
    "letter": false,
    "id": "pianale-xtc-punisher",
    "name": "Pianale Punisher",
-   "cat": "pianali",
-   "sub": "xtc",
+   "cat": "xtc",
    "desc": [
     "Pianale sagomato XTC Art.",
     "Shaped XTC Art tray."
@@ -2248,8 +2276,7 @@ window.CATALOG = {
    "letter": false,
    "id": "pianale-xtc-chupa-chups",
    "name": "Pianale Chupa Chups",
-   "cat": "pianali",
-   "sub": "xtc",
+   "cat": "xtc",
    "desc": [
     "Pianale sagomato XTC Art.",
     "Shaped XTC Art tray."
@@ -2269,8 +2296,7 @@ window.CATALOG = {
    "letter": false,
    "id": "pianale-xtc-mitsubishi",
    "name": "Pianale Mitsubishi",
-   "cat": "pianali",
-   "sub": "xtc",
+   "cat": "xtc",
    "desc": [
     "Pianale sagomato XTC Art.",
     "Shaped XTC Art tray."
@@ -2290,8 +2316,7 @@ window.CATALOG = {
    "letter": false,
    "id": "pianale-xtc-teschietto",
    "name": "Pianale Teschio MyBrand",
-   "cat": "pianali",
-   "sub": "xtc",
+   "cat": "xtc",
    "desc": [
     "Pianale sagomato XTC Art.",
     "Shaped XTC Art tray."

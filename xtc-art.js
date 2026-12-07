@@ -1,4 +1,5 @@
-/* xtc-art.js v2 (7/12/2026): sezione XTC Art, versione leggera
+/* xtc-art.js v3 (7/12/2026): copertina HQ (png), su PC video e kit affiancati, fascia "scopri il resto del negozio" in fondo alla sezione
+   v2 (7/12/2026): sezione XTC Art, versione leggera
    - loop animato in testa alla sezione: si carica SOLO quando ci arrivi scorrendo (prima si vede l'immagine ferma);
      su telefono usa la versione piccola video/xtc-loop-m.mp4
    - pulsante GIOCA / PLAY -> gioco-xtc.html
@@ -6,7 +7,18 @@
    - niente osservatori su tutta la pagina: guarda solo la sezione #xtc */
 (function () {
   var css =
-    '.xtc-top{max-width:960px;margin:0 auto 18px;text-align:center}' +
+    '.xtc-top{max-width:1100px;margin:0 auto 18px;text-align:center}' +
+    '.xtc-top .xtc-kit{display:none}' +
+    '@media (min-width:900px){.xtc-top.duo{display:grid;grid-template-columns:1.45fr 1fr;gap:22px;align-items:start;text-align:center}' +
+      '.xtc-top.duo .xtc-kit{display:block;text-align:left}.xtc-top.duo .xtc-kit > .card{margin:0}}' +
+    '.xtc-more{margin:26px auto 6px;max-width:1100px;text-align:center}' +
+    '.xtc-more h3{font-size:1.15rem;margin:0 0 12px;text-transform:uppercase;letter-spacing:.04em}' +
+    '.xtc-more .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}' +
+    '.xtc-more a{position:relative;display:flex;align-items:flex-end;width:150px;height:84px;border:2px solid var(--ink,#111);border-radius:10px;overflow:hidden;' +
+      'text-decoration:none;color:#fff;font-weight:800;font-size:.85rem;text-transform:uppercase;padding:6px 8px;box-sizing:border-box;background:#222 center/cover no-repeat}' +
+    '.xtc-more a::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.75))}' +
+    '.xtc-more a span{position:relative}' +
+    '@media (max-width:640px){.xtc-more a{width:calc(50% - 5px);height:70px}}' +
     '.xtc-top .xtc-v{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000 url(video/xtc-loop.jpg) center/cover no-repeat}' +
     '.xtc-top video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}' +
     '.xtc-top .xtc-play{display:inline-block;margin-top:14px;padding:13px 44px;font-size:1.3rem;letter-spacing:.08em;font-weight:800;' +
@@ -26,9 +38,25 @@
 
   // ---- video + pulsante (creati una volta sola, poi solo spostati se la sezione viene ricostruita)
   var box = document.createElement('div'); box.className = 'xtc-top';
-  box.innerHTML = '<div class="xtc-v"></div><a class="xtc-play" href="gioco-xtc.html"></a>';
-  var vbox = box.querySelector('.xtc-v'), a = box.querySelector('.xtc-play'), v = null;
-  function label() { a.textContent = lang() === 'en' ? 'PLAY' : 'GIOCA'; }
+  box.innerHTML = '<div class="xtc-left"><div class="xtc-v"></div><a class="xtc-play" href="gioco-xtc.html"></a></div><div class="xtc-kit"></div>';
+  var vbox = box.querySelector('.xtc-v'), a = box.querySelector('.xtc-play'), kitSlot = box.querySelector('.xtc-kit'), v = null;
+  var PC = window.matchMedia('(min-width: 900px)');
+  // fascia finale: invito a scoprire le altre sezioni
+  var more = document.createElement('div'); more.className = 'xtc-more';
+  function moreBuild() {
+    var C = window.CATALOG; if (!C) return;
+    var en = lang() === 'en';
+    more.innerHTML = '<h3>' + (en ? 'There\'s more: explore the rest of the shop ↓' : 'Non finisce qui: scopri il resto del negozio ↓') + '</h3><div class="row"></div>';
+    var row = more.querySelector('.row');
+    C.categories.forEach(function (c) {
+      if (c.id === 'xtc') return;
+      var l = document.createElement('a'); l.href = '#' + c.id;
+      l.style.backgroundImage = 'url(img/sfondi/' + c.id + '.jpg)';
+      var sp = document.createElement('span'); sp.textContent = (c[en ? 'en' : 'it'] || c.it)[0]; l.appendChild(sp);
+      row.appendChild(l);
+    });
+  }
+  function label() { a.textContent = lang() === 'en' ? 'PLAY' : 'GIOCA'; moreBuild(); }
   label();
   new MutationObserver(label).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   function makeVideo() {
@@ -50,7 +78,7 @@
 
   // ---- galleria del kit: copertina + fronte + retro
   var PICS = [
-    ['img/prodotti/xtc-art-adesiva-mini.jpg', 'img/prodotti/xtc-art-adesiva.jpg'],
+    ['img/prodotti/xtc-art-adesiva-mini.jpg', 'img/prodotti/xtc-art-adesiva.png'],
     ['img/prodotti/xtc-art-adesiva-fronte-mini.jpg', 'img/prodotti/xtc-art-adesiva-fronte.jpg'],
     ['img/prodotti/xtc-art-adesiva-retro-mini.jpg', 'img/prodotti/xtc-art-adesiva-retro.jpg']
   ];
@@ -77,8 +105,22 @@
   function place(sec) {
     var b = sec.querySelector('.body-xtc');
     if (b && (box.parentNode !== sec || box.nextSibling !== b)) sec.insertBefore(box, b);
+    if (b && more.parentNode !== sec) sec.appendChild(more);
+    else if (b && sec.lastChild !== more) sec.appendChild(more);
+    // su PC il kit sta accanto al video; su telefono resta nella griglia
+    var grid = sec.querySelector('.body-xtc .grid');
+    var inGrid = grid ? grid.querySelector('.card[data-id="xtc-art-adesiva"]') : null, inSlot = kitSlot.querySelector('.card');
+    if (PC.matches) {
+      if (inGrid) { kitSlot.innerHTML = ''; kitSlot.appendChild(inGrid); }            // la scheda appena ricostruita da app.js sostituisce la vecchia
+      box.classList.toggle('duo', !!kitSlot.querySelector('.card'));
+    } else {
+      box.classList.remove('duo');
+      if (inSlot) { if (!inGrid && grid) grid.insertBefore(inSlot, grid.firstChild); else kitSlot.innerHTML = ''; }
+    }
     gallery(sec);
   }
+  function onPC() { var s = document.getElementById('xtc'); if (s) place(s); }
+  if (PC.addEventListener) PC.addEventListener('change', onPC); else if (PC.addListener) PC.addListener(onPC);
   var watching = false;
   function hook() {
     var sec = document.getElementById('xtc'); if (!sec) return false;

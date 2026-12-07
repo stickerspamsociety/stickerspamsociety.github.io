@@ -1,4 +1,6 @@
-/* fx.js - tubini v3.1 (29/11/2026): sul computer, passando col mouse, l'effetto "ingrandisci al passaggio" delle schede
+/* fx.js - tubini v3.2 (7/12/2026): parte subito. Prima aspettava meta' scheda nello schermo + fino a 1,8 s a caso + 2,1 s prima di aspirare.
+   Ora: basta un quarto di scheda, partenza quasi immediata (i tubini si danno il cambio ogni 0,15 s), aspira dopo ~1,1 s. Il movimento e' lo stesso.
+   tubini v3.1 (29/11/2026): sul computer, passando col mouse, l'effetto "ingrandisci al passaggio" delle schede
    (transizione CSS sulla foto) si mescolava all'animazione e in Firefox i tubini restavano storti o capovolti.
    Ora sulle schede tubino la foto non ha piu' quella transizione: l'animazione e' la stessa del telefono.
    v3: il tubino si allinea (anche se la foto e' storta), scende con l'estremita'
@@ -7,7 +9,7 @@
   // ===== REGOLAZIONI =====
   var DOWN_STEEL = false;     // false = scende l'estremita' NON metallica; true = scende quella d'acciaio
   var TILT = 15;              // inclinazione dalla verticale, verso il senso di scorrimento (gradi)
-  var T_LIFT = 350, T_ROT = 1700, T_S0 = 2100, T_S = 2400, T_HOLD = 5000, T_TOT = 6400; // ms
+  var T_LIFT = 200, T_ROT = 800, T_S0 = 1150, T_S = 2000, T_HOLD = 3600, T_TOT = 4800; // ms (v3.1: 350, 1700, 2100, 2400, 5000, 6400)
   var PAUSE = 2500;           // pausa tra un giro e l'altro (ms)
   var GRAINS = 24;            // granelli
   var PILE_LEN = 0.30;        // lunghezza striscia (frazione della larghezza scheda)
@@ -256,9 +258,10 @@
     setTimeout(go, 1500);
   }
 
+  var nW = 0;
   function watch(img, ph) {
     if (ph._fxW) return;
-    ph._fxW = true;
+    ph._fxW = true; ph._fxI = nW++;
     if (reduce || !('IntersectionObserver' in window) || !img.animate) return;
     var vis = false;
     function loop() {
@@ -269,10 +272,10 @@
     ph._fxLoop = loop;
     new IntersectionObserver(function (es) {
       es.forEach(function (en) {
-        if (en.isIntersecting && !vis) { vis = true; clearTimeout(ph._fxL); ph._fxL = setTimeout(loop, 300 + Math.random() * 1500); }
+        if (en.isIntersecting && !vis) { vis = true; clearTimeout(ph._fxL); ph._fxL = setTimeout(loop, 60 + (ph._fxI % 6) * 150); }
         else if (!en.isIntersecting && vis) { vis = false; clearTimeout(ph._fxL); clear(ph); }
       });
-    }, { threshold: 0.5 }).observe(ph);
+    }, { threshold: 0.25 }).observe(ph);
   }
 
   // cambio variante: riparte subito

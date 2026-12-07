@@ -1,4 +1,5 @@
-/* griglia-telefono.js  (v3, 4/12/2026) - v3: nella griglia si vede anche la misura dello sticker.
+/* griglia-telefono.js  (v4, 7/12/2026) - v4: 2 per riga anche nella sezione XTC Art (i pianali); il kit adesive resta grande.
+   (v3, 4/12/2026) - v3: nella griglia si vede anche la misura dello sticker.
    (v2, 4/12/2026) - v2: SOLO la sezione Stickers e 2 per riga (la v1 toccava tutte le sezioni,
    4 per riga era troppo piccolo e nascondeva tubini, schede e santini). Tutte le altre sezioni restano come prima.
    (v1) Solo su telefono (schermo fino a 640px):
@@ -11,26 +12,29 @@
   'use strict';
   var COLS = 2;                       // stickers per riga sul telefono
   var MQ = window.matchMedia('(max-width: 640px)');
-  var G = '#stickers .grid > article.card';
+  var BASES = ['#stickers .grid > article.card', '#xtc .grid > article.card:not([data-id="xtc-art-adesiva"])'];
+  var G = BASES.join(', ');
+  function R(suffix, body) { return BASES.map(function (b) { return b + suffix; }).join(', ') + ' { ' + body + ' }'; }
   var css =
     '@media (max-width: 640px) {' +
-    '#stickers .grid { grid-template-columns: repeat(' + COLS + ', minmax(0, 1fr)); gap: 10px; }' +
-    G + ':not(.gt-big) { border-width: 1px; cursor: zoom-in; }' +
-    G + ':hover { transform: none; box-shadow: none; border-color: var(--line); }' +
-    G + ':hover .ph img { transform: none; }' +
-    G + ':not(.gt-big) .body { padding: 8px 8px 10px; gap: 4px; }' +
-    G + ':not(.gt-big) .body > :not(h3):not(.buy):not(.sz) { display: none; }' +
-    G + ':not(.gt-big) .sz { font-size: .7rem; margin: 0; }' +
-    G + ':not(.gt-big) .add { display: none; }' +
-    G + ':not(.gt-big) h3 { font-size: .82rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }' +
-    G + ':not(.gt-big) .buy { justify-content: flex-start; }' +
-    G + ':not(.gt-big) .price { font-size: .95rem; }' +
-    G + ':not(.gt-big) .badge { font-size: .6rem; padding: 2px 5px; top: 5px; left: 5px; }' +
-    G + ':not(.gt-big) .ph > button { display: none; }' +
-    G + ':not(.gt-big) .ph .fallback { font-size: .75rem; padding: 8px; }' +
-    G + '.soldout:not(.gt-big) .ph::after { font-size: .65rem; letter-spacing: .06em; bottom: 8px; padding: 3px 0; }' +
+    '#stickers .grid, #xtc .grid { grid-template-columns: repeat(' + COLS + ', minmax(0, 1fr)); gap: 10px; }' +
+    '#xtc .grid > article.card[data-id="xtc-art-adesiva"] { grid-column: 1 / -1; }' +
+    R(':not(.gt-big)', 'border-width: 1px; cursor: zoom-in;') +
+    R(':hover', 'transform: none; box-shadow: none; border-color: var(--line);') +
+    R(':hover .ph img', 'transform: none;') +
+    R(':not(.gt-big) .body', 'padding: 8px 8px 10px; gap: 4px;') +
+    R(':not(.gt-big) .body > :not(h3):not(.buy):not(.sz)', 'display: none;') +
+    R(':not(.gt-big) .sz', 'font-size: .7rem; margin: 0;') +
+    R(':not(.gt-big) .add', 'display: none;') +
+    R(':not(.gt-big) h3', 'font-size: .82rem; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;') +
+    R(':not(.gt-big) .buy', 'justify-content: flex-start;') +
+    R(':not(.gt-big) .price', 'font-size: .95rem;') +
+    R(':not(.gt-big) .badge', 'font-size: .6rem; padding: 2px 5px; top: 5px; left: 5px;') +
+    R(':not(.gt-big) .ph > button', 'display: none;') +
+    R(':not(.gt-big) .ph .fallback', 'font-size: .75rem; padding: 8px;') +
+    R('.soldout:not(.gt-big) .ph::after', 'font-size: .65rem; letter-spacing: .06em; bottom: 8px; padding: 3px 0;') +
     '}' +
-    '#stickers .grid > article.card.gt-big { position: fixed; z-index: 86; left: 0; right: 0; top: 5vh; margin: 0 auto; width: min(92vw, 420px); max-height: 90vh; max-height: 90dvh; overflow-y: auto; transform: none !important; opacity: 1 !important; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--acid); background: var(--bg); cursor: auto; }' +
+    '#stickers .grid > article.card.gt-big, #xtc .grid > article.card.gt-big { position: fixed; z-index: 86; left: 0; right: 0; top: 5vh; margin: 0 auto; width: min(92vw, 420px); max-height: 90vh; max-height: 90dvh; overflow-y: auto; transform: none !important; opacity: 1 !important; border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--acid); background: var(--bg); cursor: auto; }' +
     '.gt-veil { position: fixed; inset: 0; z-index: 85; background: rgba(0,0,0,.6); }' +
     '.gt-x { position: fixed; top: 10px; right: 10px; z-index: 87; width: 44px; height: 44px; border-radius: 50%; border: 2px solid #f4f1e8; background: #0b0b0b; color: #f4f1e8; font-size: 20px; line-height: 1; cursor: pointer; }';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

@@ -261,7 +261,7 @@
   var nW = 0;
   function watch(img, ph) {
     if (ph._fxW) return;
-    ph._fxW = true; ph._fxI = nW++;
+    ph._fxW = true; ph._fxN = nW++;
     if (reduce || !('IntersectionObserver' in window) || !img.animate) return;
     var vis = false;
     function loop() {
@@ -272,7 +272,7 @@
     ph._fxLoop = loop;
     new IntersectionObserver(function (es) {
       es.forEach(function (en) {
-        if (en.isIntersecting && !vis) { vis = true; clearTimeout(ph._fxL); ph._fxL = setTimeout(loop, 60 + (ph._fxI % 6) * 150); }
+        if (en.isIntersecting && !vis) { vis = true; clearTimeout(ph._fxL); ph._fxL = setTimeout(loop, 60 + (ph._fxN % 3) * 120); }
         else if (!en.isIntersecting && vis) { vis = false; clearTimeout(ph._fxL); clear(ph); }
       });
     }, { threshold: 0.25 }).observe(ph);

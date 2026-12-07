@@ -8,13 +8,15 @@
   html,body{margin:0;height:100%;background:#000;color:#fff;font-family:"Courier New",monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
   #wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100%}
   canvas{display:block;image-rendering:auto;background:#000}
-  #pad{display:none;gap:18px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));align-items:center;justify-content:center}
+  #pad{display:none;position:relative;width:100%;max-width:600px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));align-items:center;justify-content:center;box-sizing:border-box}
   .touch #pad{display:flex}
-  .b{width:52px;height:52px;border-radius:14px;border:2px solid #ff3cae;background:#1a0614;color:#ff8fd0;font-size:24px;display:flex;align-items:center;justify-content:center}
+  .b{width:64px;height:64px;border-radius:14px;border:2px solid #ff3cae;background:#1a0614;color:#ff8fd0;font-size:24px;display:flex;align-items:center;justify-content:center}
   .b:active{background:#ff3cae;color:#000}
-  #cross{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:3px;padding:4px;border-radius:50%;touch-action:none}
+  #cross{display:grid;grid-template-columns:64px 64px 64px;grid-template-rows:64px 64px 64px;gap:3px;padding:4px;border-radius:50%;touch-action:none}
   .b.on{background:#ff3cae;color:#000}
-  #ok{width:68px;height:68px;border-radius:50%;font-size:20px;font-weight:bold;border-color:#ffd23c;color:#ffd23c;background:#1a1405}
+  #ok{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;height:52px;padding:0 18px;border-radius:26px;font-size:22px;font-weight:900;letter-spacing:.06em;border:3px solid #000;color:#000;background:#ffd23c;box-shadow:0 0 0 3px #ffd23c}
+  #ok.go{animation:dj 1s ease-in-out infinite}
+  @keyframes dj{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
   #bar{width:100%;max-width:600px;display:flex;justify-content:space-between;align-items:center;padding:4px 8px;box-sizing:border-box;height:30px}
   #back{color:#ff8fd0;font:bold 13px monospace;text-decoration:none}
   #mute{background:none;border:1px solid #555;color:#aaa;border-radius:8px;font:12px monospace;padding:2px 7px}
@@ -31,7 +33,7 @@
       <div class="b" data-d="left">◀</div><div></div><div class="b" data-d="right">▶</div>
       <div></div><div class="b" data-d="down">▼</div><div></div>
     </div>
-    <div class="b" id="ok" data-k="ok">OK</div>
+    <div class="b" id="ok" data-k="ok">DAJE</div>
   </div>
 </div>
 <script>
@@ -46,7 +48,7 @@ D.M.forEach((s,i)=>load('maze'+i,s));
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 if(isTouch) document.body.classList.add('touch');
 function fit(){
-  const padH=(isTouch?176:0)+30; const h=window.innerHeight-padH, w=window.innerWidth;
+  const padH=(isTouch?212:0)+30; const h=window.innerHeight-padH, w=window.innerWidth;
   const s=Math.min(w/CW,h/CH); cv.style.width=(CW*s)+'px'; cv.style.height=(CH*s)+'px';
 }
 window.addEventListener('resize',fit); fit();
@@ -396,7 +398,7 @@ function drawTitle(){
   drawImgC(IMG['head'+(Math.floor(T*6)%3)],CW/2,690,190,Math.sin(T*1.2)>0?1:-1);
   txt('XTC ART',CW/2+6,200+6,140,'#780040','center','Impact,"Arial Black",sans-serif'); txt('XTC ART',CW/2,200,140,'#ff3cae','center','Impact,"Arial Black",sans-serif');
   txt('IL GIOCO',CW/2,300,48,'#ffd23c');
-  if(Math.floor(T*2.5)%2===0) txt(isTouch?'TOCCA OK PER GIOCARE':'PREMI INVIO PER GIOCARE',CW/2,960,44,'#fff');
+  if(Math.floor(T*2.5)%2===0) txt(isTouch?'TOCCA DAJE PER GIOCARE':'PREMI INVIO PER GIOCARE',CW/2,960,44,'#fff');
   txt('frecce per muoverti',CW/2,1040,30,'#aaa');
   txt('mangia i puntini, prendi i premi, scappa dalle compresse',CW/2,1100,24,'#aaa');
   
@@ -409,7 +411,7 @@ function drawName(){
   txt('da 3 a 8 caratteri',CW/2,525,26,'#aaa');
   for(let i=0;i<8;i++){const x=CW/2-(8*96)/2+i*96+48, y=680; ctx.strokeStyle=i===nameCur?'#ffd23c':'#444';ctx.lineWidth=5;ctx.strokeRect(x-40,y-56,80,112);
     txt(nameArr[i]===' '?'_':nameArr[i],x,y,76,i===nameCur&&Math.floor(T*3)%2===0?'#ffd23c':'#fff')}
-  if(isTouch&&Math.floor(T*2)%2===0) txt('TOCCA QUI PER APRIRE LA TASTIERA',CW/2,800,32,'#ffd23c'); txt('▲▼ cambia lettera   ◀▶ sposta',CW/2,860,30,'#aaa'); txt(isTouch?'OK per confermare':'INVIO per confermare (puoi anche scrivere)',CW/2,910,30,'#aaa');
+  if(isTouch&&Math.floor(T*2)%2===0) txt('TOCCA QUI PER APRIRE LA TASTIERA',CW/2,800,32,'#ffd23c'); txt('▲▼ cambia lettera   ◀▶ sposta',CW/2,860,30,'#aaa'); txt(isTouch?'DAJE per confermare':'INVIO per confermare (puoi anche scrivere)',CW/2,910,30,'#aaa');
   scan();
 }
 function drawWin(){
@@ -426,7 +428,7 @@ function drawWin(){
   txt('E TI SONO RIMASTI',CW/2,240,60,'#fff','center','Impact,"Arial Black",sans-serif');
   txt(lives+' '+g,CW/2+6,360+6,120,'#780040','center','Impact,"Arial Black",sans-serif'); txt(lives+' '+g,CW/2,360,120,rainbow(T,0),'center','Impact,"Arial Black",sans-serif');
   txt('PUNTI '+score,CW/2,460,44,'#fff');
-  if(t>1.5&&Math.floor(T*2.5)%2===0) txt(isTouch?'OK PER CONTINUARE':'INVIO PER CONTINUARE',CW/2,CH-60,40,'#ffd23c');
+  if(t>1.5&&Math.floor(T*2.5)%2===0) txt(isTouch?'DAJE PER CONTINUARE':'INVIO PER CONTINUARE',CW/2,CH-60,40,'#ffd23c');
   scan();
 }
 function drawScores(){
@@ -434,12 +436,13 @@ function drawScores(){
   txt('(per ora salvata solo su questo dispositivo)',CW/2,240,24,'#888');
   getScores().forEach((s,i)=>{const y=330+i*82; const me=s.n===lastName&&s.s===score; const col=me?rainbow(T,i):'#fff';
     txt(String(i+1).padStart(2,' ')+'.',150,y,46,col,'left'); txt(s.n,260,y,46,col,'left'); txt(String(s.s).padStart(6,'0'),CW-150,y,46,col,'right')});
-  if(Math.floor(T*2.5)%2===0) txt(isTouch?'OK PER RIGIOCARE':'INVIO PER RIGIOCARE',CW/2,CH-120,44,'#ffd23c');
+  if(Math.floor(T*2.5)%2===0) txt(isTouch?'DAJE PER RIGIOCARE':'INVIO PER RIGIOCARE',CW/2,CH-120,44,'#ffd23c');
   scan();
 }
 let last=performance.now(), paused=false;
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;last=performance.now()});
-function loop(now){ const dt=Math.min(.05,(now-last)/1000); last=now; if(!paused){ if(state==='title'||state==='name'||state==='scores') T+=dt; else if(state==='win'){T+=dt;stateT+=dt} else update(dt); draw(); } requestAnimationFrame(loop) }
+const OKB=document.getElementById('ok'); let okOn=null;
+function loop(now){ const need=(state==='title'||state==='name'||state==='scores'||(state==='win'&&stateT>1.5)); if(need!==okOn){okOn=need;OKB.classList.toggle('go',need)} const dt=Math.min(.05,(now-last)/1000); last=now; if(!paused){ if(state==='title'||state==='name'||state==='scores') T+=dt; else if(state==='win'){T+=dt;stateT+=dt} else update(dt); draw(); } requestAnimationFrame(loop) }
 requestAnimationFrame(loop);
 </script>
 </body>

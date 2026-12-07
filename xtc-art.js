@@ -1,4 +1,5 @@
-/* xtc-art.js v3 (7/12/2026): copertina HQ (png), su PC video e kit affiancati, fascia "scopri il resto del negozio" in fondo alla sezione
+/* xtc-art.js v4 (7/12/2026): copertina JPG leggera; fascia finale a pulsantini compatti con frase nuova
+   v3 (7/12/2026): copertina HQ (png), su PC video e kit affiancati, fascia "scopri il resto del negozio" in fondo alla sezione
    v2 (7/12/2026): sezione XTC Art, versione leggera
    - loop animato in testa alla sezione: si carica SOLO quando ci arrivi scorrendo (prima si vede l'immagine ferma);
      su telefono usa la versione piccola video/xtc-loop-m.mp4
@@ -11,14 +12,11 @@
     '.xtc-top .xtc-kit{display:none}' +
     '@media (min-width:900px){.xtc-top.duo{display:grid;grid-template-columns:1.45fr 1fr;gap:22px;align-items:start;text-align:center}' +
       '.xtc-top.duo .xtc-kit{display:block;text-align:left}.xtc-top.duo .xtc-kit > .card{margin:0}}' +
-    '.xtc-more{margin:26px auto 6px;max-width:1100px;text-align:center}' +
-    '.xtc-more h3{font-size:1.15rem;margin:0 0 12px;text-transform:uppercase;letter-spacing:.04em}' +
-    '.xtc-more .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}' +
-    '.xtc-more a{position:relative;display:flex;align-items:flex-end;width:150px;height:84px;border:2px solid var(--ink,#111);border-radius:10px;overflow:hidden;' +
-      'text-decoration:none;color:#fff;font-weight:800;font-size:.85rem;text-transform:uppercase;padding:6px 8px;box-sizing:border-box;background:#222 center/cover no-repeat}' +
-    '.xtc-more a::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(0,0,0,.75))}' +
-    '.xtc-more a span{position:relative}' +
-    '@media (max-width:640px){.xtc-more a{width:calc(50% - 5px);height:70px}}' +
+    '.xtc-more{margin:18px auto 4px;max-width:1100px;text-align:center}' +
+    '.xtc-more h3{font-size:1rem;margin:0 0 8px;letter-spacing:.02em}' +
+    '.xtc-more .row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}' +
+    '.xtc-more a{display:inline-block;padding:5px 10px;border:1px solid var(--ink,#111);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;text-decoration:none;color:var(--ink,#111);background:transparent}' +
+    '.xtc-more a:hover{background:var(--acid,#b6ff00)}' +
     '.xtc-top .xtc-v{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000 url(video/xtc-loop.jpg) center/cover no-repeat}' +
     '.xtc-top video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}' +
     '.xtc-top .xtc-play{display:inline-block;margin-top:14px;padding:13px 44px;font-size:1.3rem;letter-spacing:.08em;font-weight:800;' +
@@ -46,13 +44,12 @@
   function moreBuild() {
     var C = window.CATALOG; if (!C) return;
     var en = lang() === 'en';
-    more.innerHTML = '<h3>' + (en ? 'There\'s more: explore the rest of the shop ↓' : 'Non finisce qui: scopri il resto del negozio ↓') + '</h3><div class="row"></div>';
+    more.innerHTML = '<h3>' + (en ? 'That was the starter. The rest of the menu is below' : 'Questo era l\'antipasto. Il resto del menù è qui sotto') + '</h3><div class="row"></div>';
     var row = more.querySelector('.row');
     C.categories.forEach(function (c) {
       if (c.id === 'xtc') return;
       var l = document.createElement('a'); l.href = '#' + c.id;
-      l.style.backgroundImage = 'url(img/sfondi/' + c.id + '.jpg)';
-      var sp = document.createElement('span'); sp.textContent = (c[en ? 'en' : 'it'] || c.it)[0]; l.appendChild(sp);
+      l.textContent = (c[en ? 'en' : 'it'] || c.it)[0];
       row.appendChild(l);
     });
   }
@@ -78,7 +75,7 @@
 
   // ---- galleria del kit: copertina + fronte + retro
   var PICS = [
-    ['img/prodotti/xtc-art-adesiva-mini.jpg', 'img/prodotti/xtc-art-adesiva.png'],
+    ['img/prodotti/xtc-art-adesiva-mini.jpg', 'img/prodotti/xtc-art-adesiva.jpg'],
     ['img/prodotti/xtc-art-adesiva-fronte-mini.jpg', 'img/prodotti/xtc-art-adesiva-fronte.jpg'],
     ['img/prodotti/xtc-art-adesiva-retro-mini.jpg', 'img/prodotti/xtc-art-adesiva-retro.jpg']
   ];

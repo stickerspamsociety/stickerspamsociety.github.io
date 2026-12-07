@@ -1,4 +1,5 @@
-/* v73 (4/12/2026): misura degli stickers sotto il nome (campo size in products.js) */
+/* v74 (7/12/2026): i video del Box 400 e dei Tubini si scaricano solo quando arrivi vicino alla sezione (prima: 13 MB all'apertura della pagina).
+   v73 (4/12/2026): misura degli stickers sotto il nome (campo size in products.js) */
 /* v72 (4/12/2026): testi spedizioni/assicurazione/lettera e canali ufficiali */
 /* Sticker Spam Society - negozio (carrello, IT/EN, filtri, animazioni) */
 (function () {
@@ -265,11 +266,19 @@
   }
 
   // video di categoria (muto, in loop, con bottone audio)
+  // v74: il video si scarica solo quando la sezione e' a ~400px dallo schermo
+  function lazySrc(v, src) {
+    if (!('IntersectionObserver' in window)) { v.src = src; return; }
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting && !v.getAttribute('src')) { v.preload = 'auto'; v.src = src; io.disconnect(); } });
+    }, { rootMargin: '400px 0px' });
+    io.observe(v);
+  }
   function makeVideo(src) {
     var w = document.createElement('div'); w.className = 'catvideo rv';
     var v = document.createElement('video');
-    v.src = src; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
-    v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'metadata';
+    lazySrc(v, src); v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+    v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'none';
     var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'AUDIO OFF';
     var on = false;
     b.addEventListener('click', function () { on = !on; v.muted = !on; b.textContent = on ? 'AUDIO ON' : 'AUDIO OFF'; if (v.paused) v.play(); });
@@ -309,8 +318,8 @@
         setImg($('img', d), $('.ph', d), sources(p, vi));
         (function (ph) {
           var v = document.createElement('video');
-          v.src = 'img/box-400.mp4'; v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
-          v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'auto';
+          lazySrc(v, 'img/box-400.mp4'); v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
+          v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.preload = 'none';
           v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1';
           ph.style.position = 'relative';
           var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'AUDIO OFF';

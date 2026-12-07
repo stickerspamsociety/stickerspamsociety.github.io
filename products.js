@@ -31,17 +31,6 @@ window.CATALOG = {
    ]
   },
   {
-   "id": "offerte",
-   "it": [
-    "Box & offerte",
-    "Appena stampati costano di meno."
-   ],
-   "en": [
-    "Boxes & deals",
-    "Buy more, spend less."
-   ]
-  },
-  {
    "id": "stickers",
    "it": [
     "Stickers",
@@ -53,6 +42,17 @@ window.CATALOG = {
    ]
   },
   {
+   "id": "offerte",
+   "it": [
+    "Box",
+    "Appena stampati costano di meno."
+   ],
+   "en": [
+    "Boxes",
+    "Buy more, spend less."
+   ]
+  },
+  {
    "id": "tubini",
    "it": [
     "Tubini",
@@ -61,6 +61,17 @@ window.CATALOG = {
    "en": [
     "Tubes",
     "Steel, with a little chain."
+   ]
+  },
+  {
+   "id": "manifesti",
+   "it": [
+    "Manifesti",
+    "Disponibili anche personalizzati e fluorescenti."
+   ],
+   "en": [
+    "Posters",
+    "Also available custom and fluorescent."
    ]
   },
   {
@@ -98,28 +109,6 @@ window.CATALOG = {
    ]
   },
   {
-   "id": "clipper",
-   "it": [
-    "Clipper",
-    "Clipper personalizzati con stampe UV DTF e portaclipper."
-   ],
-   "en": [
-    "Lighters",
-    "Custom UV DTF lighters and lighter holders."
-   ]
-  },
-  {
-   "id": "manifesti",
-   "it": [
-    "Manifesti",
-    "Disponibili anche personalizzati e fluorescenti."
-   ],
-   "en": [
-    "Posters",
-    "Also available custom and fluorescent."
-   ]
-  },
-  {
    "id": "merch",
    "it": [
     "Merch e varie",
@@ -128,6 +117,17 @@ window.CATALOG = {
    "en": [
     "Merch & misc",
     "T-shirts and accessories."
+   ]
+  },
+  {
+   "id": "clipper",
+   "it": [
+    "Clipper",
+    "Clipper personalizzati con stampe UV DTF e portaclipper."
+   ],
+   "en": [
+    "Lighters",
+    "Custom UV DTF lighters and lighter holders."
    ]
   }
  ],

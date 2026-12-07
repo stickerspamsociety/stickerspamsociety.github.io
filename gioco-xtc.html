@@ -445,5 +445,6 @@ const OKB=document.getElementById('ok'); let okOn=null;
 function loop(now){ const need=(state==='title'||state==='name'||state==='scores'||(state==='win'&&stateT>1.5)); if(need!==okOn){okOn=need;OKB.classList.toggle('go',need)} const dt=Math.min(.05,(now-last)/1000); last=now; if(!paused){ if(state==='title'||state==='name'||state==='scores') T+=dt; else if(state==='win'){T+=dt;stateT+=dt} else update(dt); draw(); } requestAnimationFrame(loop) }
 requestAnimationFrame(loop);
 </script>
+<!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7a4c5d5e538d4911bd8d8ba6d460827a"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

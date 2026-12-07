@@ -8,23 +8,22 @@
   html,body{margin:0;height:100%;background:#000;color:#fff;font-family:"Courier New",monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
   #wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100%}
   canvas{display:block;image-rendering:auto;background:#000}
-  #pad{display:none;gap:10px;padding:8px 0 calc(8px + env(safe-area-inset-bottom));align-items:center;justify-content:center}
+  #pad{display:none;gap:18px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));align-items:center;justify-content:center}
   .touch #pad{display:flex}
-  .b{width:72px;height:72px;border-radius:14px;border:2px solid #ff3cae;background:#1a0614;color:#ff8fd0;font-size:30px;display:flex;align-items:center;justify-content:center}
+  .b{width:52px;height:52px;border-radius:14px;border:2px solid #ff3cae;background:#1a0614;color:#ff8fd0;font-size:24px;display:flex;align-items:center;justify-content:center}
   .b:active{background:#ff3cae;color:#000}
-  #cross{display:grid;grid-template-columns:72px 72px 72px;grid-template-rows:72px 72px 72px;gap:4px;padding:6px;border-radius:50%;touch-action:none}
+  #cross{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:3px;padding:4px;border-radius:50%;touch-action:none}
   .b.on{background:#ff3cae;color:#000}
-  #ok{width:84px;height:84px;border-radius:50%;font-size:22px;font-weight:bold;border-color:#ffd23c;color:#ffd23c;background:#1a1405}
-  #back{position:fixed;top:8px;left:10px;color:#ff8fd0;font:bold 15px monospace;text-decoration:none;border:1px solid #ff3cae;border-radius:8px;padding:5px 9px;z-index:3;background:#000}
-  .touch #back{top:auto;bottom:6px;left:8px}
-  #mute{position:fixed;bottom:6px;right:8px;background:none;border:1px solid #555;color:#aaa;border-radius:8px;font:14px monospace;padding:4px 8px;z-index:3}
+  #ok{width:68px;height:68px;border-radius:50%;font-size:20px;font-weight:bold;border-color:#ffd23c;color:#ffd23c;background:#1a1405}
+  #bar{width:100%;max-width:600px;display:flex;justify-content:space-between;align-items:center;padding:4px 8px;box-sizing:border-box;height:30px}
+  #back{color:#ff8fd0;font:bold 13px monospace;text-decoration:none}
+  #mute{background:none;border:1px solid #555;color:#aaa;border-radius:8px;font:12px monospace;padding:2px 7px}
 </style>
 </head>
 <body>
-<a id="back" href="index.html#xtc">← torna al negozio</a>
-<button id="mute">suono: sì</button>
 <input id="kb" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" style="position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0">
 <div id="wrap">
+  <div id="bar"><a id="back" href="index.html#xtc">← torna al negozio</a><button id="mute">suono: sì</button></div>
   <canvas id="c" width="960" height="1544"></canvas>
   <div id="pad">
     <div id="cross">
@@ -47,7 +46,7 @@ D.M.forEach((s,i)=>load('maze'+i,s));
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 if(isTouch) document.body.classList.add('touch');
 function fit(){
-  const padH=isTouch?260:0; const h=window.innerHeight-padH, w=window.innerWidth;
+  const padH=(isTouch?176:0)+30; const h=window.innerHeight-padH, w=window.innerWidth;
   const s=Math.min(w/CW,h/CH); cv.style.width=(CW*s)+'px'; cv.style.height=(CH*s)+'px';
 }
 window.addEventListener('resize',fit); fit();

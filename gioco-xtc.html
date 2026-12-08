@@ -47,9 +47,11 @@ for(const k in D.A) load(k,D.A[k]);
 D.M.forEach((s,i)=>load('maze'+i,s));
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 if(isTouch) document.body.classList.add('touch');
+let K=1;
 function fit(){
   const padH=(isTouch?212:0)+30; const h=window.innerHeight-padH, w=window.innerWidth;
   const s=Math.min(w/CW,h/CH); cv.style.width=(CW*s)+'px'; cv.style.height=(CH*s)+'px';
+
 }
 window.addEventListener('resize',fit); fit();
 
@@ -369,10 +371,12 @@ function drawAno(){
   const k=1-fx.ano; const s=0.1+k*1.7; const im=IMG.anoBig; ctx.globalAlpha=k>0.8?(1-k)*5:1;
   drawImgC(im,CW/2,HUDH+(CH-HUDH)/2,(CH-HUDH)*0.9*s,1,Math.sin(k*8)*.15); ctx.globalAlpha=1;
 }
-function scan(){ctx.fillStyle='rgba(0,0,0,0.18)';for(let y=0;y<CH;y+=4)ctx.fillRect(0,y,CW,1)}
+let SCAN=null;
+function scan(){ if(!SCAN){SCAN=document.createElement('canvas');SCAN.width=4;SCAN.height=4;const g=SCAN.getContext('2d');g.fillStyle='rgba(0,0,0,0.18)';g.fillRect(0,0,4,1);SCAN=ctx.createPattern(SCAN,'repeat')} ctx.fillStyle='rgba(0,0,0,0.18)';for(let y=0;y<CH;y+=4)ctx.fillRect(0,y,CW,1) }
 
 function draw(){
-  ctx.setTransform(1,0,0,1,0,0); ctx.fillStyle='#000'; ctx.fillRect(0,0,CW,CH);
+  if(cv.style.filter && !(fx.drunk>0 && ['play','ready','dying','clear','gameover'].includes(state))) cv.style.filter='';
+  ctx.setTransform(K,0,0,K,0,0); ctx.fillStyle='#000'; ctx.fillRect(0,0,CW,CH);
   if(loaded<toLoad){txt('carico…',CW/2,CH/2,40,'#fff');return}
   if(state==='title') return drawTitle();
   if(state==='name') return drawName();
@@ -380,8 +384,10 @@ function draw(){
   if(state==='win') return drawWin();
   // world (with drunk wobble)
   ctx.save();
-  if(fx.drunk>0){const a=Math.min(1,fx.drunk);ctx.translate((Math.random()*2-1)*16*a,(Math.random()*2-1)*12*a);ctx.filter=`blur(${4*a}px)`}
-  drawWorld(); ctx.restore(); ctx.filter='none';
+  const da=fx.drunk>0?Math.min(1,fx.drunk):0;
+  if(da){ctx.translate((Math.random()*2-1)*16*da,(Math.random()*2-1)*12*da)}
+  const bl=da?'blur('+(3*da).toFixed(1)+'px)':''; if(cv.style.filter!==bl) cv.style.filter=bl;
+  drawWorld(); ctx.restore();
   if(fx.smoke>0) drawSmoke();
   if(fx.freeze>0){ctx.fillStyle='rgba(120,200,255,0.12)';ctx.fillRect(0,HUDH,CW,CH-HUDH)}
   if(fx.blind>0) drawBlind();

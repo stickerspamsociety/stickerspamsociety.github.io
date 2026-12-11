@@ -159,7 +159,7 @@
   function loadStatus() {
     var ep = ((window.SITE_CONFIG || {}).checkoutEndpoint || '').replace(/\/+$/, ''); if (!ep) return;
     fetch(ep + '/status').then(function (r) { return r.json(); }).then(function (j) {
-      var n = { closed: !!j.closed, mode: j.mode === 'open' ? 'open' : 'closed', msg: j.msg || '', back: j.back || '', off: Array.isArray(j.off) ? j.off : [], hide: Array.isArray(j.hide) ? j.hide : [], pre: (j.pre && typeof j.pre === 'object') ? j.pre : {}, canile: Math.max(0, Math.floor(+j.canile) || 0) };
+      var n = { closed: !!j.closed, mode: j.mode === 'open' ? 'open' : 'closed', msg: j.msg || '', back: j.back || '', off: Array.isArray(j.off) ? j.off : [], hide: Array.isArray(j.hide) ? j.hide : [], pre: (j.pre && typeof j.pre === 'object') ? j.pre : {}, canile: Math.max(0, Math.floor(+j.canile) || 0), ph: (j.photos && typeof j.photos === 'object') ? j.photos : {} };
       var ex = Array.isArray(j.extra) ? j.extra : [];
       var exChanged = JSON.stringify(ex) !== JSON.stringify(load(EXTRA_KEY, []));
       if (exChanged) { save(EXTRA_KEY, ex); applyExtra(ex); reindex(); cart = cart.filter(function (l) { var p = byId[l.id]; return p && p.options[l.o] && (l.v < 0 || (p.variants && p.variants[l.v])); }); save(CART_KEY, cart); }
@@ -177,9 +177,10 @@
 
   // ---------- immagini con fallback ----------
   function sources(p, vi) {
-    var s = [], base = 'img/prodotti/';
-    if (vi >= 0 && p.variants) { var vs = slug(p.variants[vi].it); s.push(base + p.id + '-' + vs + '.png', base + p.id + '-' + vs + '.jpg'); }
-    s.push(base + p.id + '.png', base + p.id + '.jpg');
+    var s = [], base = 'img/prodotti/', ph = shopSt.ph || {}, ep = ((window.SITE_CONFIG || {}).checkoutEndpoint || '').replace(/\/+$/, '');
+    function up(k) { var x = ph[k]; if (x && ep) s.push(ep + '/foto/' + k + '.' + x.e + '?v=' + x.v); }   // v97: foto caricate dal retrobottega
+    if (vi >= 0 && p.variants) { var vs = slug(p.variants[vi].it); up(p.id + '-' + vs); s.push(base + p.id + '-' + vs + '.png', base + p.id + '-' + vs + '.jpg'); }
+    up(p.id); s.push(base + p.id + '.png', base + p.id + '.jpg');
     return s;
   }
   function setImg(img, ph, list) {

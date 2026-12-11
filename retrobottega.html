@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0b0b0b">
 <title>Retrobottega</title>
+<!-- v69 (11/12/2026, aggiornamento 96 v3: CSV Packlink anche per InPost con il locker nella seconda riga dell'indirizzo; campo Misura nei prodotti nuovi): Ordini e Oggi in tabella compatta (una riga per ordine, dettaglio con indirizzo sempre aperto), prezzo pagato per riga + controllo del totale, spunta per azioni su piu' ordini, CSV come .csv vero, scheda Feedback e "Chiedi feedback" (serve il worker v5.15). -->
 <!-- v68 (4/12/2026): scheda OGGI (prima schermata: da preparare, pronti da spedire, spediti oggi, un pulsante per corriere, TrackBot); pulsanti di servizio degli Ordini in "Altro"; corretto "Invalid Date" sugli ordini. -->
 <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,500;1,700&display=swap" rel="stylesheet">
 <style>
@@ -147,11 +148,41 @@ a.ig{color:#b6ff00}
 .massa{border:2px solid var(--acid,#b6ff00);padding:12px;margin:12px 0}#carico textarea{width:100%;box-sizing:border-box;margin:8px 0 4px;font-family:inherit}.cart{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.cart th,.cart td{border-bottom:1px solid #3a3a37;padding:6px 4px;text-align:left;vertical-align:top}.cart select{max-width:100%;font:inherit;background:#141414;color:inherit;border:1px solid #3a3a37;padding:4px}.cart tr.bad td{color:#ff7b7b}.cart tr.dub td{background:rgba(255,176,0,.08)}.massa .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .selc{width:26px;height:26px;flex:none;accent-color:#b6ff00;margin-right:8px;cursor:pointer}.item.selp{outline:2px solid #b6ff00;outline-offset:4px}
 .rst{margin:8px 0}
+/* v69: ordini in tabella */
+@media (min-width:900px){body{max-width:1120px}#login,#prod,#newp,#secp,#fbp,#tabs{max-width:720px;margin-left:auto;margin-right:auto}}
+.otab{border-top:1px solid #2a2a2a;margin-bottom:8px}
+.orx{border-bottom:1px solid #2a2a2a}.orx.open{background:#121212}
+.orh{display:grid;grid-template-columns:28px 160px minmax(0,1fr) 64px 92px 104px 16px;gap:10px;align-items:center;padding:8px 6px;cursor:pointer;font-size:14px}
+.orh:hover{background:#151515}.orh.hd{cursor:default;font-size:11px;color:#9a9a94;letter-spacing:.1em;text-transform:uppercase;padding:4px 6px}.orh.hd:hover{background:none}
+.orh small{display:block;font-size:12px;color:#9a9a94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orh .on2,.orh .oc{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.orh .ot{text-align:right;font-weight:700}.orh .chev{color:#9a9a94}
+.osel{width:20px;height:20px;accent-color:#b6ff00;cursor:pointer}
+.pill{font-size:12px;padding:3px 6px;border:1px solid;text-align:center;white-space:nowrap}
+.p-new{color:#b6ff00}.p-todo{color:#ffb000}.p-problem{color:#ff7b7b;background:rgba(255,123,123,.12)}.p-packed{color:#7ab8ff}.p-shipped,.p-delivered{color:#9a9a94}.p-cancelled{color:#ff7b7b;opacity:.7}
+.ofl{padding:0 6px 8px 44px}.ofl .badge{margin:0 6px 0 0}.ofl .addx{display:inline-block;margin:4px 0 0}
+.ord.odet{border:0;margin:0;padding:4px 10px 16px 44px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;margin-bottom:6px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:14px;border-bottom:1px dotted #2a2a2a}.li b{white-space:nowrap}
+.li.g{color:#9a9a94}.li.tot{border-bottom:0;font-size:15px;color:#b6ff00}
+.bad2{color:#ff7b7b;border:2px solid #ff7b7b;padding:8px;margin-top:8px;font-size:13px}
+.dad p{margin:2px 0;font-size:14px}.dad .big2{font-size:17px;font-weight:700}.brk{word-break:break-all}
+.mini{height:26px;padding:0 8px;border:1px solid #3a3a37;background:transparent;font-size:12px;cursor:pointer;margin-left:4px}
+.warn{color:#ff7b7b;font-style:normal;font-weight:700}
+.odet .sts{margin-top:4px}.odet .pacts{align-items:center}.odet .pbox{margin-top:4px}
+#bulkbar{position:fixed;left:0;right:0;bottom:0;background:#141414;border-top:2px solid #b6ff00;padding:6px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;z-index:30}#bulkbar .small{margin:0;height:38px}
+.fbc{border:2px solid #3a3a37;padding:12px;margin-bottom:10px}.fbs{color:#b6ff00;letter-spacing:.1em;font-size:16px}.fbt{margin:8px 0;font-size:15px;line-height:1.45}
+.tabs button span{font-style:normal}
+@media (max-width:760px){
+.orh{grid-template-columns:26px minmax(0,1fr) auto;grid-template-areas:"s c t" "s n p";row-gap:2px;column-gap:8px}
+.orh .osel{grid-area:s}.orh .oc{grid-area:c}.orh .ot{grid-area:t}.orh .on2{grid-area:n}.orh .pill{grid-area:p}.orh .oq,.orh .chev,.orh.hd{display:none}
+.ord.odet{padding:4px 8px 14px}.dgrid{grid-template-columns:1fr;gap:12px}.ofl{padding-left:40px}
+.tabs{flex-wrap:wrap;gap:6px}.tabs button{flex:1 1 30%;height:40px;font-size:13px}}
+.odet .ipx{padding:6px 10px}.odet .ipr{padding:2px 0}.odet .ipr .small{height:32px}
 </style>
 </head>
 <body>
 <div class="top"><div class="logo">Retro<b>bottega</b></div><span id="stat"></span></div>
-<nav class="tabs" id="tabs" hidden><button type="button" data-tab="today">Oggi</button><button type="button" data-tab="orders">Ordini</button><button type="button" data-tab="prod">Prodotti</button><button type="button" data-tab="new">+ Nuovo</button><button type="button" data-tab="sec" aria-label="Sicurezza" title="Sicurezza">🔒</button></nav>
+<nav class="tabs" id="tabs" hidden><button type="button" data-tab="today">Oggi</button><button type="button" data-tab="orders">Ordini</button><button type="button" data-tab="prod">Prodotti</button><button type="button" data-tab="new">+ Nuovo</button><button type="button" data-tab="fb">Feedback<span id="fbn"></span></button><button type="button" data-tab="sec" aria-label="Sicurezza" title="Sicurezza">🔒</button></nav>
 
 <section id="login">
 <label class="lbl" for="pw">Password</label>
@@ -194,6 +225,7 @@ a.ig{color:#b6ff00}
 <div id="nlist"></div>
 </section>
 <section id="secp" hidden><div id="secbox"></div></section>
+<section id="fbp" hidden><div id="fblist"></div></section>
 <div id="prod" hidden>
 <div id="top"></div>
 <div id="secs"></div>
@@ -566,10 +598,10 @@ a.ig{color:#b6ff00}
   var STS = [['new', 'Nuovo'], ['todo', 'Da produrre'], ['problem', 'Problema'], ['packed', 'Imballato']];
   var OPEN = { new: 1, todo: 1, problem: 1, packed: 1 };
   function setTab(t) {
-    tab = t; $('#today').hidden = t !== 'today'; if (t === 'today') renderToday(); $('#orders').hidden = t !== 'orders'; $('#prod').hidden = t !== 'prod'; $('#newp').hidden = t !== 'new'; if (t === 'new') renderNew(); $('#secp').hidden = t !== 'sec'; if (t === 'sec') loadSec();
+    tab = t; $('#today').hidden = t !== 'today'; if (t === 'today') renderToday(); $('#orders').hidden = t !== 'orders'; $('#prod').hidden = t !== 'prod'; $('#newp').hidden = t !== 'new'; if (t === 'new') renderNew(); $('#secp').hidden = t !== 'sec'; if (t === 'sec') loadSec(); $('#fbp').hidden = t !== 'fb'; if (t === 'fb') { renderFb(); loadFb(); } renderBulk();
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.className = b.getAttribute('data-tab') === t ? 'sel' : ''; });
   }
-  function initOrders() { $('#tabs').hidden = false; setTab('today'); loadInfo(); loadOrders(true); loadExtra(); loadStock(); }
+  function initOrders() { $('#tabs').hidden = false; setTab('today'); loadInfo(); loadOrders(true); loadExtra(); loadStock(); loadFb(); }
   function loadInfo() {
     oapi('GET', '/admin/info').then(function (j) { info = j; renderInfo(); }).catch(function (e) { $('#info').innerHTML = '<span class="bad">Info non disponibili: ' + esc(e.message) + '</span>'; });
   }
@@ -587,7 +619,7 @@ a.ig{color:#b6ff00}
   function fixMeta(o) {                               // valori mancanti (ordini vecchi o Worker vecchio)
     o.st = o.st || 'new'; o.trk = o.trk || ''; o.note = o.note || ''; o.tag = o.tag || '';
     o.car = o.car || (o.method === 'inpost' ? 'inpost' : (o.method === 'letter' || o.method === 'letterworld') ? 'poste' : '');
-    o.pt = o.pt || 0; o.sh = o.sh || 0; o.dv = o.dv || 0; o.es = o.es || 0; o.ep = o.ep || 0; o.rs = o.rs || 0; o.cx = o.cx || 0; o.fmt = o.fmt || '';
+    o.pt = o.pt || 0; o.sh = o.sh || 0; o.dv = o.dv || 0; o.es = o.es || 0; o.ep = o.ep || 0; o.rs = o.rs || 0; o.cx = o.cx || 0; o.fmt = o.fmt || ''; o.fs = o.fs || 0;
     return o;
   }
   function loadOrders(reset) {
@@ -664,32 +696,6 @@ a.ig{color:#b6ff00}
     var l = orders.filter(function (x) { return x.addto && x.addto === o.code; });
     return l.length ? '<div class="addx">+ aggiunta: ' + l.map(function (x) { return '#' + esc(code(x)); }).join(', ') + ' — stesso pacco</div>' : '';
   }
-  function oCard(o) {                                  // scheda grande: ordini da fare
-    var a = o.addr, ig = igLink(o);
-    var items = o.items.map(function (i) { return '• ' + i.q + '× ' + esc(i.n); }).join('<br>');
-    return '<div class="ord ' + o.st + '" data-id="' + o.id + '">' +
-      '<div class="oh"><b>#' + code(o) + '</b><span>' + when(o) + (o.paid ? '' : ' · NON PAGATO') + '</span></div>' + addInfo(o) +
-      '<div class="on">' + esc(o.name || '(senza nome)') + (a.city ? ' — ' + esc(a.city) : '') + badges(o) + '</div>' +
-      '<div class="oi">' + items + '</div>' +
-      '<div class="om">' + esc(METHODS[o.method] || o.method) + ' · totale <b>' + eur(o.total) + '</b>' + (o.method === 'manifesti' ? '' : o.ship ? ' (sped. ' + eur(o.ship) + ')' : ' (sped. gratis)') + '</div>' +
-      (o.manif ? '<div class="om"><b>Manifesti 70x100: ' + o.manif + '</b> · da ordinare alla tipografia, pacco a parte (tubo 5,00 € nel totale)' + (o.enpa ? ' · <b>Donazione ENPA: ' + eur(o.enpa) + '</b> (canile: ' + o.canile + ')' : '') + '</div>' : '') +
-      '<details><summary>Indirizzo e contatti</summary>' +
-      '<p>' + esc(a.l1) + (a.l2 ? ', ' + esc(a.l2) : '') + '</p><p>' + esc(a.zip) + ' ' + esc(a.city) + (a.prov ? ' (' + esc(a.prov) + ')' : '') + ' · ' + esc(a.cc) + '</p>' +
-      (o.phone ? '<p>Tel: ' + esc(o.phone) + '</p>' : '') + (o.email ? '<p>Email: ' + esc(o.email) + '</p>' : '') +
-      (o.locker ? '<p>Locker: <b>' + esc(o.locker) + '</b></p>' : '') + (o.bell ? '<p>Campanello: ' + esc(o.bell) + '</p>' : '') +
-      (o.ig ? '<p>Instagram: ' + (ig ? '<a class="ig" href="' + ig + '" target="_blank" rel="noopener">' + esc(o.ig) + ' ↗</a>' : esc(o.ig)) + '</p>' : '') +
-      '<button type="button" class="small" data-copy="' + o.id + '">Copia indirizzo</button></details>' +
-      probBox(o) +
-      '<div class="sts">' + STS.map(function (s) { return '<button type="button" class="chip' + (o.st === s[0] ? ' sel' : '') + '" data-st="' + s[0] + '" data-oid="' + o.id + '">' + s[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="shp">' + carSelect(o) + '<input class="fld" data-trk="' + o.id + '" maxlength="60" placeholder="Tracking: scrivilo e passa a Spediti" value="' + esc(o.trk) + '">' +
-      '<button type="button" class="small" data-ship="' + o.id + '">Spedito</button></div>' +
-      (o.method === 'brt' || o.method === 'inpost' ? '<div class="fmtr"><span class="lbl">Pacco</span>' + ['s', 'm', 'l'].map(function (f) { return '<button type="button" class="chip' + (o.fmt === f ? ' sel' : '') + '" data-fmt="' + f + '" data-oid="' + o.id + '">' + FMT[f].n + ' ' + FMT[f].kg + ' kg</button>'; }).join('') + '</div>' : '') +
-      (o.method === 'brt' && !o.addto ? '<button type="button" class="small" data-pkcsv="' + o.id + '" style="margin-top:8px">⬇ CSV Packlink di questo ordine</button>' : '') +
-      (o.method === 'inpost' ? inpostBox(o) : '') +
-      '<div class="rst"><button type="button" class="small" data-restock="' + o.id + '" title="Rimborsato, pacco tornato indietro o rifiutato: rimette i pezzi di questo ordine nel magazzino (una volta sola)">📦 Rimetti in magazzino</button></div>' +
-      '<div class="meta2"><input class="fld" data-note="' + o.id + '" maxlength="500" placeholder="Nota interna (solo tu)" value="' + esc(o.note) + '"><input class="fld" data-tag="' + o.id + '" maxlength="40" placeholder="Etichetta" value="' + esc(o.tag) + '"></div>' +
-      '</div>';
-  }
   // riquadro del problema: cosa e' successo e cosa puoi fare (email, gia' mandata, ha risposto, annulla)
   function probBox(o) {
     if (o.st !== 'problem') {
@@ -706,22 +712,185 @@ a.ig{color:#b6ff00}
       '<button type="button" class="small" data-cancel="' + o.id + '">✗ Annulla ordine</button>' +
       '<button type="button" class="small" data-mail="prob" data-oid="' + o.id + '">✉ Rimanda email</button></div></div>';
   }
-  function oRow(o) {                                   // riga compatta: spediti, problemi risolti, archivio
-    var tu = trackUrl(o);
-    var trk = o.trk ? (tu && TRACK[o.car] && TRACK[o.car].url.indexOf('{n}') > -1 ? '<a class="ig" href="' + tu + '" target="_blank" rel="noopener">' + esc(o.trk) + ' ↗</a>' : esc(o.trk)) : 'senza tracking';
-    var acts = '<button type="button" class="small" data-copy="' + o.id + '">Copia</button>';
-    if (o.st === 'shipped') acts += (o.es ? '<span class="okmail">✓ email mandata ' + dmy(o.es) + '</span><button type="button" class="small" data-mail="ship" data-oid="' + o.id + '">✉ Rimanda</button>'
-                                          : '<button type="button" class="small" data-mail="ship" data-oid="' + o.id + '">✉ Manda email spedizione</button><button type="button" class="small" data-done="ship" data-oid="' + o.id + '">✓ Già mandata</button>') +
-      '<button type="button" class="small" data-st="delivered" data-oid="' + o.id + '">Consegnato</button>';
-    if (o.st === 'shipped' || o.st === 'delivered') acts += '<button type="button" class="small" data-st="packed" data-oid="' + o.id + '" title="Rimetti tra gli ordini da fare">↩</button>';
-    acts += '<button type="button" class="small" data-restock="' + o.id + '" title="Rimborsato, pacco tornato indietro o rifiutato: rimette i pezzi nel magazzino (una volta sola)">📦 Rimetti in magazzino</button>';   // v64: anche su spediti, consegnati, annullati
-    if (o.st === 'cancelled') acts += '<a class="small ig" style="display:inline-flex;align-items:center;padding:0 10px;border:2px solid #3a3a37" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Stripe ↗</a>';
-    var needCar = o.method === 'brt' && !o.car;          // BRT/SDA senza corriere scelto: menu per sceglierlo
-    return '<div class="orow" data-id="' + o.id + '"><div><b>#' + code(o) + '</b> ' + esc(o.name || '') + (o.addr.city ? ' — ' + esc(o.addr.city) : '') + badges(o) + addInfo(o) +
-      (needCar ? '<div style="max-width:160px;margin-top:6px">' + carSelect(o) + '</div>' : '') +
-      '<div class="om">' + (o.sh ? esc((TRACK[o.car] || {}).n || METHODS[o.method] || '') + ' · ' + trk + ' · spedito ' + dmy(o.sh) + (o.dv ? ' · consegnato ' + dmy(o.dv) : '') + ' · ' : esc(METHODS[o.method] || '') + ' · ' + (STNAME[o.st] || '') + ' · ') + eur(o.total) + '</div>' +
-      (o.note ? '<div class="om">Nota: ' + esc(o.note) + '</div>' : '') + '</div><div class="acts">' + acts + '</div></div>';
+  // ================= v69: ORDINI IN TABELLA =================
+  // Una riga per ordine; clic sulla riga = si apre il dettaglio (resta aperto anche dopo i salvataggi).
+  // Indirizzo sempre visibile nel dettaglio, prezzo pagato per ogni riga, controllo del totale, spunta per le azioni su piu' ordini.
+  var openIds = {}, selIds = {};
+  var STLAB = { new: 'nuovo', todo: 'da produrre', problem: 'problema', packed: 'imballato', shipped: 'spedito', delivered: 'consegnato', cancelled: 'annullato' };
+  function shortM(o) { return ({ inpost: 'InPost', brt: o.car === 'sda' ? 'SDA' : 'BRT', letter: 'Lettera', letterworld: 'Lettera estero', manifesti: 'Manifesti' })[o.method] || o.method || ''; }
+  function nPezzi(o) { return o.items.reduce(function (s, i) { return s + (i.q || 0); }, 0); }
+  // prodotti + spedizione (+ tubo dei manifesti) - sconti = totale pagato? Se no, mancano righe: avviso rosso.
+  function sumCheck(o) {
+    var s = o.items.reduce(function (a, i) { return a + (i.a || 0); }, 0);
+    var exp = s + (o.ship || 0) + (o.manif ? 500 : 0) - (o.disc || 0);
+    return { s: s, ok: !o.items.some(function (i) { return !i.a; }) ? Math.abs(exp - o.total) <= 1 : true };
   }
+  function oFlags(o) { var b = badges(o) + addInfo(o); return b ? '<div class="ofl">' + b + '</div>' : ''; }
+  function oLine(o) {
+    var open = !!openIds[o.id], ck = sumCheck(o);
+    return '<div class="orx' + (open ? ' open' : '') + '" data-id="' + o.id + '">' +
+      '<div class="orh" data-tog="' + o.id + '">' +
+      '<input type="checkbox" class="osel" data-osel="' + o.id + '"' + (selIds[o.id] ? ' checked' : '') + ' aria-label="Seleziona #' + esc(code(o)) + '">' +
+      '<span class="oc"><b>#' + esc(code(o)) + '</b><small>' + when(o) + (o.paid ? '' : ' · NON PAGATO') + '</small></span>' +
+      '<span class="on2">' + esc(o.name || '(senza nome)') + '<small>' + esc([o.addr.city, o.addr.prov].filter(Boolean).join(' ')) + ' · ' + esc(shortM(o)) + '</small></span>' +
+      '<span class="oq">' + nPezzi(o) + ' art.<small>' + o.items.length + (o.items.length === 1 ? ' riga' : ' righe') + '</small></span>' +
+      '<span class="ot">' + eur(o.total) + (ck.ok ? '' : ' <i class="warn" title="I conti non tornano">!</i>') + '</span>' +
+      '<span class="pill p-' + o.st + '">' + (STLAB[o.st] || o.st) + '</span>' +
+      '<span class="chev" aria-hidden="true">' + (open ? '▴' : '▾') + '</span></div>' +
+      oFlags(o) + (open ? oDetail(o) : '') + '</div>';
+  }
+  function listHtml(l, empty) {
+    if (!l.length) return '<p class="sub" style="margin:12px 0">' + empty + '</p>';
+    return '<div class="otab"><div class="orh hd"><span></span><span>Ordine</span><span>Cliente</span><span>Articoli</span><span>Totale</span><span>Stato</span><span></span></div>' + l.map(oLine).join('') + '</div>';
+  }
+  function oDetail(o) {
+    var a = o.addr, ig = igLink(o), ck = sumCheck(o), open = !!OPEN[o.st];
+    var items = '<div class="dit"><div class="lbl">Prodotti · ' + nPezzi(o) + ' articoli</div>' +
+      o.items.map(function (i) { return '<div class="li"><span>' + i.q + '× ' + esc(i.n) + '</span><b>' + (i.a ? eur(i.a) : '') + '</b></div>'; }).join('') +
+      (o.method === 'manifesti' ? '' : '<div class="li g"><span>Spedizione · ' + esc(METHODS[o.method] || o.method) + '</span><b>' + (o.ship ? eur(o.ship) : 'gratis') + '</b></div>') +
+      (o.manif ? '<div class="li g"><span>Tubo e GLS manifesti</span><b>5,00 €</b></div>' : '') +
+      '<div class="li tot"><span>Totale pagato</span><b>' + eur(o.total) + '</b></div>' +
+      (ck.ok ? '' : '<div class="bad2">⚠ I conti non tornano: le righe fanno ' + eur(ck.s) + ' + spedizione ' + eur(o.ship || 0) + ', ma il cliente ha pagato ' + eur(o.total) + '. Manca qualcosa: controlla l\'ordine su Stripe.</div>') +
+      (o.manif ? '<div class="om" style="margin-top:6px"><b>Manifesti 70x100: ' + o.manif + '</b> · da ordinare alla tipografia' + (o.enpa ? ' · <b>ENPA ' + eur(o.enpa) + '</b> (canile: ' + o.canile + ')' : '') + '</div>' : '') +
+      '</div>';
+    var addr = '<div class="dad"><div class="lbl">Spedire a</div><p class="big2">' + esc(o.name || '') + '</p>' +
+      '<p>' + esc(a.l1) + (a.l2 ? ', ' + esc(a.l2) : '') + '</p><p>' + esc(a.zip) + ' ' + esc(a.city) + (a.prov ? ' (' + esc(a.prov) + ')' : '') + ' · ' + esc(a.cc) + '</p>' +
+      (o.locker ? '<p>Locker: <b>' + esc(o.locker) + '</b></p>' : '') + (o.bell ? '<p>Campanello: ' + esc(o.bell) + '</p>' : '') +
+      (o.phone ? '<p>Tel ' + esc(o.phone) + ' <button type="button" class="mini" data-cpv="' + esc(o.phone) + '">copia</button></p>' : '') +
+      (o.email ? '<p class="brk">' + esc(o.email) + ' <button type="button" class="mini" data-cpv="' + esc(o.email) + '">copia</button></p>' : '') +
+      (o.ig ? '<p>IG ' + (ig ? '<a class="ig" href="' + ig + '" target="_blank" rel="noopener">' + esc(o.ig) + ' ↗</a>' : esc(o.ig)) + '</p>' : '') +
+      '<div class="pacts"><button type="button" class="small" data-copy="' + o.id + '">Copia indirizzo</button><button type="button" class="small" data-print="' + o.id + '">🖨 Stampa</button></div></div>';
+    var act = '';
+    if (open) {
+      act += probBox(o) +
+        '<div class="sts">' + STS.map(function (s) { return '<button type="button" class="chip' + (o.st === s[0] ? ' sel' : '') + '" data-st="' + s[0] + '" data-oid="' + o.id + '">' + s[1] + '</button>'; }).join('') + '</div>' +
+        (o.method === 'manifesti' ? '' : '<div class="shp">' + carSelect(o) + '<input class="fld" data-trk="' + o.id + '" maxlength="60" placeholder="Tracking (vuoto per la lettera)" value="' + esc(o.trk) + '">' +
+        '<button type="button" class="small" data-ship="' + o.id + '">Spedito</button></div>') +
+        (o.method === 'brt' || o.method === 'inpost' ? '<div class="fmtr"><span class="lbl">Pacco</span>' + ['s', 'm', 'l'].map(function (f) { return '<button type="button" class="chip' + (o.fmt === f ? ' sel' : '') + '" data-fmt="' + f + '" data-oid="' + o.id + '">' + FMT[f].n + ' ' + FMT[f].kg + ' kg</button>'; }).join('') + '</div>' : '') +
+        ((o.method === 'brt' || o.method === 'inpost') && !o.addto ? '<div class="pacts"><button type="button" class="small" data-pkcsv="' + o.id + '">⬇ CSV Packlink</button><a class="small tlink" href="' + PACKLINK + '" target="_blank" rel="noopener">Packlink ↗</a>' + (o.method === 'inpost' ? '<span class="om">su Packlink scegli InPost e il locker ' + esc(String(o.locker || '').split(' - ')[0]) + '</span>' : '') + '</div>' : '') +
+        (o.method === 'inpost' ? inpostBox(o) : '');
+    } else {
+      var tu = trackUrl(o), direct = tu && TRACK[o.car] && TRACK[o.car].url.indexOf('{n}') > -1;
+      if (o.sh || o.trk) act += '<div class="om" style="margin:6px 0">' + esc((TRACK[o.car] || {}).n || METHODS[o.method] || '') + ' · ' + (o.trk ? (direct ? '<a class="ig" href="' + tu + '" target="_blank" rel="noopener">' + esc(o.trk) + ' ↗</a>' : esc(o.trk)) : 'senza tracking') + (o.sh ? ' · spedito ' + dmy(o.sh) : '') + (o.dv ? ' · consegnato ' + dmy(o.dv) : '') + '</div>';
+      act += '<div class="pacts">';
+      if (o.st === 'shipped') act += (o.es ? '<span class="okmail">✓ email mandata ' + dmy(o.es) + '</span><button type="button" class="small" data-mail="ship" data-oid="' + o.id + '">✉ Rimanda</button>'
+        : '<button type="button" class="small" data-mail="ship" data-oid="' + o.id + '">✉ Manda email spedizione</button><button type="button" class="small" data-done="ship" data-oid="' + o.id + '">✓ Già mandata</button>') +
+        (o.trk ? '<button type="button" class="small" data-tbot="' + esc(o.trk) + '">📍 TrackBot</button>' : '') +
+        '<button type="button" class="small" data-st="delivered" data-oid="' + o.id + '">Consegnato</button>';
+      if (o.st === 'delivered') {
+        var fb = fbByCode[code(o)];
+        act += (fb ? '<span class="okmail">' + stars(fb.s) + ' feedback ricevuto</span>' : (o.fs ? '<span class="okmail">✓ feedback chiesto ' + dmy(o.fs) + '</span>' : '')) +
+          (fb ? '' : '<button type="button" class="small" data-fbask="' + o.id + '">✉ ' + (o.fs ? 'Richiedi feedback' : 'Chiedi feedback') + '</button>');
+      }
+      if (o.st === 'shipped' || o.st === 'delivered') act += '<button type="button" class="small" data-st="packed" data-oid="' + o.id + '" title="Rimetti tra gli ordini da fare">↩ Da fare</button>';
+      if (o.st === 'cancelled') act += '<a class="small tlink" href="https://dashboard.stripe.com/payments" target="_blank" rel="noopener">Stripe ↗</a>';
+      act += '</div>';
+    }
+    act += '<div class="pacts"><button type="button" class="small" data-restock="' + o.id + '" title="Rimborsato, pacco tornato indietro o rifiutato: rimette i pezzi nel magazzino (una volta sola)">📦 Rimetti in magazzino</button></div>' +
+      '<div class="meta2"><input class="fld" data-note="' + o.id + '" maxlength="500" placeholder="Nota interna (solo tu)" value="' + esc(o.note) + '"><input class="fld" data-tag="' + o.id + '" maxlength="40" placeholder="Etichetta" value="' + esc(o.tag) + '"></div>';
+    return '<div class="ord odet" data-id="' + o.id + '"><div class="dgrid">' + items + addr + '</div>' + act + '</div>';
+  }
+  function stars(n) { n = Math.max(0, Math.min(5, n | 0)); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+  // ---- spunta: azioni su piu' ordini insieme ----
+  function selList() { return orders.filter(function (o) { return selIds[o.id]; }); }
+  function renderBulk() {
+    var bar = $('#bulkbar'), n = selList().length;
+    if (!bar) { bar = document.createElement('div'); bar.id = 'bulkbar'; document.body.appendChild(bar); }
+    bar.hidden = !n || (tab !== 'orders' && tab !== 'today');
+    if (!n) return;
+    bar.innerHTML = '<b>' + n + (n === 1 ? ' selezionato' : ' selezionati') + '</b>' +
+      '<button type="button" class="small" data-bulko="packed">Segna imballati</button>' +
+      '<button type="button" class="small" data-bulko="pk">⬇ CSV Packlink</button>' +
+      '<button type="button" class="small" data-bulko="print">🖨 Stampa</button>' +
+      '<button type="button" class="small" data-bulko="csv">CSV</button>' +
+      '<button type="button" class="small" data-bulko="none">Togli spunte</button>';
+  }
+  document.addEventListener('change', function (e) {
+    var c = e.target; if (!c.hasAttribute || !c.hasAttribute('data-osel')) return;
+    var id = c.getAttribute('data-osel'); if (c.checked) selIds[id] = 1; else delete selIds[id];
+    renderBulk();
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('.osel')) return;            // la spunta non apre la riga
+    var h = e.target.closest && e.target.closest('[data-tog]'); if (h) {
+      var id = h.getAttribute('data-tog'); if (openIds[id]) delete openIds[id]; else openIds[id] = 1;
+      renderOrders(); return;
+    }
+    var b = e.target.closest && e.target.closest('[data-bulko]'); if (!b) return;
+    var a = b.getAttribute('data-bulko'), l = selList();
+    if (a === 'none') { selIds = {}; renderOrders(); return; }
+    if (a === 'csv') return downloadCsv(l, 'ordini-selezionati-' + ymd(new Date()) + '.csv');
+    if (a === 'print') { printHtml('Ordini', l.map(slipHtml).join('<div style="page-break-after:always"></div>')); return; }
+    if (a === 'pk') {
+      var pk = l.filter(function (o) { return (o.method === 'brt' || o.method === 'inpost') && !o.addto && OPEN[o.st]; });
+      if (!pk.length) { setStat('Nessun ordine BRT/SDA o InPost da spedire tra quelli spuntati', true); return; }
+      if (pk.length < l.length) setStat((l.length - pk.length) + ' spuntati saltati: non sono BRT/SDA o InPost da spedire');
+      return packlinkCsv(pk);
+    }
+    if (a === 'packed') {
+      var todo = l.filter(function (o) { return o.st === 'new' || o.st === 'todo'; });
+      if (!todo.length) { setStat('Nessun ordine nuovo o da produrre tra quelli spuntati', true); return; }
+      if (!confirm('Segno imballati ' + todo.length + ' ordini?')) return;
+      todo.forEach(function (o) { o.st = 'packed'; saveOrder(o); delete selIds[o.id]; });
+      renderOrders();
+    }
+  });
+  // ---- feedback (worker v5.15) ----
+  var fbList = [], fbByCode = {};
+  function loadFb() {
+    oapi('GET', '/admin/feedback').then(function (j) {
+      fbList = (j.list || []).sort(function (a, b) { return b.t - a.t; }); fbByCode = {}; fbList.forEach(function (f) { fbByCode[f.c] = f; });
+      var nn = fbList.filter(function (f) { return f.st === 'new'; }).length, el = $('#fbn'); if (el) el.textContent = nn ? ' · ' + nn : '';
+      if (tab === 'fb') renderFb();
+    }).catch(function (e) { if (tab === 'fb') $('#fblist').innerHTML = '<p class="sub" style="color:#ff7b7b">Feedback non letti: ' + esc(e.message) + (/metodo non valido|404/.test(e.message) ? ' (serve il worker v5.15 su Cloudflare)' : '') + '</p>'; });
+  }
+  function renderFb() {
+    var el = $('#fblist'); if (!el) return;
+    var nn = fbList.filter(function (f) { return f.st === 'new'; }).length, np = fbList.filter(function (f) { return f.st === 'pub'; }).length;
+    var h = '<p class="sub" style="margin-bottom:10px">' + fbList.length + ' feedback · ' + nn + ' da guardare · ' + np + ' pubblicati sul sito. Sul sito va solo quello che pubblichi tu.</p>';
+    h += fbList.length ? fbList.map(function (f) {
+      var lab = f.priv ? '<span class="badge amb">solo per te: il cliente non vuole che sia pubblicato</span>' : f.st === 'pub' ? '<span class="badge lime">PUBBLICATO</span>' : f.st === 'hide' ? '<span class="badge">nascosto</span>' : '<span class="badge red">NUOVO</span>';
+      return '<div class="fbc"><div class="oh"><b class="fbs">' + stars(f.s) + '</b><span>#' + esc(f.c) + ' · ' + whenMs(f.t) + '</span></div>' +
+        '<p class="fbt">' + (f.x ? esc(f.x).replace(/\n/g, '<br>') : '<span class="g">(nessun commento)</span>') + '</p>' +
+        '<p class="om">— ' + esc(f.n || '(senza nome)') + ' ' + lab + '</p><div class="pacts">' +
+        (f.priv || f.st === 'pub' ? '' : '<button type="button" class="small" data-fba="pub" data-fbc="' + esc(f.c) + '">✓ Pubblica sul sito</button>') +
+        (f.st === 'pub' ? '<button type="button" class="small" data-fba="hide" data-fbc="' + esc(f.c) + '">Togli dal sito</button>' : (f.st === 'new' ? '<button type="button" class="small" data-fba="hide" data-fbc="' + esc(f.c) + '">Non pubblicare</button>' : '')) +
+        '<button type="button" class="small" data-fba="del" data-fbc="' + esc(f.c) + '">Elimina</button></div></div>';
+    }).join('') : '<p class="sub">Ancora nessun feedback. Li chiedi dagli ordini consegnati: "✉ Chiedi feedback".</p>';
+    el.innerHTML = h;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fba]'); if (!b) return;
+    var act = b.getAttribute('data-fba'), c = b.getAttribute('data-fbc');
+    if (act === 'del' && !confirm('Eliminare questo feedback? Non si recupera.')) return;
+    b.disabled = true; setStat('Salvataggio…');
+    oapi('POST', '/admin/feedback', { c: c, act: act }).then(function () { setStat((act === 'pub' ? 'Pubblicato sul sito' : act === 'hide' ? 'Non pubblicato' : 'Eliminato') + ' · ' + hhmm()); loadFb(); })
+      .catch(function (er) { b.disabled = false; setStat('NON salvato: ' + er.message, true); });
+  });
+  // "Chiedi feedback": il worker crea il link personale, poi si apre Gmail con l'email gia' scritta (testi approvati 11/12/2026)
+  function fbMail(o, url) {
+    var c = code(o), n = firstName(o);
+    if (tone() === 'nob') return { s: 'Vossignoria, com\'è stato accolto il vostro ordine #' + c + '?', b:
+      'Illustrissimo/a ' + n + ',\n\nconfidiamo che il vostro ordine #' + c + ' sia giunto a destinazione. Ci onorereste concedendoci un vostro giudizio, qui:\n' + url +
+      '\n\nQualora qualcosa non fosse di vostro gradimento, rispondete a questa missiva e porremo rimedio.\n\nCon devozione,\nSticker Spam Society\n\nInstagram: https://www.instagram.com/stickerspams/' };
+    return { s: 'Com\'è andata con il tuo ordine sticker spam #' + c + '?', b:
+      'Buongiorno ' + n + ',\n\nil suo ordine #' + c + ' dovrebbe essere arrivato. Ci farebbe piacere sapere com\'è andata: bastano due minuti, qui:\n' + url +
+      '\n\nSe qualcosa non va, risponda pure a questa email e sistemiamo.\n\nGrazie per il supporto, apprezziamo che apprezzate.\nSticker Spam Society\n\nInstagram: https://www.instagram.com/stickerspams/' };
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-fbask]'); if (!b) return;
+    var o = find(b.getAttribute('data-fbask')); if (!o) return;
+    if (!o.email) { setStat('Questo ordine non ha email', true); return; }
+    var w = window.open('about:blank', '_blank');                         // aperta subito, se no il browser la blocca
+    b.disabled = true; setStat('Preparo il link del feedback…');
+    oapi('GET', '/admin/fblink?id=' + encodeURIComponent(o.id)).then(function (j) {
+      var m = fbMail(o, j.url);
+      var u = 'https://mail.google.com/mail/?view=cm&fs=1&authuser=' + encodeURIComponent(GMAIL) + '&to=' + encodeURIComponent(o.email) + '&su=' + encodeURIComponent(m.s) + '&body=' + encodeURIComponent(m.b);
+      if (w) { try { w.opener = null; } catch (er) {} w.location.href = u; } else window.open(u, '_blank', 'noopener');
+      o.fs = Date.now(); saveOrder(o);
+    }).catch(function (er) { if (w) w.close(); b.disabled = false; setStat('Feedback: ' + er.message + (/metodo non valido|404/.test(er.message) ? ' (serve il worker v5.15)' : ''), true); });
+  });
+
   // ---- attivita' da fare: email da mandare, problemi con il conto alla rovescia, ordini fermi ----
   function tone() { try { return localStorage.getItem('rb_tone') === 'nob' ? 'nob' : 'std'; } catch (e) { return 'std'; } }
   function renderTodo() {
@@ -769,11 +938,12 @@ a.ig{color:#b6ff00}
     $('#ochips').innerHTML = [['todo', 'Da fare · ' + nTodo], ['prob', 'Problemi · ' + nP], ['fermi', 'Fermi · ' + nF], ['ship', 'Spediti · ' + nShip], ['arch', 'Archivio'], ['all', 'Tutti']].map(function (c) {
       return '<button type="button" class="chip' + (ofilter === c[0] ? ' sel' : '') + ((c[0] === 'fermi' && nF) || (c[0] === 'prob' && nP) ? ' off' : '') + '" data-of="' + c[0] + '">' + c[1] + '</button>';
     }).join('');
-    var l = oVisible(), big = ofilter === 'todo' || ofilter === 'fermi' || ofilter === 'prob' || ofilter === 'all';
-    $('#olist').innerHTML = l.length ? l.map(function (o) { return big && OPEN[o.st] ? oCard(o) : oRow(o); }).join('') :
-      '<p class="sub" style="margin-top:14px">' + ({ prob: 'Nessun problema, né aperto né risolto.', todo: 'Nessun ordine da fare.', fermi: 'Nessun ordine fermo.', ship: 'Nessun ordine spedito in attesa di consegna.', arch: 'Archivio vuoto.' }[ofilter] || 'Nessun ordine.') + '</p>';
+    renderOList();
     $('#omore').innerHTML = hasMore ? '<button type="button" class="btn" id="omorebtn">Carica altri ordini</button>' : '';
-    renderTodo(); renderPrep();
+    renderTodo(); renderPrep(); renderBulk();
+  }
+  function renderOList() {
+    $('#olist').innerHTML = listHtml(oVisible(), { prob: 'Nessun problema, né aperto né risolto.', todo: 'Nessun ordine da fare.', fermi: 'Nessun ordine fermo.', ship: 'Nessun ordine spedito in attesa di consegna.', arch: 'Archivio vuoto.' }[ofilter] || 'Nessun ordine.');
   }
   function find(id) { return orders.filter(function (o) { return o.id === id; })[0]; }
 
@@ -794,39 +964,11 @@ a.ig{color:#b6ff00}
         ' <button type="button" class="small" data-tab="orders">Vai</button></div>' : '') +
       (loading && !orders.length ? '<p class="sub">Carico gli ordini…</p>' : '');
     var h = '';
-    h += '<div class="lbl tsec">Da preparare' + (prep.length ? ' · il più vecchio in alto' : '') + '</div>';
-    h += prep.length ? prep.map(tPrep).join('') : '<p class="sub">Niente da preparare. ✓</p>';
-    if (pack.length) h += '<div class="lbl tsec">Pronti da spedire: scrivi il tracking quando torni</div>' + pack.map(tPack).join('');
-    if (shipT.length) h += '<div class="lbl tsec">Spediti oggi</div>' + shipT.map(tShip).join('');
+    h += '<div class="lbl tsec">Da preparare' + (prep.length ? ' · ' + prep.length + ' · il più vecchio in alto' : '') + '</div>' + listHtml(prep, 'Niente da preparare. ✓');
+    if (pack.length) h += '<div class="lbl tsec">Pronti da spedire · ' + pack.length + ': apri l\'ordine e scrivi il tracking</div>' + listHtml(pack, '');
+    if (shipT.length) h += '<div class="lbl tsec">Spediti oggi · ' + shipT.length + '</div>' + listHtml(shipT, '');
     if (hasMore) h += '<p class="sub" style="margin-top:10px">Ci sono ordini più vecchi non caricati: <button type="button" class="small" data-tab="orders">vedi Ordini</button></p>';
     $('#tlist').innerHTML = h;
-  }
-  function tHead(o) {
-    return '<div class="oh"><b>#' + code(o) + '</b><span>' + when(o) + '</span></div>' + addInfo(o) +
-      '<div class="on">' + esc(o.name || '(senza nome)') + (o.addr.city ? ' — ' + esc(o.addr.city) : '') + badges(o) + '</div>' +
-      '<div class="om">' + esc(METHODS[o.method] || o.method) + ' · ' + eur(o.total) + '</div>';
-  }
-  function tPrep(o) {
-    var items = o.items.map(function (i) { return '• ' + i.q + '× ' + esc(i.n); }).join('<br>'), a = o.addr, act = '';
-    if (o.method === 'inpost') act = '<details class="tact"><summary>📋 Dati InPost</summary>' + inpostBox(o) + '<a class="small tlink" href="https://inpost.it/" target="_blank" rel="noopener">Apri InPost ↗</a></details>';
-    else if (o.method === 'brt') act = o.addto ? '<p class="sub">Va nello stesso pacco di #' + esc(o.addto) + '.</p>' :
-      '<div class="tact">' + carSelect(o) + ' <button type="button" class="small" data-pkcsv="' + o.id + '">⬇ Etichetta Packlink</button> <a class="small tlink" href="' + PACKLINK + '" target="_blank" rel="noopener">Packlink ↗</a></div>';
-    else if (o.method === 'manifesti') act = '<p class="sub">Manifesti: da ordinare alla tipografia.</p>';
-    else act = '<details class="tact"><summary>📋 Indirizzo</summary><p>' + esc(addrText(o)).replace(/\n/g, '<br>') + '</p><button type="button" class="small" data-copy="' + o.id + '">Copia indirizzo</button></details>';
-    return '<div class="ord tday" data-id="' + o.id + '">' + tHead(o) + '<div class="oi">' + items + '</div>' + probBox(o) + act +
-      '<button type="button" class="btn lime tdone" data-st="packed" data-oid="' + o.id + '">✓ Fatto, vado a spedire</button></div>';
-  }
-  function tPack(o) {
-    return '<div class="ord tday" data-id="' + o.id + '">' + tHead(o) +
-      '<div class="shp">' + carSelect(o) + '<input class="fld" data-trk="' + o.id + '" maxlength="60" placeholder="Tracking (o vuoto per la lettera)" value="' + esc(o.trk) + '">' +
-      '<button type="button" class="small" data-ship="' + o.id + '">Spedito</button></div>' +
-      '<button type="button" class="small" data-st="new" data-oid="' + o.id + '" style="margin-top:6px">↩ Non ancora pronto</button></div>';
-  }
-  function tShip(o) {
-    return '<div class="ord tday" data-id="' + o.id + '">' + tHead(o) +
-      '<div class="om">Tracking: <b>' + esc(o.trk || '—') + '</b></div>' +
-      (o.trk ? '<button type="button" class="small" data-tbot="' + esc(o.trk) + '">📍 Copia e apri TrackBot</button> ' : '') +
-      (o.es ? '<span class="okmail">✓ email mandata</span>' : '<button type="button" class="small" data-mail="ship" data-oid="' + o.id + '">✉ Avvisa il cliente</button>') + '</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-tbot]'); if (!b) return;
@@ -834,7 +976,7 @@ a.ig{color:#b6ff00}
   });
   function saveOrder(o) {
     setStat('Salvataggio…');
-    oapi('POST', '/admin/order', { id: o.id, st: o.st, trk: o.trk || '', car: o.car || '', note: o.note || '', tag: o.tag || '', es: o.es || 0, ep: o.ep || 0, rs: o.rs || 0, fmt: o.fmt || '' })
+    oapi('POST', '/admin/order', { id: o.id, st: o.st, trk: o.trk || '', car: o.car || '', note: o.note || '', tag: o.tag || '', es: o.es || 0, ep: o.ep || 0, rs: o.rs || 0, fmt: o.fmt || '', fs: o.fs || 0 })
       .then(function (v) { o.pt = v.pt || 0; o.sh = v.sh || 0; o.dv = v.dv || 0; o.cx = v.cx || 0;
         if (o.es && !v.es) setStat('ATTENZIONE: il Worker non salva le email mandate. Controlla che su Cloudflare ci sia il Worker v5.5.', true); else setStat('Salvato · ' + hhmm()); renderOrders(); })
       .catch(function (e) { setStat('NON salvato: ' + e.message + (/dati non validi/.test(e.message) ? ' (su Cloudflare c\'è un Worker vecchio: serve il v5.5)' : ''), true); });
@@ -904,7 +1046,7 @@ a.ig{color:#b6ff00}
     return '<h1>#' + esc(code(o)) + '</h1><div class="sm">' + when(o) + ' · ' + esc(METHODS[o.method] || o.method) + (o.car && TRACK[o.car] ? ' · ' + esc(TRACK[o.car].n) : '') + (o.fmt ? ' · ' + FMT[o.fmt].n : '') + '</div>' +
       '<h2>Destinatario</h2><div class="big">' + esc(o.name) + '</div><div>' + esc(a.l1) + (a.l2 ? ', ' + esc(a.l2) : '') + '</div><div>' + esc(a.zip + ' ' + a.city) + (a.prov ? ' (' + esc(a.prov) + ')' : '') + ' ' + esc(a.cc) + '</div>' +
       (o.bell ? '<div>Campanello: ' + esc(o.bell) + '</div>' : '') + (o.locker ? '<div>Locker: <b>' + esc(o.locker) + '</b></div>' : '') + (o.phone ? '<div class="sm">Tel: ' + esc(o.phone) + '</div>' : '') +
-      '<h2>Da mettere nel pacco</h2>' + o.items.map(function (i) { return '<div class="it"><span class="ck"></span><b>' + i.q + '×</b> ' + esc(i.n) + '</div>'; }).join('') +
+      '<h2>Da mettere nel pacco</h2>' + o.items.map(function (i) { return '<div class="it"><span class="ck"></span><b>' + i.q + '×</b> ' + esc(i.n) + (i.a ? ' <span class="sm">' + eur(i.a) + '</span>' : '') + '</div>'; }).join('') + '<div class="sm" style="margin-top:2mm">Totale pagato: ' + eur(o.total) + '</div>' +
       (o.note ? '<h2>Nota</h2><div>' + esc(o.note) + '</div>' : '');
   }
   function printOrder(o) { printHtml('Ordine ' + code(o), slipHtml(o)); }
@@ -929,13 +1071,14 @@ a.ig{color:#b6ff00}
     var x = {}; SFIELDS.forEach(function (f) { var e = document.querySelector('[data-snd="' + f[0] + '"]'); x[f[0]] = e ? e.value.trim() : ''; });
     oapi('POST', '/admin/sender', { sender: x }).then(function (j) { sender = j.sender; showSender = false; renderSender(); setStat('Mittente salvato · ' + hhmm()); }).catch(function (e) { setStat('NON salvato: ' + e.message, true); });
   }
-  // ---- CSV Packlink: ordini BRT/SDA ancora da spedire, stesse colonne dello script packlink-ordini.ps1 ----
+  // ---- CSV Packlink: ordini BRT/SDA e InPost (v69) ancora da spedire, stesse colonne dello script packlink-ordini.ps1 ----
   function packlinkCsv(only) {
     function go() {
       var S = sender || {};
       if (!S.via || !S.cap || !S.citta) { setStat('Prima compila il Mittente Packlink', true); showSender = true; return renderSender(); }
-      var l = [only];
-      if (!only.fmt && !confirm('Non hai scelto il formato del pacco: uso "Piccolo 1 kg". Continuo?')) return;
+      var l = Array.isArray(only) ? only : [only];                     // v69: anche piu' ordini insieme (spunta)
+      var nofmt = l.filter(function (o) { return !o.fmt; }).length;
+      if (nofmt && !confirm((l.length > 1 ? nofmt + ' ordini senza formato del pacco' : 'Non hai scelto il formato del pacco') + ': uso "Piccolo 1 kg". Continuo?')) return;
       var head = "Numero di ordine;nome mittente;Cognome mittente;Azienda mittente;Indirizzo Di Spedizione 1;Indirizzo Di Spedizione 2;CAP Spedizione;citta Spedizione;provincia di Spedizione;Paese di spedizione;Telefono spedizione;Email Spedizione;Nome destinatario;Cognome destinatario;Azienda destinatario;Indirizzo di consegna 1;Indirizzo di consegna 2;CAP di consegna;citta di consegna;provincia di consegna;Paese di consegna;Telefono di consegna;Email di consegna;assicurazione;Titolo dell'oggetto;Valore merce;Larghezza oggetto;Altezza oggetto;Lughezza oggetto;Peso dell'oggetto";
       function clean(t) { return String(t == null ? '' : t).replace(/[;\r\n]/g, ' ').trim(); }
       function phone(t) { var p = clean(t).replace(/[\s\-\.\(\)]/g, ''); if (p.indexOf('+39') === 0) p = p.slice(3); else if (p.indexOf('0039') === 0) p = p.slice(4); return p; }
@@ -944,18 +1087,19 @@ a.ig{color:#b6ff00}
         var first = i > 0 ? nm.slice(0, i) : nm, last = i > 0 ? nm.slice(i + 1).trim() : '-';
         var val = ((o.total - (o.ship || 0)) / 100).toFixed(2);
         return [code(o), S.nome, S.cognome, S.azienda, S.via, S.civico, S.cap, S.citta, S.prov, S.paese || 'IT', S.tel, S.email,
-          first, last, '', a.l1, a.l2, a.zip, a.city, a.prov, a.cc, phone(o.phone), o.email, 'no',
-          o.items.map(function (x) { return x.q + 'x ' + x.n; }).join(', '), val, f.w, f.h, f.l, f.kg].map(clean).join(';');
+          first, last, '', a.l1, o.method === 'inpost' && o.locker ? [a.l2, 'Locker ' + o.locker].filter(Boolean).join(' - ') : a.l2, a.zip, a.city, a.prov, a.cc, phone(o.phone), o.email, 'no',   // v69: InPost = locker scelto dal cliente nella seconda riga
+          'Adesivi e gadget - ordine ' + code(o), val, f.w, f.h, f.l, f.kg].map(clean).join(';');   // v69: descrizione corta (la lista intera poteva superare il limite di Packlink)
       });
-      saveCsv([head].concat(rows), 'packlink-' + code(only) + '.csv');
-      setStat('CSV Packlink scaricato: packlink-' + code(only) + '.csv');
+      var fn = l.length === 1 ? 'packlink-' + code(l[0]) + '.csv' : 'packlink-' + l.length + '-ordini-' + ymd(new Date()) + '.csv';
+      saveCsv([head].concat(rows), fn);
+      setStat('CSV Packlink scaricato: ' + fn + ' · su Packlink: Spedizioni > Importa');
     }
     if (sender) go(); else loadSender(go);
   }
   // ---- CSV ----
   function csvCell(v) { v = String(v == null ? '' : v); return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
   function saveCsv(lines, fname) {
-    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'application/octet-stream' });   // v69: cosi' il browser lo salva come .csv (con text/csv senza Excel diventava .txt)
     var u = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = u; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 1000);
@@ -1130,7 +1274,7 @@ a.ig{color:#b6ff00}
     }
   });
   document.addEventListener('input', function (e) {
-    if (e.target.id === 'oq') { oq = e.target.value; var l = oVisible(), big = ofilter === 'todo' || ofilter === 'fermi' || ofilter === 'prob' || ofilter === 'all'; $('#olist').innerHTML = l.length ? l.map(function (o) { return big && OPEN[o.st] ? oCard(o) : oRow(o); }).join('') : '<p class="sub" style="margin-top:14px">Nessun ordine.</p>'; }
+    if (e.target.id === 'oq') { oq = e.target.value; renderOList(); }
   });
   document.addEventListener('change', function (e) {
     var el = e.target; if (!el.hasAttribute) return;
@@ -1157,10 +1301,10 @@ a.ig{color:#b6ff00}
     oapi('GET', '/admin/extra').then(function (j) { extras = j.extra || []; applyExtra(); render(); if (tab === 'new') renderNew(); })
       .catch(function (e) { setStat('Prodotti nuovi non letti: ' + e.message, true); });
   }
-  function blank() { return { id: '', idAuto: true, name: '', cat: 'stickers', sub: '', d0: '', d1: '', tags: '', letter: true, variants: '', options: [{ l0: '', l1: '', price: '', stk: '' }], src: '', edit: false }; }
+  function blank() { return { id: '', idAuto: true, name: '', cat: 'stickers', sub: '', d0: '', d1: '', s0: '', s1: '', tags: '', letter: true, variants: '', options: [{ l0: '', l1: '', price: '', stk: '' }], src: '', edit: false }; }
   function fromProduct(p, asEdit) {
     return {
-      id: asEdit ? p.id : '', idAuto: !asEdit, name: asEdit ? p.name : '', cat: p.cat, sub: p.sub || '', d0: p.desc ? p.desc[0] : '', d1: p.desc ? p.desc[1] : '',
+      id: asEdit ? p.id : '', idAuto: !asEdit, name: asEdit ? p.name : '', cat: p.cat, sub: p.sub || '', d0: p.desc ? p.desc[0] : '', d1: p.desc ? p.desc[1] : '', s0: asEdit && p.size ? p.size[0] : '', s1: asEdit && p.size && p.size[1] !== p.size[0] ? p.size[1] : '',   // copiando un prodotto la misura NON si copia: va scritta
       tags: (p.tags || []).join(', '), letter: !!p.letter,
       variants: (p.variants || []).map(function (v) { return v.it + (v.en && v.en !== v.it ? ' | ' + v.en : ''); }).join('\n'),
       options: p.options.map(function (o) { return { l0: o.l[0], l1: o.l[1], price: String(o.price).replace('.', ','), stk: o.stk ? String(o.stk) : '' }; }),
@@ -1198,7 +1342,8 @@ a.ig{color:#b6ff00}
       '<label class="lbl" for="nf-id">Codice (nome delle foto)</label><input id="nf-id" class="fld" value="' + esc(nf.id) + '" style="margin:6px 0 12px"' + (nf.edit ? ' disabled' : '') + ' maxlength="60" autocapitalize="off">' +
       '<label class="lbl" for="nf-cat">Categoria</label><select id="nf-cat" class="fld" style="margin:6px 0 12px">' + C.categories.map(function (c) { return '<option value="' + c.id + '"' + (c.id === nf.cat ? ' selected' : '') + '>' + esc(c.it[0]) + '</option>'; }).join('') + '</select>';
     if (cat && cat.subs) h += '<label class="lbl" for="nf-sub">Sottocategoria</label><select id="nf-sub" class="fld" style="margin:6px 0 12px"><option value="">-</option>' + cat.subs.map(function (s) { return '<option value="' + s.id + '"' + (s.id === nf.sub ? ' selected' : '') + '>' + esc(s.it) + '</option>'; }).join('') + '</select>';
-    h += '<label class="lbl" for="nf-d0">Descrizione italiano (facoltativa)</label><textarea id="nf-d0" class="fld" style="margin:6px 0 12px">' + esc(nf.d0) + '</textarea>' +
+    h += '<label class="lbl" for="nf-s0">Misura (es. 7×7 cm) · sul sito sotto il nome, come gli altri stickers</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px"><input id="nf-s0" class="fld" maxlength="30" placeholder="7×7 cm" value="' + esc(nf.s0) + '"><input id="nf-s1" class="fld" maxlength="30" placeholder="inglese (se diversa)" value="' + esc(nf.s1) + '"></div>' +
+      '<label class="lbl" for="nf-d0">Descrizione italiano (facoltativa)</label><textarea id="nf-d0" class="fld" style="margin:6px 0 12px">' + esc(nf.d0) + '</textarea>' +
       '<label class="lbl" for="nf-d1">Descrizione inglese (facoltativa)</label><textarea id="nf-d1" class="fld" style="margin:6px 0 12px">' + esc(nf.d1) + '</textarea>' +
       '<div class="lbl">Prezzi: nome italiano, nome inglese, euro' + (nf.cat === 'stickers' ? ', n. sticker' : '') + '</div><div style="margin:6px 0">' +
       nf.options.map(function (o, i) {
@@ -1236,6 +1381,7 @@ a.ig{color:#b6ff00}
     var p = { id: id, name: name, cat: nf.cat, letter: nf.letter, tags: nf.tags.split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean), options: [] };
     if (nf.sub) p.sub = nf.sub;
     if (nf.d0.trim() || nf.d1.trim()) p.desc = [nf.d0.trim() || nf.d1.trim(), nf.d1.trim() || nf.d0.trim()];
+    if ((nf.s0 || '').trim() || (nf.s1 || '').trim()) p.size = [nf.s0.trim() || nf.s1.trim(), nf.s1.trim() || nf.s0.trim()];   // v69: misura
     var vs = parseVariants(), seen = {};
     vs.forEach(function (v) { if (v.it.indexOf('|') > -1) throw new Error('Nelle varianti non usare |.'); if (seen[v.it]) throw new Error('Variante doppia: ' + v.it); seen[v.it] = 1; });
     if (vs.length) p.variants = vs.map(function (v) { return { it: v.it, en: v.en || v.it }; });
@@ -1358,6 +1504,7 @@ a.ig{color:#b6ff00}
     if (id === 'nsrc') { nsrcq = el.value; return renderRes(); }
     if (id === 'nf-name') { nf.name = el.value; if (nf.idAuto && !nf.edit) { nf.id = suggestId(); $('#nf-id').value = nf.id; } return updPhoto(); }
     if (id === 'nf-id') { nf.id = el.value.toLowerCase(); nf.idAuto = false; return updPhoto(); }
+    if (id === 'nf-s0') nf.s0 = el.value; if (id === 'nf-s1') nf.s1 = el.value;
     if (id === 'nf-d0') nf.d0 = el.value; if (id === 'nf-d1') nf.d1 = el.value; if (id === 'nf-tags') nf.tags = el.value;
     if (id === 'nf-var') { nf.variants = el.value; updPhoto(); }
     var o = el.getAttribute && el.getAttribute('data-o');

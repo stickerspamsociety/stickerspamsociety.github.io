@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Feedback · Sticker Spam Society</title>
+<meta name="theme-color" content="#fefefe">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<!-- feedback.html (v1, 11/12/2026): il cliente arriva qui dal link dell'email "Chiedi feedback" (worker v5.15).
+     Voto da 1 a 5 + commento. Sul sito va SOLO quello che approvi nel retrobottega, e solo se il cliente ha spuntato il consenso. -->
+<style>
+.fbw{max-width:560px;margin:0 auto;padding:40px 20px 80px}
+.fbw h1{font-size:clamp(2rem,7vw,3rem);text-transform:uppercase;line-height:1}
+.fbw h1::after{content:"";display:block;width:64px;height:6px;background:var(--acid);margin-top:12px}
+.fbw .code{color:var(--mute);margin:12px 0 26px;font-size:.9rem}
+.fbw label.l{display:block;text-transform:uppercase;font-size:.8rem;letter-spacing:.08em;margin:20px 0 8px}
+.stars{display:flex;gap:6px}
+.stars button{width:52px;height:52px;border:2px solid var(--ink);background:var(--bg);font-size:1.7rem;line-height:1;cursor:pointer;color:var(--ink)}
+.stars button.on{background:var(--acid)}
+.fbw textarea,.fbw input[type=text]{width:100%;border:2px solid var(--ink);background:var(--bg);padding:12px;font:inherit;font-weight:400;font-style:normal}
+.fbw textarea{height:130px;resize:vertical}
+.fbw .cnt{font-size:.75rem;color:var(--mute);text-align:right;margin-top:4px;font-weight:400}
+.fbw .ok{display:flex;gap:10px;align-items:flex-start;margin:20px 0;font-weight:400;font-style:normal;font-size:.9rem}
+.fbw .ok input{width:22px;height:22px;flex:none;accent-color:#000;margin-top:1px}
+.fbw .err{color:#b00020;min-height:22px;margin:6px 0;font-weight:400}
+.fbw .msg{border:3px solid var(--ink);padding:20px;margin-top:10px;font-size:1.1rem}
+.fbw .msg.good{background:var(--acid)}
+.fbw a.back{display:inline-block;margin-top:24px;color:var(--ink)}
+.lang2{position:absolute;top:14px;right:16px;display:flex;border:2px solid var(--ink)}.lang2 button{border:0;background:none;padding:4px 8px;cursor:pointer;font:inherit}.lang2 button[aria-pressed=true]{background:var(--acid)}
+</style>
+</head>
+<body>
+<div class="lang2" role="group" aria-label="Lingua / Language"><button type="button" data-l="it">IT</button><button type="button" data-l="en">EN</button></div>
+<main class="fbw">
+  <a class="logo" href="./" style="display:inline-block;margin-bottom:28px;text-decoration:none;color:inherit">Sticker <b>Spam</b> Society</a>
+  <h1 id="t1"></h1>
+  <p class="code" id="t2"></p>
+  <div id="box"></div>
+  <a class="back" href="./" id="tb"></a>
+</main>
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var EP = ((window.SITE_CONFIG || {}).checkoutEndpoint || '').replace(/\/+$/, '');
+  var T = {
+    it: { t1: 'Com’è andata?', ord: 'Ordine', stars: 'Dai un voto da 1 a 5', txt: 'Scrivi due righe (facoltativo)', name: 'Il tuo nome, come vuoi comparire',
+      ok: 'Va bene se pubblicate il mio commento sul sito, con il nome che ho scritto', send: 'Invia', thanks: 'Grazie! Il tuo feedback è arrivato.',
+      bad: 'Questo link non è valido. Se ti serve aiuto scrivici a stickerspamsociety@gmail.com', done: 'Hai già lasciato il feedback per questo ordine. Grazie!',
+      pick: 'Scegli da 1 a 5 stelle.', net: 'Non riesco a inviare. Riprova tra poco.', back: 'Torna al negozio', wait: 'Carico…' },
+    en: { t1: 'How did it go?', ord: 'Order', stars: 'Rate us from 1 to 5', txt: 'Write a couple of lines (optional)', name: 'Your name, as you want it to appear',
+      ok: 'It’s OK to publish my comment on the website, with the name I wrote', send: 'Send', thanks: 'Thank you! Your feedback has arrived.',
+      bad: 'This link is not valid. If you need help, write to us at stickerspamsociety@gmail.com', done: 'You have already left your feedback for this order. Thank you!',
+      pick: 'Choose from 1 to 5 stars.', net: 'I can’t send it. Please try again in a moment.', back: 'Back to the shop', wait: 'Loading…' }
+  };
+  var lang = 'it'; try { var l0 = localStorage.getItem('ssc_lang'); if (l0 === 'en' || l0 === 'it') lang = l0; else if ((navigator.language || '').slice(0, 2) !== 'it') lang = 'en'; } catch (e) {}
+  var q = new URLSearchParams(location.search), O = q.get('o') || '', TK = q.get('t') || '';
+  var state = 'wait', info = null, stars = 0, txt = '', nm = '', ok = true, err = '';
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function render() {
+    var t = T[lang]; document.documentElement.lang = lang;
+    Array.prototype.forEach.call(document.querySelectorAll('.lang2 button'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-l') === lang ? 'true' : 'false'); });
+    $('#t1').textContent = t.t1; $('#tb').textContent = t.back;
+    $('#t2').textContent = info && info.code ? t.ord + ' #' + info.code : '';
+    var h = '';
+    if (state === 'wait') h = '<p>' + t.wait + '</p>';
+    else if (state === 'bad') h = '<div class="msg">' + esc(t.bad) + '</div>';
+    else if (state === 'done') h = '<div class="msg good">' + esc(t.done) + '</div>';
+    else if (state === 'sent') h = '<div class="msg good">' + esc(t.thanks) + '</div>';
+    else {
+      h = '<label class="l">' + t.stars + '</label><div class="stars" role="radiogroup">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" data-s="' + n + '" role="radio" aria-checked="' + (stars === n) + '" aria-label="' + n + '/5"' + (n <= stars ? ' class="on"' : '') + '>★</button>'; }).join('') + '</div>' +
+        '<label class="l" for="fx">' + t.txt + '</label><textarea id="fx" maxlength="600">' + esc(txt) + '</textarea><div class="cnt" id="cnt">' + txt.length + '/600</div>' +
+        '<label class="l" for="fn">' + t.name + '</label><input type="text" id="fn" maxlength="40" value="' + esc(nm) + '">' +
+        '<label class="ok"><input type="checkbox" id="fok"' + (ok ? ' checked' : '') + '><span>' + t.ok + '</span></label>' +
+        '<div class="err" role="alert">' + esc(err) + '</div><button type="button" class="btn" id="fsend">' + t.send + '</button>';
+    }
+    $('#box').innerHTML = h;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-l')) { lang = b.getAttribute('data-l'); try { localStorage.setItem('ssc_lang', lang); } catch (er) {} err = ''; return render(); }
+    if (b.hasAttribute('data-s')) { stars = +b.getAttribute('data-s'); err = ''; return render(); }
+    if (b.id === 'fsend') {
+      if (!stars) { err = T[lang].pick; return render(); }
+      b.disabled = true;
+      fetch(EP + '/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ o: O, t: TK, s: stars, x: txt, n: nm, ok: ok, lang: lang }) })
+        .then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
+        .then(function (x) { if (x.r.ok) state = 'sent'; else if (x.r.status === 409) state = 'done'; else if (x.r.status === 404) state = 'bad'; else err = x.j.error || T[lang].net; render(); })
+        .catch(function () { err = T[lang].net; render(); });
+    }
+  });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'fx') { txt = e.target.value; var c = $('#cnt'); if (c) c.textContent = txt.length + '/600'; }
+    if (e.target.id === 'fn') nm = e.target.value;
+  });
+  document.addEventListener('change', function (e) { if (e.target.id === 'fok') ok = e.target.checked; });
+  render();
+  if (!EP || !O || !/^[0-9a-f]{24}$/.test(TK)) { state = 'bad'; render(); return; }
+  fetch(EP + '/feedback/info?o=' + encodeURIComponent(O) + '&t=' + encodeURIComponent(TK)).then(function (r) { return r.json().then(function (j) { return { r: r, j: j }; }); })
+    .then(function (x) { if (!x.r.ok) { state = 'bad'; return render(); } info = x.j; nm = info.n || ''; state = info.done ? 'done' : 'form'; render(); })
+    .catch(function () { state = 'bad'; render(); });
+})();
+</script>
+</body>
+</html>

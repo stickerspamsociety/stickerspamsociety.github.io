@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fefefe">
 <title>Retrobottega</title>
+<!-- v72 (12/12/2026, aggiornamento 100): CSV Packlink accettato da Packlink PRO: a capo solo \n come il loro file di esempio, Paese in 2 lettere (IT), province maiuscole. Intestazioni invariate (erano gia' identiche). -->
 <!-- v71 (11/12/2026, aggiornamento 99): i riquadri "ok" (LIVE, Telegram si', foto caricata, email mandata) in verde lime pieno con testo nero. -->
 <!-- v70 (11/12/2026, aggiornamento 97): sfondo chiaro (nero e verde solo per testi e accenti); una sola schermata Ordini (via la scheda Oggi) con 4 contatori,
      lista degli ultimi ordini sempre visibile e dettaglio fisso a destra (telefono: pagina intera con Indietro); stati non pronto / pronto / spedito;
@@ -1206,20 +1207,21 @@ a.ig{color:#3d5c00}
         var a = o.addr, nm = clean(o.name), i = nm.indexOf(' '), f = FMT[o.fmt || 's'];
         var first = i > 0 ? nm.slice(0, i) : nm, last = i > 0 ? nm.slice(i + 1).trim() : '-';
         var val = ((o.total - (o.ship || 0)) / 100).toFixed(2);
-        return [code(o), S.nome, S.cognome, S.azienda, S.via, S.civico, S.cap, S.citta, S.prov, S.paese || 'IT', S.tel, S.email,
-          first, last, '', a.l1, o.method === 'inpost' && o.locker ? [a.l2, 'Locker ' + o.locker].filter(Boolean).join(' - ') : a.l2, a.zip, a.city, a.prov, a.cc, phone(o.phone), o.email, 'no',   // v69: InPost = locker scelto dal cliente nella seconda riga
+        return [code(o), S.nome, S.cognome, S.azienda, S.via, S.civico, S.cap, S.citta, String(S.prov || '').toUpperCase(), cc2(S.paese), S.tel, S.email,   // v72: provincia maiuscola, Paese sempre in 2 lettere (IT)
+          first, last, '', a.l1, o.method === 'inpost' && o.locker ? [a.l2, 'Locker ' + o.locker].filter(Boolean).join(' - ') : a.l2, a.zip, a.city, String(a.prov || '').toUpperCase(), cc2(a.cc), phone(o.phone), o.email, 'no',   // v69: InPost = locker scelto dal cliente nella seconda riga
           'Adesivi e gadget - ordine ' + code(o), val, f.w, f.h, f.l, f.kg].map(clean).join(';');   // v69: descrizione corta (la lista intera poteva superare il limite di Packlink)
       });
       var fn = l.length === 1 ? 'packlink-' + code(l[0]) + '.csv' : 'packlink-' + l.length + '-ordini-' + ymd(new Date()) + '.csv';
-      saveCsv([head].concat(rows), fn);
+      saveCsv([head].concat(rows), fn, '\n');                          // v72: a capo come il file di esempio di Packlink (con \r\n lo rifiutava)
       setStat('CSV Packlink scaricato: ' + fn + ' · su Packlink: Spedizioni > Importa');
     }
     if (sender) go(); else loadSender(go);
   }
   // ---- CSV ----
   function csvCell(v) { v = String(v == null ? '' : v); return /[;"\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
-  function saveCsv(lines, fname) {
-    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'application/octet-stream' });   // v69: cosi' il browser lo salva come .csv (con text/csv senza Excel diventava .txt)
+  function cc2(x) { var t = String(x || '').trim().toUpperCase(); return (!t || t === 'ITALIA' || t === 'ITALY') ? 'IT' : t; }
+  function saveCsv(lines, fname, eol) {
+    var blob = new Blob(['﻿' + lines.join(eol || '\r\n')], { type: 'application/octet-stream' });   // v69: cosi' il browser lo salva come .csv (con text/csv senza Excel diventava .txt)
     var u = URL.createObjectURL(blob), a = document.createElement('a');
     a.href = u; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 1000);

@@ -9,7 +9,7 @@
   #wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100%}
   canvas{display:block;image-rendering:auto;background:#000}
   #c{width:min(100vw,calc((100vh - 30px) * 960 / 1544));height:auto;aspect-ratio:960/1544}
-  @media (pointer:coarse){#c{width:min(100vw,calc((100vh - 330px) * 960 / 1544))}}
+  .touch #c{width:min(100vw,calc((100vh - 330px) * 960 / 1544))}   /* v103: segue il modo del gioco, non il tipo di schermo */
   #pad{display:none;position:relative;width:100%;max-width:600px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));align-items:center;justify-content:center;box-sizing:border-box}
   .touch #pad{display:flex}
   .b{width:64px;height:64px;border-radius:14px;border:2px solid #ff3cae;background:#1a0614;color:#ff8fd0;font-size:24px;display:flex;align-items:center;justify-content:center}
@@ -52,8 +52,11 @@ const WARM=document.createElement('canvas').getContext('2d');function warm(i){tr
 function load(k,src){toLoad++;const i=new Image();i.onload=()=>{loaded++;warm(i)};i.onerror=()=>{loaded++};i.src=src;IMG[k]=i}
 for(const k in D.A) load(k,D.A[k]);
 D.M.forEach((s,i)=>load('maze'+i,s));
-const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
+let isTouch=window.matchMedia?matchMedia('(hover:none) and (pointer:coarse)').matches:(('ontouchstart' in window)||navigator.maxTouchPoints>0);   // v103: frecce solo dove non c'e' il mouse (telefoni)
 if(isTouch) document.body.classList.add('touch');
+function setTouch(t){if(t===isTouch)return;isTouch=t;document.body.classList.toggle('touch',t);fit();}   // v103: tastiera premuta = modo PC, schermo toccato = modo touch
+window.addEventListener('keydown',e=>{if(e.target&&e.target.id==='kb')return;if(e.key==='Unidentified'||e.keyCode===229)return;setTouch(false)},true);   // la tastiera del telefono (nome in classifica) non conta
+window.addEventListener('touchstart',()=>setTouch(true),{capture:true,passive:true});
 let K=1;
 function fit(){
   const padH=(isTouch?300:0)+30; const h=window.innerHeight-padH, w=window.innerWidth;
@@ -378,8 +381,7 @@ function drawAno(){
   const k=1-fx.ano; const s=0.1+k*1.7; const im=IMG.anoBig; ctx.globalAlpha=k>0.8?(1-k)*5:1;
   drawImgC(im,CW/2,HUDH+(CH-HUDH)/2,(CH-HUDH)*0.9*s,1,Math.sin(k*8)*.15); ctx.globalAlpha=1;
 }
-let SCAN=null;
-function scan(){ if(!SCAN){SCAN=document.createElement('canvas');SCAN.width=4;SCAN.height=4;const g=SCAN.getContext('2d');g.fillStyle='rgba(0,0,0,0.18)';g.fillRect(0,0,4,1);SCAN=ctx.createPattern(SCAN,'repeat')} ctx.fillStyle=SCAN;ctx.fillRect(0,0,CW,CH) }
+function scan(){ctx.fillStyle='rgba(0,0,0,0.18)';for(let y=0;y<CH;y+=4)ctx.fillRect(0,y,CW,1)}   // v103: righe rimesse come nella v94 (la piastrella della v96 tolta)
 
 function draw(){
   if(cv.style.filter && !(fx.drunk>0 && ['play','ready','dying','clear','gameover'].includes(state))) cv.style.filter='';

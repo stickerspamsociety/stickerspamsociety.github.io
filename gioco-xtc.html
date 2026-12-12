@@ -8,6 +8,8 @@
   html,body{margin:0;height:100%;background:#000;color:#fff;font-family:"Courier New",monospace;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
   #wrap{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;height:100%}
   canvas{display:block;image-rendering:auto;background:#000}
+  #c{width:min(100vw,calc((100vh - 30px) * 960 / 1544));height:auto;aspect-ratio:960/1544}
+  @media (pointer:coarse){#c{width:min(100vw,calc((100vh - 330px) * 960 / 1544))}}
   #pad{display:none;position:relative;width:100%;max-width:600px;padding:4px 0 calc(4px + env(safe-area-inset-bottom));align-items:center;justify-content:center;box-sizing:border-box}
   .touch #pad{display:flex}
   .b{width:64px;height:64px;border-radius:14px;border:2px solid #ff3cae;background:#1a0614;color:#ff8fd0;font-size:24px;display:flex;align-items:center;justify-content:center}
@@ -20,6 +22,10 @@
   #bar{width:100%;max-width:600px;display:flex;justify-content:space-between;align-items:center;padding:4px 8px;box-sizing:border-box;height:30px}
   #back{color:#ff8fd0;font:bold 13px monospace;text-decoration:none}
   #mute{background:none;border:1px solid #555;color:#aaa;border-radius:8px;font:12px monospace;padding:2px 7px}
+  /* v99: croce piu' grande e al centro, DAJE piccolo in alto a destra */
+  #cross{grid-template-columns:92px 92px 92px;grid-template-rows:92px 92px 92px}
+  #cross .b{width:92px;height:92px;font-size:34px;border-radius:18px}
+  #ok{top:6px;bottom:auto;right:6px;height:30px;padding:0 9px;border-radius:15px;font-size:13px;border-width:2px;box-shadow:0 0 0 2px #ffd23c}
 </style>
 </head>
 <body>
@@ -42,14 +48,15 @@ try{ if(localStorage.getItem('ssc_lang')==='en'){ document.getElementById('back'
 const CELL=64, COLS=15, ROWS=21, HUDH=200, CW=960, CH=HUDH+ROWS*CELL;
 const cv=document.getElementById('c'), ctx=cv.getContext('2d');
 const IMG={}; let loaded=0, toLoad=0;
-function load(k,src){toLoad++;const i=new Image();i.onload=()=>{loaded++};i.onerror=()=>{loaded++};i.src=src;IMG[k]=i}
+const WARM=document.createElement('canvas').getContext('2d');function warm(i){try{if(i.decode)i.decode().catch(()=>{});WARM.drawImage(i,0,0,1,1)}catch(e){}}
+function load(k,src){toLoad++;const i=new Image();i.onload=()=>{loaded++;warm(i)};i.onerror=()=>{loaded++};i.src=src;IMG[k]=i}
 for(const k in D.A) load(k,D.A[k]);
 D.M.forEach((s,i)=>load('maze'+i,s));
 const isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 if(isTouch) document.body.classList.add('touch');
 let K=1;
 function fit(){
-  const padH=(isTouch?212:0)+30; const h=window.innerHeight-padH, w=window.innerWidth;
+  const padH=(isTouch?300:0)+30; const h=window.innerHeight-padH, w=window.innerWidth;
   const s=Math.min(w/CW,h/CH); cv.style.width=(CW*s)+'px'; cv.style.height=(CH*s)+'px';
 
 }
@@ -372,7 +379,7 @@ function drawAno(){
   drawImgC(im,CW/2,HUDH+(CH-HUDH)/2,(CH-HUDH)*0.9*s,1,Math.sin(k*8)*.15); ctx.globalAlpha=1;
 }
 let SCAN=null;
-function scan(){ if(!SCAN){SCAN=document.createElement('canvas');SCAN.width=4;SCAN.height=4;const g=SCAN.getContext('2d');g.fillStyle='rgba(0,0,0,0.18)';g.fillRect(0,0,4,1);SCAN=ctx.createPattern(SCAN,'repeat')} ctx.fillStyle='rgba(0,0,0,0.18)';for(let y=0;y<CH;y+=4)ctx.fillRect(0,y,CW,1) }
+function scan(){ if(!SCAN){SCAN=document.createElement('canvas');SCAN.width=4;SCAN.height=4;const g=SCAN.getContext('2d');g.fillStyle='rgba(0,0,0,0.18)';g.fillRect(0,0,4,1);SCAN=ctx.createPattern(SCAN,'repeat')} ctx.fillStyle=SCAN;ctx.fillRect(0,0,CW,CH) }
 
 function draw(){
   if(cv.style.filter && !(fx.drunk>0 && ['play','ready','dying','clear','gameover'].includes(state))) cv.style.filter='';

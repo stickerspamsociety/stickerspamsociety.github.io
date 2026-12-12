@@ -315,3 +315,22 @@ footer a { margin: 0 10px; text-decoration: underline; }
 
 /* InPost: casella per filtrare la lista per via */
 .pk-f { display: block; width: 100%; margin-top: 8px; }
+
+/* v99 (11/12/2026): niente salti mentre la pagina carica + quantita' come pulsanti */
+#shop:empty { min-height: 200vh; }
+#tubini .grid > .card .ph { aspect-ratio: 3/2; }
+#schede .grid > .card:not([data-id^="santini"]) .ph, #pianali .grid > .card .ph { aspect-ratio: 1/1; }
+.qo { display: grid; grid-template-columns: repeat(auto-fit, minmax(74px, 1fr)); gap: 6px; }
+.qb { border: 2px solid var(--ink); background: var(--bg); padding: 6px 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.15; text-align: center; }
+.qb b { font-size: .72rem; text-transform: uppercase; }
+.qb .qp { font-size: .95rem; }
+.qb small { font-size: .62rem; color: var(--mute); font-weight: 700; }
+.qb.on { background: var(--acid); }
+.qb.on small { color: var(--ink); }
+.qb:focus-visible { outline: 3px solid var(--ink); outline-offset: 1px; }
+.qmin { display: none; }
+@media (max-width: 640px) {
+  #stickers .grid > article.card:not(.gt-big) .buy, #xtc .grid > article.card:not(.gt-big) .buy { flex-wrap: wrap; row-gap: 0; }
+  #stickers .grid > article.card:not(.gt-big) .qmin, #xtc .grid > article.card:not(.gt-big) .qmin { display: block; width: 100%; font-size: .7rem; line-height: 1.3; color: var(--ink); }
+  #stickers .grid > article.card:not(.gt-big) .qmin span, #xtc .grid > article.card:not(.gt-big) .qmin span { display: block; }
+}

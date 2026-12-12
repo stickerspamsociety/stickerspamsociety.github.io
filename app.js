@@ -226,8 +226,14 @@
     var vi = -1, oi = 0;
     if (p.variants) { vi = 0; for (var vv = 0; vv < p.variants.length; vv++) if (!isHidden(p, vv)) { vi = vv; break; } }   // prima variante non nascosta
     var opts = '';
-    if (p.options.length > 1) {
-      opts = '<select class="sel-o" aria-label="Opzione">' + p.options.map(function (o, i) { return '<option value="' + i + '">' + esc(olabel(p, i)) + (p.poster ? '' : ' – ' + money(o.price)) + '</option>'; }).join('') + '</select>';
+    var qmin = '';
+    if (p.options.length > 1) {                                           // v99: quantita' come pulsanti sempre in vista, con il prezzo "l'uno"
+      var each = !p.poster && p.options.every(function (o) { return o.stk > 0; }) && p.options.some(function (o) { return o.stk > 1; });
+      opts = '<div class="qo" role="group" aria-label="' + (lang === 'en' ? 'Quantity' : 'Quantit\u00e0') + '">' + p.options.map(function (o, i) {
+        return '<button type="button" class="qb' + (i === 0 ? ' on' : '') + '" data-o="' + i + '" aria-pressed="' + (i === 0) + '"><b>' + esc(olabel(p, i)) + '</b>' + (p.poster ? '' : '<span class="qp">' + money(o.price) + '</span>') +
+          (each ? '<small>' + money(o.price / o.stk) + (lang === 'en' ? ' each' : ' l\'uno') + '</small>' : '') + '</button>';
+      }).join('') + '</div>';
+      if (each) qmin = '<span class="qmin">' + p.options.slice(1).map(function (o) { return '<span>' + o.stk + (lang === 'en' ? ' pcs ' : ' pezzi ') + money(o.price) + '</span>'; }).join('') + '</span>';
     }
     var vars = '';
     if (p.variants) vars = '<select class="sel-v" aria-label="Variante">' + p.variants.map(function (v, i) { return isHidden(p, i) ? '' : '<option value="' + i + '">' + esc(v[lang] || v.it) + (isOff(p, i) ? ' - ' + esc(tx('soldout_s')) : '') + '</option>'; }).join('') + '</select>';
@@ -236,13 +242,16 @@
       '<div class="body"><h3>' + esc(pname(p)) + '</h3>' + (p.size ? '<p class="d sz">' + esc(p.size[lang === 'en' ? 1 : 0] || p.size[0]) + '</p>' : '') +   // v73: misura dello sticker
        (pdesc(p) ? '<p class="d">' + esc(pdesc(p)) + '</p>' : '') + '<p class="d pre-l" hidden></p>' + (p.canile && shopSt.canile ? '<p class="d mf-c">' + esc(mf('count', { n: shopSt.canile })) + '</p>' : '') + vars + opts +
       (p.poster ? '<p class="d mf-n" style="margin:8px 0 0">' + esc(mf('pn', { x: money(p.options[0].price) })) + '</p>' : '') +
-      '<div class="buy"><span class="price"></span><button type="button" class="add">' + esc(t('add')) + '</button></div></div>';
+      '<div class="buy"><span class="price"></span>' + qmin + '<button type="button" class="add">' + esc(t('add')) + '</button></div></div>';
     var img = $('img', card), ph = $('.ph', card), price = $('.price', card);
     function upd() { price.textContent = p.poster ? mf('pp', { x: money(p.options[oi].price * 2 + MF_FEE) }) : money(p.options[oi].price); }   // manifesti: si vendono a coppie
     upd(); setImg(img, ph, sources(p, vi));
     var sv = $('.sel-v', card), so = $('.sel-o', card);
     if (sv) sv.addEventListener('change', function () { vi = +sv.value; sync(); setImg(img, ph, sources(p, vi)); if (p.cat === 'tubini' && window.tubinoFx) setTimeout(function () { window.tubinoFx(img, ph); }, 60); });
     if (so) so.addEventListener('change', function () { oi = +so.value; upd(); });
+    var qo = $('.qo', card);                                              // v99: tocco su un pulsante della quantita'
+    if (qo) qo.addEventListener('click', function (e) { var b = e.target.closest('.qb'); if (!b) return; oi = +b.getAttribute('data-o');
+      Array.prototype.forEach.call(qo.children, function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); }); upd(); });
     var btn = $('.add', card);
     ph.setAttribute('data-sold', tx('soldout'));
     var preL = $('.pre-l', card);

@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fefefe">
 <title>Retrobottega</title>
+<!-- v71 (11/12/2026, aggiornamento 99): i riquadri "ok" (LIVE, Telegram si', foto caricata, email mandata) in verde lime pieno con testo nero. -->
 <!-- v70 (11/12/2026, aggiornamento 97): sfondo chiaro (nero e verde solo per testi e accenti); una sola schermata Ordini (via la scheda Oggi) con 4 contatori,
      lista degli ultimi ordini sempre visibile e dettaglio fisso a destra (telefono: pagina intera con Indietro); stati non pronto / pronto / spedito;
      LIVE/Telegram, tono, mittente, CSV per periodo e avviso di prova in Impostazioni; barra in basso con Aggiorna, Preparazione, CSV;
@@ -74,7 +75,7 @@ textarea.fld{padding:12px 14px;height:84px;resize:none}
 .tabs button.sel{background:#0b0b0b;color:#3d5c00;border-color:#0b0b0b}
 .info{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-size:12px}
 .info span{border:1px solid #c9c9c2;padding:4px 8px;color:#66665f}
-.info span.ok{border-color:#b6ff00;color:#3d5c00}.info span.bad{border-color:#b00020;color:#b00020}
+.info span.ok{background:#b6ff00;border-color:#0b0b0b;color:#0b0b0b;font-weight:700}.info span.bad{border-color:#b00020;color:#b00020}
 .acc{border:1px solid #c9c9c2;padding:8px 10px;margin-bottom:6px;font-size:13px;line-height:1.45}.acc.no{border-color:#b00020}.acc.odd{border-color:#9a6200}.acc b{font-weight:700}.acc .g{color:#66665f}.g{color:#66665f}#secbox .bad{color:#b00020}
 .key{font-family:ui-monospace,monospace;font-size:18px;letter-spacing:.06em;background:#f3f3f0;border:2px solid #c9c9c2;padding:12px;margin:6px 0 12px;word-break:break-all;user-select:all}
 .addx{background:#b6ff00;color:#0b0b0b;font-weight:700;padding:4px 8px;margin:6px 0;font-size:13px}
@@ -152,6 +153,8 @@ a.ig{color:#3d5c00}
 .massa{border:2px solid var(--acid,#b6ff00);padding:12px;margin:12px 0}#carico textarea{width:100%;box-sizing:border-box;margin:8px 0 4px;font-family:inherit}.cart{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.cart th,.cart td{border-bottom:1px solid #c9c9c2;padding:6px 4px;text-align:left;vertical-align:top}.cart select{max-width:100%;font:inherit;background:#f3f3f0;color:inherit;border:1px solid #c9c9c2;padding:4px}.cart tr.bad td{color:#b00020}.cart tr.dub td{background:rgba(255,176,0,.08)}.massa .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .selc{width:26px;height:26px;flex:none;accent-color:#b6ff00;margin-right:8px;cursor:pointer}.item.selp{outline:2px solid #b6ff00;outline-offset:4px}
 .rst{margin:8px 0}
+/* v71: "ok" in verde pieno (stato del negozio, foto caricate, email mandate) */
+.upok{background:#b6ff00;color:#0b0b0b!important;padding:0 4px}.upm:not(.bad){background:#b6ff00;color:#0b0b0b;padding:3px 6px;margin-top:2px}.okmail{background:#b6ff00;color:#0b0b0b;padding:2px 6px;font-weight:700;font-style:normal}
 /* v70: sfondo chiaro, lista ordini + dettaglio fisso */
 .upbox{grid-column:1/-1;border:1px solid #c9c9c2;padding:6px 8px;margin-top:4px}.upr{display:flex;gap:8px;align-items:center;padding:3px 0}.upn{flex:1;min-width:0;font-size:13px;word-break:break-all}.upn small{display:block;color:#66665f;font-size:12px}.upok{color:#3d5c00;font-weight:700}.upl{cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center}.upm{font-size:13px;color:#3d5c00;padding:2px 0 4px}.upm.bad{color:#b00020;font-weight:700}.okbox .upbox{background:#fefefe;margin-top:8px}
 

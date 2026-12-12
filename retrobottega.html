@@ -6,6 +6,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fefefe">
 <title>Retrobottega</title>
+<!-- v73 (12/12/2026, aggiornamento 101): Prodotti e Nuovo annuncio rifatti semplici. Ogni prodotto: Sostituisci foto (qualsiasi nome file, anteprima e conferma, foto rimpicciolita da sola),
+     Cambia prezzo (vale su sito e pagamento, worker v5.17), Nascondi, Preordine. Nuovo annuncio: nome, sezione, prezzi gia' pronti, misura, foto; codice automatico dal nome;
+     se il nome esiste gia' propone di andare a quel prodotto. -->
 <!-- v72 (12/12/2026, aggiornamento 100): CSV Packlink accettato da Packlink PRO: a capo solo \n come il loro file di esempio, Paese in 2 lettere (IT), province maiuscole. Intestazioni invariate (erano gia' identiche). -->
 <!-- v71 (11/12/2026, aggiornamento 99): i riquadri "ok" (LIVE, Telegram si', foto caricata, email mandata) in verde lime pieno con testo nero. -->
 <!-- v70 (11/12/2026, aggiornamento 97): sfondo chiaro (nero e verde solo per testi e accenti); una sola schermata Ordini (via la scheda Oggi) con 4 contatori,
@@ -154,6 +157,20 @@ a.ig{color:#3d5c00}
 .massa{border:2px solid var(--acid,#b6ff00);padding:12px;margin:12px 0}#carico textarea{width:100%;box-sizing:border-box;margin:8px 0 4px;font-family:inherit}.cart{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}.cart th,.cart td{border-bottom:1px solid #c9c9c2;padding:6px 4px;text-align:left;vertical-align:top}.cart select{max-width:100%;font:inherit;background:#f3f3f0;color:inherit;border:1px solid #c9c9c2;padding:4px}.cart tr.bad td{color:#b00020}.cart tr.dub td{background:rgba(255,176,0,.08)}.massa .mrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .selc{width:26px;height:26px;flex:none;accent-color:#b6ff00;margin-right:8px;cursor:pointer}.item.selp{outline:2px solid #b6ff00;outline-offset:4px}
 .rst{margin:8px 0}
+
+/* v73: prodotti e nuovo annuncio semplici */
+.pacts2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}.pacts2 .pa{margin:0;height:40px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pacts2 .pa.sel{background:#0b0b0b;color:#b6ff00;border-color:#0b0b0b}.pacts2 .pa.chg{border-color:#0b0b0b;box-shadow:inset 0 -4px 0 #b6ff00}
+@media (max-width:700px){.pacts2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pbox2{border:2px solid #0b0b0b;padding:10px;margin-top:8px}.pbox2 .lbl{margin-bottom:6px}
+.prow{display:grid;grid-template-columns:1fr 120px;gap:6px;align-items:center;margin-bottom:6px}.prow.hd{font-size:12px;color:#66665f;margin:6px 0 2px}.prow.x{grid-template-columns:1fr 1fr 70px 40px}
+.phbtn{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.phbtn .btn{flex:1;margin:0}
+#phm{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}#phm[hidden]{display:none}
+.phbox{background:#fefefe;border:3px solid #0b0b0b;padding:16px;max-width:420px;width:100%;text-align:center}.phbox img{max-width:100%;max-height:46vh;display:block;margin:0 auto 10px;border:1px solid #e2e2dc}
+.phbox p{margin:4px 0;color:#66665f}.phname{font-size:22px;font-weight:700;font-style:italic;background:#b6ff00;display:inline-block;padding:2px 10px;margin-bottom:10px}.phbox select{margin:6px 0}
+.linkb{background:none;border:0;color:#66665f;text-decoration:underline;font-size:12px;cursor:pointer;padding:4px 0}
+.okrow{display:flex;gap:12px;align-items:center}.th.big{width:72px;height:72px;font-size:18px}
+details.more{border:1px solid #c9c9c2;padding:8px 10px;margin:4px 0 12px}details.more summary{cursor:pointer;font-weight:700}
 /* v71: "ok" in verde pieno (stato del negozio, foto caricate, email mandate) */
 .upok{background:#b6ff00;color:#0b0b0b!important;padding:0 4px}.upm:not(.bad){background:#b6ff00;color:#0b0b0b;padding:3px 6px;margin-top:2px}.okmail{background:#b6ff00;color:#0b0b0b;padding:2px 6px;font-weight:700;font-style:normal}
 /* v70: sfondo chiaro, lista ordini + dettaglio fisso */
@@ -217,7 +234,7 @@ a.ig{color:#3d5c00}
 </head>
 <body>
 <div class="top"><div class="logo">Retro<b>bottega</b></div><span id="stat"></span></div>
-<nav class="tabs" id="tabs" hidden><button type="button" data-tab="orders">Ordini</button><button type="button" data-tab="prod">Prodotti</button><button type="button" data-tab="new">+ Nuovo</button><button type="button" data-tab="fb">Feedback<span id="fbn"></span></button><button type="button" data-tab="sec">Impostazioni</button></nav>
+<nav class="tabs" id="tabs" hidden><button type="button" data-tab="orders">Ordini</button><button type="button" data-tab="prod">Prodotti</button><button type="button" data-tab="new">Nuovo annuncio</button><button type="button" data-tab="fb">Feedback<span id="fbn"></span></button><button type="button" data-tab="sec">Impostazioni</button></nav>
 
 <section id="login">
 <label class="lbl" for="pw">Password</label>
@@ -240,7 +257,7 @@ a.ig{color:#3d5c00}
 </section>
 <section id="newp" hidden>
 <div id="nform"></div>
-<div class="lbl" style="margin:18px 0 6px">Prodotti aggiunti dal pannello</div>
+<div class="lbl" style="margin:18px 0 6px">Annunci aggiunti da qui</div>
 <div id="nlist"></div>
 </section>
 <section id="secp" hidden>
@@ -271,7 +288,7 @@ a.ig{color:#3d5c00}
   'use strict';
   var CFG = window.SITE_CONFIG || {}, C = window.CATALOG, EP = (CFG.checkoutEndpoint || '').replace(/\/+$/, '');
   var $ = function (s) { return document.querySelector(s); };
-  var tok = '', st = { closed: false, mode: 'closed', msg: '', back: '', off: [], hide: [], pre: {} }, prev = null, filter = 'all', q = '', saveT, toastT;
+  var tok = '', st = { closed: false, mode: 'closed', msg: '', back: '', off: [], hide: [], pre: {}, price: {} }, prev = null, filter = 'all', q = '', saveT, toastT;
   var cats = {}; C.categories.forEach(function (c) { cats[c.id] = c.it[0]; });
 
   function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
@@ -318,7 +335,7 @@ a.ig{color:#3d5c00}
   function enter() {
     return api('GET').then(function (j) {
       kickedOnce = false;
-      st = { closed: !!j.closed, mode: j.mode === 'open' ? 'open' : 'closed', msg: j.msg || '', back: j.back || '', off: j.off || [], hide: j.hide || [], pre: j.pre || {} };
+      st = { closed: !!j.closed, mode: j.mode === 'open' ? 'open' : 'closed', msg: j.msg || '', back: j.back || '', off: j.off || [], hide: j.hide || [], pre: j.pre || {}, price: j.price || {} };
       $('#login').hidden = true; $('#app').hidden = false; render(); setStat(''); initOrders();
     });
   }
@@ -366,13 +383,19 @@ a.ig{color:#3d5c00}
       }).join('') + '</div>';
     }
     var hp = isHid(p.id), pr = (st.pre || {})[p.id] || '';
-    var sub = esc(cats[p.cat] || '') + ' · ' + (hp ? 'NASCOSTO · ' : '') + (pr ? 'PREORDINE dal ' + esc(pr) + ' · ' : '') + (catOff(p.cat) ? 'SEZIONE SPENTA · ' : '') + (o ? 'ESAURITO' : (p.variants ? n + ' su ' + p.variants.length + ' disponibili' : 'disponibile'));
+    var hasPr = !!(st.price || {})[p.id], opn = openP[p.id] || '';
+    var sub = esc(cats[p.cat] || '') + ' · ' + p.options.map(function (o, i) { return eur(priceNow(p, i)) + ' €'; }).join(' / ') + ' · ' + (hasPr ? 'PREZZO CAMBIATO · ' : '') + (hp ? 'NASCOSTO · ' : '') + (pr ? 'PREORDINE dal ' + esc(pr) + ' · ' : '') + (catOff(p.cat) ? 'SEZIONE SPENTA · ' : '') + (o ? 'ESAURITO' : (p.variants ? n + ' su ' + p.variants.length + ' disponibili' : 'disponibile'));
     return '<div class="item' + (o ? ' offp' : '') + (hp ? ' hidp' : '') + (selez[p.id] ? ' selp' : '') + '"><div class="row"><input type="checkbox" class="selc" data-sel="' + esc(p.id) + '"' + (selez[p.id] ? ' checked' : '') + ' aria-label="Spunta per i pezzi a blocchi"><div class="th">' + esc(initials(p.name)) +
       (phUrl(p.id) ? '<img alt="" src="' + esc(phUrl(p.id)) + '"></div>' : '<img alt="" src="img/prodotti/' + p.id + '.jpg" onerror="if(this.dataset.t){this.style.display=\'none\'}else{this.dataset.t=1;this.src=this.src.replace(\'.jpg\',\'.png\')}"></div>') +
       '<div class="nm">' + esc(p.name) + '<small>' + sub + '</small></div>' + sw(!o, p.id, p.name + (o ? ' esaurito' : ' disponibile')) + '</div>' + (p.variants ? vs : '<div class="vars"><span class="vs"><label class="lbl">Pezzi</label>' + stkInput(p.id) + lowInput(p.id) + '</span></div>') +
-      '<div class="ptools"><button type="button" class="small' + (hp ? ' hidb' : '') + '" data-hide="' + esc(p.id) + '">' + (hp ? '🚫 Nascosto: mostra' : '👁 Nascondi dal sito') + '</button>' +
-      upBox(p) +
-      '<label class="lbl">Preordine, spedisco dal</label><input class="fld prei" data-pre="' + esc(p.id) + '" maxlength="40" placeholder="es. 15 dicembre" value="' + esc(pr) + '"></div></div>';
+      '<div class="pacts2"><button type="button" class="small pa" data-ph="' + esc(p.id) + '">📷 Sostituisci foto</button>' +
+      '<button type="button" class="small pa' + (opn === 'price' ? ' sel' : '') + (hasPr ? ' chg' : '') + '" data-opn="price|' + esc(p.id) + '">€ Cambia prezzo</button>' +
+      '<button type="button" class="small pa' + (hp ? ' hidb' : '') + '" data-hide="' + esc(p.id) + '">' + (hp ? '🚫 Nascosto: mostra' : '👁 Nascondi') + '</button>' +
+      '<button type="button" class="small pa' + (opn === 'pre' || pr ? ' sel' : '') + '" data-opn="pre|' + esc(p.id) + '">⏳ Preordine' + (pr ? ': ' + esc(pr) : '') + '</button></div>' +
+      (opn === 'price' ? priceBox(p) : '') +
+      (opn === 'pre' ? '<div class="pbox2"><label class="lbl">Preordine: spedisco dal (vuoto = niente preordine)</label><input class="fld prei" data-pre="' + esc(p.id) + '" maxlength="40" placeholder="es. 15 dicembre" value="' + esc(pr) + '"></div>' : '') +
+      [p.id].concat((p.variants || []).map(function (v) { return p.id + '-' + slug(v.it); })).map(function (stem) { var m = phMsg[stem]; return m ? '<div class="upm' + (m.bad ? ' bad' : '') + '">' + esc(m.t) + '</div>' : ''; }).join('') +
+      (phMap[p.id] ? '<button type="button" class="linkb" data-updel="' + esc(p.id) + '">togli la foto caricata da qui</button>' : '') + '</div>';
   }
   function renderAll() {
     var nOff = C.products.filter(function (p) { return off(p.id); }).length, nAny = C.products.filter(anyOff).length;
@@ -905,46 +928,102 @@ a.ig{color:#3d5c00}
     (p.variants || []).forEach(function (v) { l.push({ stem: p.id + '-' + slug(v.it), lab: 'variante ' + v.it }); });
     return l;
   }
-  function upBox(p) {
-    var h = '<div class="upbox">';
-    phNames(p).forEach(function (n) {
-      var x = phMap[n.stem], m = phMsg[n.stem];
-      h += '<div class="upr"><div class="upn"><b>' + esc(n.stem) + '.jpg</b> o <b>.png</b><small>' + esc(n.lab) + (x ? ' · <span class="upok">caricata ✓ ' + esc(n.stem + '.' + x.e) + '</span>' : ' · non caricata qui') + '</small></div>' +
-        '<label class="small upl">⬆ Carica foto<input type="file" accept=".jpg,.png,image/jpeg,image/png" data-up="' + esc(n.stem) + '" data-upid="' + esc(p.id) + '" hidden></label>' +
-        (x ? '<button type="button" class="mini" data-updel="' + esc(n.stem) + '" title="Togli la foto caricata qui">×</button>' : '') + '</div>' +
-        (m ? '<div class="upm' + (m.bad ? ' bad' : '') + '">' + esc(m.t) + '</div>' : '');
-    });
-    return h + '</div>';
-  }
+  // v73: "Sostituisci foto": si sceglie la foto con QUALSIASI nome, il retrobottega la salva col nome giusto del prodotto.
+  // Prima di caricare chiede conferma con l'anteprima ("Questa foto va su: NOME"). Foto grandi o del telefono: rimpicciolite qui (max 2000 px).
   function upRefresh() { render(); if (nlast) renderNew(); }
   function checkOnline(stem, n) {
     var u = phUrl(stem); if (!u) return;
     var im = new Image();
-    im.onload = function () { phMsg[stem] = { t: 'Online ✓ ' + stem + '.' + phMap[stem].e + ' — sul sito si vede entro 1–2 minuti (ricarica la pagina).' }; upRefresh(); };
-    im.onerror = function () { if (n < 6) setTimeout(function () { checkOnline(stem, n + 1); }, 10000); else { phMsg[stem] = { t: 'Caricata, ma non riesco ancora ad aprirla dal sito: riprova tra qualche minuto.', bad: true }; upRefresh(); } };
+    im.onload = function () { phMsg[stem] = { t: 'Foto online ✓ — sul sito si vede entro 1–2 minuti (ricarica la pagina).' }; upRefresh(); };
+    im.onerror = function () { if (n < 6) setTimeout(function () { checkOnline(stem, n + 1); }, 10000); else { phMsg[stem] = { t: 'Caricata, ma non riesco ancora ad aprirla: riprova tra qualche minuto.', bad: true }; upRefresh(); } };
     im.src = u + '&c=' + Date.now();
   }
-  document.addEventListener('change', function (e) {
-    var el = e.target; if (!el.hasAttribute || !el.hasAttribute('data-up')) return;
-    var stem = el.getAttribute('data-up'), f = el.files && el.files[0]; el.value = '';
-    if (!f) return;
-    if (f.name !== stem + '.jpg' && f.name !== stem + '.png') {
-      phMsg[stem] = { t: 'STOP: il file si chiama "' + f.name + '" ma deve chiamarsi esattamente ' + stem + '.jpg oppure ' + stem + '.png (minuscole). Rinominalo e riprova. Niente caricato.', bad: true };
-      setStat('STOP: nome del file sbagliato', true); return upRefresh();
-    }
-    if (f.size > 5 * 1024 * 1024) { phMsg[stem] = { t: 'STOP: foto troppo grande (' + (f.size / 1048576).toFixed(1) + ' MB, massimo 5 MB). Niente caricato.', bad: true }; return upRefresh(); }
-    phMsg[stem] = { t: 'Carico ' + f.name + '…' }; upRefresh(); setStat('Carico la foto…');
-    fetch(EP + '/admin/photo?name=' + encodeURIComponent(f.name), { method: 'POST', headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': f.name.slice(-4) === '.png' ? 'image/png' : 'image/jpeg' }, body: f })
-      .then(function (r) { return r.json().then(function (j) { if (r.status === 401 && tok) kicked(); if (!r.ok) throw new Error(j.error || 'errore ' + r.status); return j; }); })
-      .then(function (j) { phMap = j.photos || phMap; phMsg[stem] = { t: 'Caricata ' + j.name + ' (' + (j.prod || '') + '). Controllo che si apra…' }; setStat('Foto caricata · ' + hhmm()); upRefresh(); checkOnline(stem, 0); })
-      .catch(function (err) { phMsg[stem] = { t: err.message.indexOf('STOP') === 0 ? err.message : 'NON caricata: ' + err.message, bad: true }; setStat('Foto NON caricata', true); upRefresh(); });
-  });
+  function prepImage(file) {
+    return new Promise(function (ok, ko) {
+      if (!file || !/^image\//.test(file.type || 'image/')) return ko(new Error('Questo file non è una foto.'));
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var max = 2000, w = im.naturalWidth, h = im.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+        var png = file.type === 'image/png';
+        function fin(b, ext) { if (!b) return ko(new Error('Non riesco a preparare la foto.')); ok({ blob: b, ext: ext, url: URL.createObjectURL(b) }); }
+        cv.toBlob(function (b) {
+          if (png && b && b.size > 4.8 * 1048576) return cv.toBlob(function (j) { fin(j, 'jpg'); }, 'image/jpeg', 0.88);   // png enorme: diventa jpg
+          fin(b, png ? 'png' : 'jpg');
+        }, png ? 'image/png' : 'image/jpeg', 0.88);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); ko(new Error('Formato non leggibile: usa una foto JPG o PNG (dal telefono: "condividi come JPG").')); };
+      im.src = url;
+    });
+  }
+  function doUpload(stem, r) {
+    phMsg[stem] = { t: 'Carico la foto…' }; upRefresh(); setStat('Carico la foto…');
+    fetch(EP + '/admin/photo?name=' + encodeURIComponent(stem + '.' + r.ext), { method: 'POST', headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': r.ext === 'png' ? 'image/png' : 'image/jpeg' }, body: r.blob })
+      .then(function (x) { return x.json().then(function (j) { if (x.status === 401 && tok) kicked(); if (!x.ok) throw new Error(j.error || 'errore ' + x.status); return j; }); })
+      .then(function (j) { phMap = j.photos || phMap; phMsg[stem] = { t: 'Foto caricata. Controllo che si apra…' }; setStat('Foto caricata · ' + hhmm()); upRefresh(); checkOnline(stem, 0); })
+      .catch(function (e) { phMsg[stem] = { t: 'Foto NON caricata: ' + e.message, bad: true }; setStat('Foto NON caricata', true); upRefresh(); });
+  }
+  var phPend = null;
+  function pickPhoto(id) {
+    var p = C.products.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; if (!f) return;
+      setStat('Preparo la foto…');
+      prepImage(f).then(function (r) { phPend = { p: p, r: r }; showPhModal(); setStat(''); })
+        .catch(function (e) { phMsg[p.id] = { t: e.message, bad: true }; setStat(e.message, true); upRefresh(); });
+    };
+    inp.click();
+  }
+  function showPhModal() {
+    var m = $('#phm'); if (!m) { m = document.createElement('div'); m.id = 'phm'; document.body.appendChild(m); }
+    var p = phPend.p, vs = p.variants || [];
+    m.innerHTML = '<div class="phbox" role="dialog" aria-modal="true"><img alt="" src="' + phPend.r.url + '"><p>Questa foto va su:</p><div class="phname">' + esc(p.name) + '</div>' +
+      (vs.length ? '<label class="lbl" for="phv">Quale foto?</label><select id="phv" class="fld"><option value="">Foto principale</option>' + vs.map(function (v) { return '<option value="' + esc(slug(v.it)) + '">Variante: ' + esc(v.it) + '</option>'; }).join('') + '</select>' : '') +
+      '<div class="phbtn"><button type="button" class="btn" data-phno="1">Annulla</button><button type="button" class="btn lime" data-phok="1">Conferma</button></div></div>';
+    m.hidden = false;
+  }
+  function closePh() { var m = $('#phm'); if (m) m.hidden = true; phPend = null; }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-updel]'); if (!b) return;
-    var stem = b.getAttribute('data-updel');
-    if (!confirm('Togliere la foto caricata ' + stem + '? Se su GitHub c’è una foto con lo stesso nome, torna quella.')) return;
-    oapi('POST', '/admin/photo-del', { stem: stem }).then(function (j) { phMap = j.photos || {}; phMsg[stem] = { t: 'Foto tolta.' }; upRefresh(); })
-      .catch(function (err) { setStat('Non tolta: ' + err.message, true); });
+    var b = e.target.closest && e.target.closest('[data-ph],[data-phok],[data-phno],[data-updel]'); if (!b) return;
+    if (b.hasAttribute('data-ph')) return pickPhoto(b.getAttribute('data-ph'));
+    if (b.hasAttribute('data-phno')) return closePh();
+    if (b.hasAttribute('data-phok')) { var v = ($('#phv') || {}).value || '', stem = phPend.p.id + (v ? '-' + v : ''), r = phPend.r; closePh(); return doUpload(stem, r); }
+    if (b.hasAttribute('data-updel')) {
+      var st0 = b.getAttribute('data-updel');
+      if (!confirm('Togliere la foto caricata dal retrobottega? Se su GitHub c’è una foto vecchia, torna quella.')) return;
+      oapi('POST', '/admin/photo-del', { stem: st0 }).then(function (j) { phMap = j.photos || {}; phMsg[st0] = { t: 'Foto tolta.' }; upRefresh(); }).catch(function (err) { setStat('Non tolta: ' + err.message, true); });
+    }
+  });
+  // v73: CAMBIA PREZZO (vale sul sito e al pagamento; worker v5.17). Vuoto o uguale = prezzo originale.
+  var openP = {};
+  function eur(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }
+  function priceNow(p, i) { var a = (st.price || {})[p.id]; return a && a[i] > 0 ? a[i] : p.options[i].price; }
+  function priceBox(p) {
+    var a = (st.price || {})[p.id];
+    return '<div class="pbox2"><div class="lbl">Prezzi di ' + esc(p.name) + '</div>' + p.options.map(function (o, i) {
+      return '<div class="prow"><span>' + esc(o.l[0] || 'Prezzo') + (a && a[i] > 0 ? ' <small class="g">(prima ' + eur(o.price) + ' €)</small>' : '') + '</span><input class="fld" data-pv="' + esc(p.id) + '|' + i + '" inputmode="decimal" value="' + eur(priceNow(p, i)) + '"></div>';
+    }).join('') + '<div class="phbtn"><button type="button" class="btn lime" data-psave="' + esc(p.id) + '">Salva prezzi</button>' + (a ? '<button type="button" class="btn" data-preset="' + esc(p.id) + '">Prezzi originali</button>' : '') + '</div></div>';
+  }
+  function savePrices(id) {
+    var p = C.products.filter(function (x) { return x.id === id; })[0]; if (!p) return;
+    var out = [], bad = '';
+    p.options.forEach(function (o, i) {
+      var el = document.querySelector('[data-pv="' + id + '|' + i + '"]'), v = Number(String(el ? el.value : '').replace(',', '.').replace(/[^\d.]/g, ''));
+      if (!(v > 0 && v <= 1000)) bad = 'Prezzo non valido: ' + (o.l[0] || ''); out.push(Math.round(v * 100) / 100 === o.price ? 0 : Math.round(v * 100) / 100);
+    });
+    if (bad) return setStat(bad, true);
+    prev = clone(st); st.price = st.price || {};
+    if (out.some(function (x) { return x > 0; })) st.price[id] = out; else delete st.price[id];
+    openP[id] = ''; save(true);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-opn],[data-psave],[data-preset],[data-goto]'); if (!b) return;
+    if (b.hasAttribute('data-opn')) { var a = b.getAttribute('data-opn').split('|'); openP[a[1]] = openP[a[1]] === a[0] ? '' : a[0]; return render(); }
+    if (b.hasAttribute('data-psave')) return savePrices(b.getAttribute('data-psave'));
+    if (b.hasAttribute('data-preset')) { var id = b.getAttribute('data-preset'); prev = clone(st); delete st.price[id]; openP[id] = ''; return save(true); }
+    if (b.hasAttribute('data-goto')) { var p = C.products.filter(function (x) { return x.id === b.getAttribute('data-goto'); })[0]; if (!p) return; filter = 'all'; q = p.name; setTab('prod'); var qi = $('#q'); if (qi) qi.value = q; render(); window.scrollTo(0, 0); }
   });
   // ---- feedback (worker v5.15) ----
   var fbList = [], fbByCode = {};
@@ -1422,63 +1501,70 @@ a.ig{color:#3d5c00}
     oapi('GET', '/admin/extra').then(function (j) { extras = j.extra || []; applyExtra(); render(); if (tab === 'new') renderNew(); })
       .catch(function (e) { setStat('Prodotti nuovi non letti: ' + e.message, true); });
   }
-  function blank() { return { id: '', idAuto: true, name: '', cat: 'stickers', sub: '', d0: '', d1: '', s0: '', s1: '', tags: '', letter: true, variants: '', options: [{ l0: '', l1: '', price: '', stk: '' }], src: '', edit: false }; }
+  function blank() {
+    var o = { id: '', idAuto: true, name: '', cat: 'stickers', sub: '', d0: '', d1: '', s0: '', s1: '', tags: '', letter: true, variants: '', options: [], src: '', edit: false };
+    o.options = presetOpts('stickers'); return o;
+  }
+  function presetOpts(cat) {                                             // v73: prezzi gia' pronti, si cambia solo l'importo
+    if (cat === 'stickers') return [{ l0: '1 sticker', l1: '1 sticker', price: '0,50', stk: '1' }, { l0: '5 stickers', l1: '5 stickers', price: '2,00', stk: '5' }, { l0: '10 stickers', l1: '10 stickers', price: '3,00', stk: '10' }];
+    return [{ l0: '1 pezzo', l1: '1 piece', price: '', stk: '' }];
+  }
   function fromProduct(p, asEdit) {
     return {
-      id: asEdit ? p.id : '', idAuto: !asEdit, name: asEdit ? p.name : '', cat: p.cat, sub: p.sub || '', d0: p.desc ? p.desc[0] : '', d1: p.desc ? p.desc[1] : '', s0: asEdit && p.size ? p.size[0] : '', s1: asEdit && p.size && p.size[1] !== p.size[0] ? p.size[1] : '',   // copiando un prodotto la misura NON si copia: va scritta
+      id: asEdit ? p.id : '', idAuto: !asEdit, name: asEdit ? p.name : '', cat: p.cat, sub: p.sub || '', d0: p.desc ? p.desc[0] : '', d1: p.desc ? p.desc[1] : '', s0: asEdit && p.size ? p.size[0] : '', s1: asEdit && p.size && p.size[1] !== p.size[0] ? p.size[1] : '',
       tags: (p.tags || []).join(', '), letter: !!p.letter,
       variants: (p.variants || []).map(function (v) { return v.it + (v.en && v.en !== v.it ? ' | ' + v.en : ''); }).join('\n'),
-      options: p.options.map(function (o) { return { l0: o.l[0], l1: o.l[1], price: String(o.price).replace('.', ','), stk: o.stk ? String(o.stk) : '' }; }),
-      src: asEdit ? '' : p.id, edit: !!asEdit
+      options: p.options.map(function (o) { return { l0: o.l[0], l1: o.l[1], price: String(o.price.toFixed(2)).replace('.', ','), stk: o.stk ? String(o.stk) : '' }; }),
+      src: '', edit: !!asEdit
     };
   }
-  function suggestId() {
-    var pre = nf.src ? nf.src.split('-')[0] : (PREFIX[nf.cat] || 'prodotto'), s = slug(nf.name);
+  function suggestId() {                                                 // v73: il codice nasce SOLO dal nome e dalla categoria (mai da un altro prodotto)
+    var pre = PREFIX[nf.cat] || 'prodotto', s = slug(nf.name);
     if (!s) return '';
     return (s === pre || s.indexOf(pre + '-') === 0) ? s : pre + '-' + s;
   }
+  function freeId(id) { var n = 2, x = id; while (C.products.some(function (p) { return p.id === x; })) x = id + '-' + (n++); return x; }
   function parseVariants() {
     return nf.variants.split('\n').map(function (l) { var a = l.split('|'); return { it: (a[0] || '').trim(), en: (a[1] || '').trim() }; }).filter(function (v) { return v.it; });
   }
-  function photoHint() {
-    var id = nf.id || '(codice)', l = [id + '.jpg   (oppure ' + id + '.png)'];
-    parseVariants().forEach(function (v) { l.push(id + '-' + slug(v.it) + '.jpg   (variante ' + v.it + ')'); });
-    l.push('Dopo il salvataggio la carichi con "\u2b06 Carica foto".');
-    return l.join('\n');
-  }
+  function photoHint() { return ''; }
+  var nfFile = null, nfUrl = '';
   function renderNew() {
     if (!nf) nf = blank();
-    var cat = C.categories.filter(function (c) { return c.id === nf.cat; })[0];
-    var h = '';
+    var cat = C.categories.filter(function (c) { return c.id === nf.cat; })[0], h = '';
     if (nlast) {
-      h += '<div class="okbox"><b>Salvato: ' + esc(nlast.name) + '</b><br>Sul sito compare entro circa un minuto. Ora carica la foto da qui, senza cmd e senza push:' + upBox(nlast) + '</div>';
+      var lp = C.products.filter(function (x) { return x.id === nlast.id; })[0] || nlast, m = phMsg[nlast.id];
+      h += '<div class="okbox"><div class="okrow"><div class="th big">' + esc(initials(lp.name)) + (phUrl(lp.id) ? '<img alt="" src="' + esc(phUrl(lp.id)) + '">' : '') + '</div><div><b>Fatto: ' + esc(lp.name) + ' è nel menù.</b><br>Sul sito compare entro circa un minuto.' +
+        (m ? '<div class="upm' + (m.bad ? ' bad' : '') + '">' + esc(m.t) + '</div>' : '') +
+        (!phUrl(lp.id) && !(m && !m.bad) ? '<button type="button" class="small" data-ph="' + esc(lp.id) + '" style="margin-top:8px">📷 Aggiungi la foto</button>' : '') + '</div></div></div>';
     }
-    h += '<div class="lbl">' + (nf.edit ? 'Modifica prodotto' : 'Copia da un prodotto esistente') + '</div>';
-    if (!nf.edit) {
-      h += '<input id="nsrc" class="fld" type="search" placeholder="Cerca il prodotto da copiare\u2026" value="' + esc(nsrcq) + '" style="margin:6px 0 4px"><div class="nres" id="nres"></div>';
-      if (nf.src) h += '<p class="sub" style="margin:0 0 10px">Copiato da: <b>' + esc(nf.src) + '</b> (cambia i campi che servono)</p>';
-    }
-    h += '<label class="lbl" for="nf-name">Nome</label><input id="nf-name" class="fld" value="' + esc(nf.name) + '" style="margin:6px 0 12px" maxlength="120">' +
-      '<label class="lbl" for="nf-id">Codice (nome delle foto)</label><input id="nf-id" class="fld" value="' + esc(nf.id) + '" style="margin:6px 0 12px"' + (nf.edit ? ' disabled' : '') + ' maxlength="60" autocapitalize="off">' +
-      '<label class="lbl" for="nf-cat">Categoria</label><select id="nf-cat" class="fld" style="margin:6px 0 12px">' + C.categories.map(function (c) { return '<option value="' + c.id + '"' + (c.id === nf.cat ? ' selected' : '') + '>' + esc(c.it[0]) + '</option>'; }).join('') + '</select>';
-    if (cat && cat.subs) h += '<label class="lbl" for="nf-sub">Sottocategoria</label><select id="nf-sub" class="fld" style="margin:6px 0 12px"><option value="">-</option>' + cat.subs.map(function (s) { return '<option value="' + s.id + '"' + (s.id === nf.sub ? ' selected' : '') + '>' + esc(s.it) + '</option>'; }).join('') + '</select>';
-    h += '<label class="lbl" for="nf-s0">Misura (es. 7×7 cm) · sul sito sotto il nome, come gli altri stickers</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px"><input id="nf-s0" class="fld" maxlength="30" placeholder="7×7 cm" value="' + esc(nf.s0) + '"><input id="nf-s1" class="fld" maxlength="30" placeholder="inglese (se diversa)" value="' + esc(nf.s1) + '"></div>' +
-      '<label class="lbl" for="nf-d0">Descrizione italiano (facoltativa)</label><textarea id="nf-d0" class="fld" style="margin:6px 0 12px">' + esc(nf.d0) + '</textarea>' +
-      '<label class="lbl" for="nf-d1">Descrizione inglese (facoltativa)</label><textarea id="nf-d1" class="fld" style="margin:6px 0 12px">' + esc(nf.d1) + '</textarea>' +
-      '<div class="lbl">Prezzi: nome italiano, nome inglese, euro' + (nf.cat === 'stickers' ? ', n. sticker' : '') + '</div><div style="margin:6px 0">' +
+    h += '<div class="lbl" style="font-size:16px;margin-bottom:8px">' + (nf.edit ? 'Modifica annuncio' : 'Nuovo annuncio') + '</div>' +
+      '<label class="lbl" for="nf-name">1 · Nome (come si vede nel menù)</label><input id="nf-name" class="fld" value="' + esc(nf.name) + '" style="margin:6px 0 12px" maxlength="120" placeholder="es. Godzilla">' +
+      '<label class="lbl" for="nf-cat">2 · Sezione del menù</label><select id="nf-cat" class="fld" style="margin:6px 0 12px">' + C.categories.map(function (c) { return '<option value="' + c.id + '"' + (c.id === nf.cat ? ' selected' : '') + '>' + esc(c.it[0]) + '</option>'; }).join('') + '</select>';
+    if (cat && cat.subs) h += '<label class="lbl" for="nf-sub">Sottosezione</label><select id="nf-sub" class="fld" style="margin:6px 0 12px"><option value="">-</option>' + cat.subs.map(function (s) { return '<option value="' + s.id + '"' + (s.id === nf.sub ? ' selected' : '') + '>' + esc(s.it) + '</option>'; }).join('') + '</select>';
+    h += '<div class="lbl">3 · Prezzi (cambia solo gli importi)</div><div class="prow hd"><span>Quantità</span><span>€</span></div>' +
       nf.options.map(function (o, i) {
-        return '<div class="nrow"><input class="fld" data-o="' + i + ':l0" value="' + esc(o.l0) + '" placeholder="es. Tubino"><input class="fld" data-o="' + i + ':l1" value="' + esc(o.l1) + '" placeholder="es. Tube">' +
-          '<input class="fld" data-o="' + i + ':price" value="' + esc(o.price) + '" inputmode="decimal" placeholder="15">' +
-          '<input class="fld" data-o="' + i + ':stk" value="' + esc(o.stk) + '" inputmode="numeric" placeholder="n."' + (nf.cat === 'stickers' ? '' : ' disabled') + '>' +
-          '<button type="button" class="small" data-nrm="' + i + '" aria-label="Togli">\u00d7</button></div>';
-      }).join('') + '</div><button type="button" class="small" data-nadd="1">+ altro prezzo</button>' +
-      '<label class="lbl" for="nf-var" style="display:block;margin-top:14px">Varianti, una per riga (italiano | inglese). Lascia vuoto se non ce ne sono</label>' +
-      '<textarea id="nf-var" class="fld" style="margin:6px 0 12px;height:110px" placeholder="Rosso | Red">' + esc(nf.variants) + '</textarea>' +
+        return '<div class="prow"><input class="fld" data-o="' + i + ':l0" value="' + esc(o.l0) + '" placeholder="es. 1 pezzo"><input class="fld" data-o="' + i + ':price" value="' + esc(o.price) + '" inputmode="decimal" placeholder="es. 3,00"></div>';
+      }).join('') +
+      '<label class="lbl" for="nf-s0" style="display:block;margin-top:12px">4 · Misura (sul sito sotto il nome)</label><input id="nf-s0" class="fld" maxlength="30" placeholder="es. 10×10 cm" value="' + esc(nf.s0) + '" style="margin:6px 0 12px">' +
+      (nf.edit ? '' : '<div class="lbl">5 · Foto (qualsiasi nome, JPG o PNG)</div><div class="okrow" style="margin:6px 0 12px">' + (nfFile ? '<div class="th big"><img alt="" src="' + nfUrl + '"></div>' : '') +
+        '<button type="button" class="btn" data-nfpick="1" style="margin:0;flex:1">' + (nfFile ? '📷 Cambia foto' : '📷 Scegli la foto') + '</button>' + (nfFile ? '' : '<span class="sub">puoi anche aggiungerla dopo</span>') + '</div>') +
+      '<details class="more"' + (nf.variants || nf.d0 || nf.d1 || nf.tags || nf.s1 || nf.options.length > 3 ? ' open' : '') + '><summary>Altre opzioni (facoltative)</summary>' +
+      '<label class="lbl">Copia prezzi e misura da un altro prodotto</label><input id="nsrc" class="fld" type="search" placeholder="Cerca il prodotto…" value="' + esc(nsrcq) + '" style="margin:6px 0 4px"><div class="nres" id="nres"></div>' +
+      '<label class="lbl" for="nf-s1">Misura in inglese (se diversa)</label><input id="nf-s1" class="fld" maxlength="30" value="' + esc(nf.s1) + '" style="margin:6px 0 12px">' +
+      '<label class="lbl" for="nf-d0">Descrizione italiano</label><textarea id="nf-d0" class="fld" style="margin:6px 0 12px">' + esc(nf.d0) + '</textarea>' +
+      '<label class="lbl" for="nf-d1">Descrizione inglese</label><textarea id="nf-d1" class="fld" style="margin:6px 0 12px">' + esc(nf.d1) + '</textarea>' +
+      '<div class="lbl">Prezzi: nome inglese' + (nf.cat === 'stickers' ? ' e numero di sticker' : '') + '</div>' +
+      nf.options.map(function (o, i) {
+        return '<div class="prow x"><span class="g">' + esc(o.l0 || ('prezzo ' + (i + 1))) + '</span><input class="fld" data-o="' + i + ':l1" value="' + esc(o.l1) + '" placeholder="inglese">' +
+          (nf.cat === 'stickers' ? '<input class="fld" data-o="' + i + ':stk" value="' + esc(o.stk) + '" inputmode="numeric" placeholder="n.">' : '<span></span>') + '<button type="button" class="small" data-nrm="' + i + '" aria-label="Togli">×</button></div>';
+      }).join('') + '<button type="button" class="small" data-nadd="1">+ altro prezzo</button>' +
+      '<label class="lbl" for="nf-var" style="display:block;margin-top:14px">Varianti, una per riga (italiano | inglese)</label>' +
+      '<textarea id="nf-var" class="fld" style="margin:6px 0 12px;height:90px" placeholder="Rosso | Red">' + esc(nf.variants) + '</textarea>' +
       '<label class="lbl" for="nf-tags">Etichette (es. nuovo, uv)</label><input id="nf-tags" class="fld" value="' + esc(nf.tags) + '" style="margin:6px 0 12px">' +
-      '<label class="rem"><input type="checkbox" id="nf-letter"' + (nf.letter ? ' checked' : '') + '> Si pu\u00f2 spedire in lettera</label>' +
-      '<div class="lbl">Foto da caricare</div><pre class="ph" id="nphoto">' + esc(photoHint()) + '</pre>' +
+      '<label class="rem"><input type="checkbox" id="nf-letter"' + (nf.letter ? ' checked' : '') + '> Si può spedire in lettera</label></details>' +
       '<div class="errbox" id="nmsg" role="alert"></div>' +
-      '<button type="button" class="btn lime" data-nsave="1">' + (nf.edit ? 'Salva modifiche' : 'Salva prodotto') + '</button>' +
+      '<button type="button" class="btn lime" data-nsave="1">' + (nf.edit ? 'Salva modifiche' : 'Metti nel menù') + '</button>' +
       (nf.edit ? '<button type="button" class="btn" data-ncancel="1">Annulla modifica</button>' : '');
     $('#nform').innerHTML = h;
     renderRes(); renderExtras();
@@ -1486,44 +1572,58 @@ a.ig{color:#3d5c00}
   function renderRes() {
     var e = $('#nres'); if (!e) return;
     var l = nsrcq ? C.products.filter(function (p) { return norm(p.name).indexOf(norm(nsrcq)) > -1; }).slice(0, 8) : [];
-    e.innerHTML = l.map(function (p) { return '<button type="button" class="chip" data-ncopy="' + esc(p.id) + '">' + esc(p.name) + ' \u00b7 ' + esc(cats[p.cat] || '') + '</button>'; }).join('');
+    e.innerHTML = l.map(function (p) { return '<button type="button" class="chip" data-ncopy="' + esc(p.id) + '">' + esc(p.name) + ' · ' + esc(cats[p.cat] || '') + '</button>'; }).join('');
   }
   function renderExtras() {
     $('#nlist').innerHTML = extras.length ? extras.map(function (p) {
-      return '<div class="lastx"><span>' + esc(p.name) + '<br><small style="color:#66665f">' + esc(p.id) + '</small></span><button type="button" class="small" data-nedit="' + esc(p.id) + '">Modifica</button><button type="button" class="small" data-ndel="' + esc(p.id) + '">Elimina</button></div>';
+      return '<div class="lastx"><span>' + esc(p.name) + '<br><small style="color:#66665f">' + esc(cats[p.cat] || '') + '</small></span><button type="button" class="small" data-nedit="' + esc(p.id) + '">Modifica</button><button type="button" class="small" data-ndel="' + esc(p.id) + '">Elimina</button></div>';
     }).join('') : '<p class="sub">Nessuno per ora.</p>';
   }
   function buildProduct() {
-    var id = nf.id.trim().toLowerCase(), name = nf.name.trim();
+    var name = nf.name.trim();
     if (!name) throw new Error('Scrivi il nome.');
-    if (!/^[a-z0-9][a-z0-9-]{2,59}$/.test(id)) throw new Error('Il codice deve avere almeno 3 caratteri: lettere minuscole, numeri e trattini.');
-    if (C.products.some(function (p) { return p.id === id && !(nf.edit && extras.some(function (x) { return x.id === id; })); })) throw new Error('Esiste gi\u00e0 un prodotto con questo codice: cambialo.');
+    if (!nf.edit) {                                                      // v73: niente doppioni: se il nome c'e' gia' si va a quel prodotto
+      var dup = C.products.filter(function (p) { return norm(p.name) === norm(name); })[0];
+      if (dup) { var er = new Error(dup.name + ' c’è già nel menù.'); er.dup = dup; throw er; }
+    }
+    var id = nf.edit ? nf.id : freeId(suggestId());
+    if (!/^[a-z0-9][a-z0-9-]{2,59}$/.test(id)) throw new Error('Il nome è troppo corto: scrivi almeno 3 lettere.');
     var p = { id: id, name: name, cat: nf.cat, letter: nf.letter, tags: nf.tags.split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(Boolean), options: [] };
     if (nf.sub) p.sub = nf.sub;
     if (nf.d0.trim() || nf.d1.trim()) p.desc = [nf.d0.trim() || nf.d1.trim(), nf.d1.trim() || nf.d0.trim()];
-    if ((nf.s0 || '').trim() || (nf.s1 || '').trim()) p.size = [nf.s0.trim() || nf.s1.trim(), nf.s1.trim() || nf.s0.trim()];   // v69: misura
+    if ((nf.s0 || '').trim() || (nf.s1 || '').trim()) p.size = [nf.s0.trim() || nf.s1.trim(), nf.s1.trim() || nf.s0.trim()];
     var vs = parseVariants(), seen = {};
     vs.forEach(function (v) { if (v.it.indexOf('|') > -1) throw new Error('Nelle varianti non usare |.'); if (seen[v.it]) throw new Error('Variante doppia: ' + v.it); seen[v.it] = 1; });
     if (vs.length) p.variants = vs.map(function (v) { return { it: v.it, en: v.en || v.it }; });
     nf.options.forEach(function (o, i) {
       var pr = Number(String(o.price).replace(',', '.'));
-      if (!(o.l0.trim() || o.l1.trim())) throw new Error('Prezzo ' + (i + 1) + ': manca il nome.');
-      if (!(pr > 0 && pr <= 1000)) throw new Error('Prezzo ' + (i + 1) + ': scrivi un importo valido.');
+      if (!(o.l0.trim() || o.l1.trim())) throw new Error('Prezzo ' + (i + 1) + ': manca la quantità (es. 1 pezzo).');
+      if (!(pr > 0 && pr <= 1000)) throw new Error('Prezzo ' + (i + 1) + ': scrivi l’importo (es. 3,00).');
       var r = { l: [o.l0.trim() || o.l1.trim(), o.l1.trim() || o.l0.trim()], price: Math.round(pr * 100) / 100 };
-      if (nf.cat === 'stickers') { var s = Math.floor(Number(o.stk)); if (!(s >= 1)) throw new Error('Prezzo ' + (i + 1) + ': indica quanti sticker.'); r.stk = s; }
+      if (nf.cat === 'stickers') { var s = Math.floor(Number(o.stk || (o.l0.match(/\d+/) || [])[0])); if (!(s >= 1)) throw new Error('Prezzo ' + (i + 1) + ': scrivi quanti sticker (es. 10 stickers).'); r.stk = s; }
       p.options.push(r);
     });
     return p;
   }
   function postExtra(list, done) {
-    setStat('Salvataggio\u2026');
-    oapi('POST', '/admin/extra', { extra: list }).then(function (j) { extras = j.extra || []; applyExtra(); render(); setStat('Salvato \u00b7 ' + hhmm()); done(null); })
+    setStat('Salvataggio…');
+    oapi('POST', '/admin/extra', { extra: list }).then(function (j) { extras = j.extra || []; applyExtra(); render(); setStat('Salvato · ' + hhmm()); done(null); })
       .catch(function (e) { setStat('NON salvato: ' + e.message, true); done(e); });
   }
   function saveNew() {
-    var p; try { p = buildProduct(); } catch (e) { $('#nmsg').textContent = e.message; return; }
+    var p; try { p = buildProduct(); } catch (e) {
+      var box = $('#nmsg');
+      if (e.dup) { box.innerHTML = esc(e.message) + '<br><button type="button" class="btn" data-goto="' + esc(e.dup.id) + '" style="margin-top:8px">Vai a ' + esc(e.dup.name) + ': cambia foto o prezzo</button>'; }
+      else box.textContent = e.message;
+      return;
+    }
     var list = nf.edit ? extras.map(function (x) { return x.id === p.id ? p : x; }) : extras.concat([p]);
-    postExtra(list, function (err) { if (err) { $('#nmsg').textContent = err.message; return; } nlast = p; nf = blank(); nsrcq = ''; renderNew(); window.scrollTo(0, 0); });
+    var file = nf.edit ? null : nfFile;
+    postExtra(list, function (err) {
+      if (err) { $('#nmsg').textContent = err.message; return; }
+      nlast = p; nf = blank(); nsrcq = ''; nfFile = null; renderNew(); window.scrollTo(0, 0);
+      if (file) prepImage(file).then(function (r) { doUpload(p.id, r); }).catch(function (e2) { phMsg[p.id] = { t: e2.message, bad: true }; renderNew(); });
+    });
   }
   function delExtra(id) {
     if (!confirm('Eliminare questo prodotto dal sito?')) return;
@@ -1611,9 +1711,10 @@ a.ig{color:#3d5c00}
   });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !nf && tab !== 'new') return;
-    if (b.hasAttribute('data-ncopy')) { var p = C.products.filter(function (x) { return x.id === b.getAttribute('data-ncopy'); })[0]; if (p) { nf = fromProduct(p, false); nsrcq = ''; nlast = null; renderNew(); } return; }
+    if (b.hasAttribute('data-ncopy')) { var p = C.products.filter(function (x) { return x.id === b.getAttribute('data-ncopy'); })[0]; if (p) { var c = fromProduct(p, false); nf.cat = c.cat; nf.sub = c.sub; nf.options = c.options; nf.letter = c.letter; if (p.size) { nf.s0 = p.size[0]; nf.s1 = p.size[1] !== p.size[0] ? p.size[1] : ''; } nsrcq = ''; nlast = null; renderNew(); setStat('Copiati prezzi e misura da ' + p.name); } return; }   // v73: copia solo prezzi e misura, mai nome e codice
     if (b.hasAttribute('data-nadd')) { if (nf.options.length < 6) nf.options.push({ l0: '', l1: '', price: '', stk: '' }); return renderNew(); }
     if (b.hasAttribute('data-nrm')) { if (nf.options.length > 1) nf.options.splice(+b.getAttribute('data-nrm'), 1); return renderNew(); }
+    if (b.hasAttribute('data-nfpick')) { var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.onchange = function () { var f = inp.files && inp.files[0]; if (!f) return; nfFile = f; if (nfUrl) URL.revokeObjectURL(nfUrl); nfUrl = URL.createObjectURL(f); renderNew(); }; inp.click(); return; }
     if (b.hasAttribute('data-nsave')) return saveNew();
     if (b.hasAttribute('data-ncancel')) { nf = blank(); return renderNew(); }
     if (b.hasAttribute('data-nedit')) { var x = extras.filter(function (y) { return y.id === b.getAttribute('data-nedit'); })[0]; if (x) { nf = fromProduct(x, true); nlast = null; renderNew(); window.scrollTo(0, 0); } return; }
@@ -1622,8 +1723,7 @@ a.ig{color:#3d5c00}
   document.addEventListener('input', function (e) {
     var el = e.target, id = el.id || ''; if (!nf) return;
     if (id === 'nsrc') { nsrcq = el.value; return renderRes(); }
-    if (id === 'nf-name') { nf.name = el.value; if (nf.idAuto && !nf.edit) { nf.id = suggestId(); $('#nf-id').value = nf.id; } return updPhoto(); }
-    if (id === 'nf-id') { nf.id = el.value.toLowerCase(); nf.idAuto = false; return updPhoto(); }
+    if (id === 'nf-name') { nf.name = el.value; return; }
     if (id === 'nf-s0') nf.s0 = el.value; if (id === 'nf-s1') nf.s1 = el.value;
     if (id === 'nf-d0') nf.d0 = el.value; if (id === 'nf-d1') nf.d1 = el.value; if (id === 'nf-tags') nf.tags = el.value;
     if (id === 'nf-var') { nf.variants = el.value; updPhoto(); }
@@ -1632,7 +1732,7 @@ a.ig{color:#3d5c00}
   });
   document.addEventListener('change', function (e) {
     var el = e.target, id = el.id || ''; if (!nf) return;
-    if (id === 'nf-cat') { nf.cat = el.value; nf.sub = ''; if (nf.idAuto && !nf.edit) nf.id = suggestId(); return renderNew(); }
+    if (id === 'nf-cat') { var was = JSON.stringify(nf.options) === JSON.stringify(presetOpts(nf.cat)) || nf.options.every(function (o) { return !o.price; }); nf.cat = el.value; nf.sub = ''; if (was && !nf.edit) nf.options = presetOpts(nf.cat); return renderNew(); }
     if (id === 'nf-sub') nf.sub = el.value;
     if (id === 'nf-letter') nf.letter = el.checked;
   });

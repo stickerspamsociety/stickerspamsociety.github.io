@@ -138,6 +138,11 @@
   // ---------- retrobottega: prodotti esauriti e vacanza ----------
   var SHOPST_KEY = 'sss_shopst';
   var shopSt = load(SHOPST_KEY, null) || { closed: false, mode: 'closed', msg: '', back: '', off: [] };
+  function applyPrices(pr) {                                              // v101: prezzi cambiati dal retrobottega (worker v5.17)
+    pr = pr || {};
+    C.products.forEach(function (p) { (p.options || []).forEach(function (o, i) { if (o.p0 == null) o.p0 = o.price; var a = pr[p.id]; o.price = a && a[i] > 0 ? a[i] : o.p0; }); });
+  }
+  applyPrices(shopSt.pr);
   var TX = {
     it: { soldout: 'Terminato', soldout_s: 'terminato', cart_off: 'Alcuni prodotti nel carrello sono terminati: rimuovili per continuare.', closed_cart: 'Il negozio \u00e8 in vacanza: gli ordini sono chiusi.', vac_default: 'Siamo in vacanza! Torniamo presto.', vac_open: 'Siamo in vacanza: puoi ordinare, spediamo dal {x}.', only: 'Disponibili solo {n}', pre: 'Preordine', pre_s: 'Spedizione dal {x}' },
     en: { soldout: 'Out of stock', soldout_s: 'out of stock', cart_off: 'Some items in your cart are out of stock: remove them to continue.', closed_cart: 'The shop is on holiday: orders are closed.', vac_default: 'We are on holiday! Back soon.', vac_open: 'We are on holiday: you can order, we ship from {x}.', only: 'Only {n} available', pre: 'Pre-order', pre_s: 'Ships from {x}' }
@@ -159,10 +164,11 @@
   function loadStatus() {
     var ep = ((window.SITE_CONFIG || {}).checkoutEndpoint || '').replace(/\/+$/, ''); if (!ep) return;
     fetch(ep + '/status').then(function (r) { return r.json(); }).then(function (j) {
-      var n = { closed: !!j.closed, mode: j.mode === 'open' ? 'open' : 'closed', msg: j.msg || '', back: j.back || '', off: Array.isArray(j.off) ? j.off : [], hide: Array.isArray(j.hide) ? j.hide : [], pre: (j.pre && typeof j.pre === 'object') ? j.pre : {}, canile: Math.max(0, Math.floor(+j.canile) || 0), ph: (j.photos && typeof j.photos === 'object') ? j.photos : {} };
+      var n = { closed: !!j.closed, mode: j.mode === 'open' ? 'open' : 'closed', msg: j.msg || '', back: j.back || '', off: Array.isArray(j.off) ? j.off : [], hide: Array.isArray(j.hide) ? j.hide : [], pre: (j.pre && typeof j.pre === 'object') ? j.pre : {}, canile: Math.max(0, Math.floor(+j.canile) || 0), ph: (j.photos && typeof j.photos === 'object') ? j.photos : {}, pr: (j.price && typeof j.price === 'object') ? j.price : {} };
       var ex = Array.isArray(j.extra) ? j.extra : [];
       var exChanged = JSON.stringify(ex) !== JSON.stringify(load(EXTRA_KEY, []));
       if (exChanged) { save(EXTRA_KEY, ex); applyExtra(ex); reindex(); cart = cart.filter(function (l) { var p = byId[l.id]; return p && p.options[l.o] && (l.v < 0 || (p.variants && p.variants[l.v])); }); save(CART_KEY, cart); }
+      applyPrices(n.pr);
       var changed = exChanged || JSON.stringify(n) !== JSON.stringify(shopSt);
       shopSt = n; save(SHOPST_KEY, n);
       if (changed) { banner(); renderShop(); renderCart(); }

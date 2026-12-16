@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fefefe">
 <title>Retrobottega</title>
+<!-- v76 (16/12/2026, aggiornamento 105): "Spedire a" con ogni dato su una riga e il suo pulsante copia; login: un solo invio alla volta (niente doppio invio dello stesso codice 2FA). -->
+<!-- v75 (16/12/2026, aggiornamento 104): CORRETTO importi x100 (dalla v73 due funzioni eur: ora eurN per i prezzi in euro) negli ordini, nelle email ([TOTALE]) e nella stampa; prodotti subito sotto il titolo dell'ordine, piu' grandi, dettaglio senza scorrimento interno. -->
 <!-- v74 (12/12/2026, aggiornamento 102): foto caricate senza ridisegno (fix righe verdi LibreWolf); oltre 4,9 MB rimpicciolite solo se il browser non le sporca, altrimenti STOP con spiegazione. -->
 <!-- v73 (12/12/2026, aggiornamento 101): Prodotti e Nuovo annuncio rifatti semplici. Ogni prodotto: Sostituisci foto (qualsiasi nome file, anteprima e conferma, foto rimpicciolita da sola),
      Cambia prezzo (vale su sito e pagamento, worker v5.17), Nascondi, Preordine. Nuovo annuncio: nome, sezione, prezzi gia' pronti, misura, foto; codice automatico dal nome;
@@ -188,7 +190,7 @@ details.more{border:1px solid #c9c9c2;padding:8px 10px;margin:4px 0 12px}details
 .ocn.sel{background:#b6ff00}.ocn.sel span{color:#0b0b0b}.ocn.red b{color:#b00020}.ocn.all{flex:0 0 auto;min-width:0}
 .omd{display:block}
 @media (min-width:1000px){.omd{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:0;align-items:start}
- .odp{position:sticky;top:8px;max-height:calc(100vh - 70px);overflow:auto;border:2px solid #0b0b0b;border-left-width:0;background:#fefefe}
+ .odp{border:2px solid #0b0b0b;border-left-width:0;background:#fefefe}   /* v75: niente scorrimento interno, scorre la pagina */
  .otab{border:2px solid #0b0b0b}.dback{display:none}}
 .otab{border-top:2px solid #0b0b0b}
 .orx{border-bottom:1px solid #e2e2dc}.orx.on{background:#f3f3f0;box-shadow:inset 5px 0 0 #b6ff00}
@@ -203,9 +205,10 @@ details.more{border:1px solid #c9c9c2;padding:8px 10px;margin:4px 0 12px}details
 .ord.odet{border:0;margin:0;padding:12px 14px 18px}
 .dh{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}.dcode{font-size:17px}.dfl{margin-bottom:8px}
 .dad{border-top:1px solid #e2e2dc;padding-top:8px;margin-top:4px}
+.arows .ipr{grid-template-columns:100px 1fr auto}.arows .ipv{font-size:16px}.arows .ipr:first-child .ipv{font-weight:700;font-size:17px}.arows .ipr .small{height:32px;margin:0}
 .dad p{margin:2px 0;font-size:14px}.dad .big2{font-size:17px;font-weight:700}.brk{word-break:break-all}
-.dit{border-top:1px solid #e2e2dc;margin-top:12px;padding-top:8px}
-.li{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px;border-bottom:1px dotted #e2e2dc}.li b{white-space:nowrap}
+.dit{border:2px solid #0b0b0b;margin-top:10px;padding:8px 10px;background:#fff}   /* v75: prodotti in evidenza */
+.li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:16px;border-bottom:1px dotted #e2e2dc}.li b{white-space:nowrap}
 .li.g{color:#66665f}.li.tot{border-bottom:0;font-size:15px}.li.tot b{background:#b6ff00;padding:0 4px}
 .bad2{color:#b00020;border:2px solid #b00020;padding:8px;margin-top:8px;font-size:13px}
 .mini{height:24px;padding:0 8px;border:1px solid #c9c9c2;background:#fefefe;font-size:12px;cursor:pointer;margin-left:4px}
@@ -340,11 +343,13 @@ details.more{border:1px solid #c9c9c2;padding:8px 10px;margin:4px 0 12px}details
       $('#login').hidden = true; $('#app').hidden = false; render(); setStat(''); initOrders();
     });
   }
+  var logging = false;                                 // v76: un solo invio alla volta (6a cifra + Invio mandavano lo stesso codice due volte)
   function login() {
+    if (logging) return;
     $('#lerr').textContent = '';
     if (!EP) { $('#lerr').textContent = 'Manca l’indirizzo del worker in config.js.'; return; }
     var rem = $('#rem').checked;
-    $('#go').disabled = true;
+    logging = true; $('#go').disabled = true;
     oapi('POST', '/admin/login', { pw: $('#pw').value, code: $('#code').value, remember: rem, dev: devId() }).then(function (j) {
       saveTok(j.token, rem); $('#pw').value = ''; $('#code').value = '';
       try { if (j.tfa) localStorage.setItem('rb_tfa', '1'); else localStorage.removeItem('rb_tfa'); } catch (e) {}
@@ -354,7 +359,7 @@ details.more{border:1px solid #c9c9c2;padding:8px 10px;margin:4px 0 12px}details
       if (j.need2fa) { $('#codebox').hidden = false; try { localStorage.setItem('rb_tfa', '1'); } catch (er) {} setTimeout(function () { $('#code').focus(); }, 0); }
       $('#lerr').textContent = j.error ? j.error : 'Errore: ' + e.message;
       if (j.error === 'Codice sbagliato o scaduto.') $('#code').value = '';
-    }).then(function () { $('#go').disabled = false; });
+    }).then(function () { logging = false; $('#go').disabled = false; });
   }
   $('#go').addEventListener('click', login);
   $('#pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') { if (!$('#codebox').hidden && !$('#code').value) $('#code').focus(); else login(); } });
@@ -385,7 +390,7 @@ details.more{border:1px solid #c9c9c2;padding:8px 10px;margin:4px 0 12px}details
     }
     var hp = isHid(p.id), pr = (st.pre || {})[p.id] || '';
     var hasPr = !!(st.price || {})[p.id], opn = openP[p.id] || '';
-    var sub = esc(cats[p.cat] || '') + ' · ' + p.options.map(function (o, i) { return eur(priceNow(p, i)) + ' €'; }).join(' / ') + ' · ' + (hasPr ? 'PREZZO CAMBIATO · ' : '') + (hp ? 'NASCOSTO · ' : '') + (pr ? 'PREORDINE dal ' + esc(pr) + ' · ' : '') + (catOff(p.cat) ? 'SEZIONE SPENTA · ' : '') + (o ? 'ESAURITO' : (p.variants ? n + ' su ' + p.variants.length + ' disponibili' : 'disponibile'));
+    var sub = esc(cats[p.cat] || '') + ' · ' + p.options.map(function (o, i) { return eurN(priceNow(p, i)) + ' €'; }).join(' / ') + ' · ' + (hasPr ? 'PREZZO CAMBIATO · ' : '') + (hp ? 'NASCOSTO · ' : '') + (pr ? 'PREORDINE dal ' + esc(pr) + ' · ' : '') + (catOff(p.cat) ? 'SEZIONE SPENTA · ' : '') + (o ? 'ESAURITO' : (p.variants ? n + ' su ' + p.variants.length + ' disponibili' : 'disponibile'));
     return '<div class="item' + (o ? ' offp' : '') + (hp ? ' hidp' : '') + (selez[p.id] ? ' selp' : '') + '"><div class="row"><input type="checkbox" class="selc" data-sel="' + esc(p.id) + '"' + (selez[p.id] ? ' checked' : '') + ' aria-label="Spunta per i pezzi a blocchi"><div class="th">' + esc(initials(p.name)) +
       (phUrl(p.id) ? '<img alt="" src="' + esc(phUrl(p.id)) + '"></div>' : '<img alt="" src="img/prodotti/' + p.id + '.jpg" onerror="if(this.dataset.t){this.style.display=\'none\'}else{this.dataset.t=1;this.src=this.src.replace(\'.jpg\',\'.png\')}"></div>') +
       '<div class="nm">' + esc(p.name) + '<small>' + sub + '</small></div>' + sw(!o, p.id, p.name + (o ? ' esaurito' : ' disponibile')) + '</div>' + (p.variants ? vs : '<div class="vars"><span class="vs"><label class="lbl">Pezzi</label>' + stkInput(p.id) + lowInput(p.id) + '</span></div>') +
@@ -810,15 +815,15 @@ details.more{border:1px solid #c9c9c2;padding:8px 10px;margin:4px 0 12px}details
   function oDetail(o) {
     var a = o.addr, ig = igLink(o), ck = sumCheck(o), open = !!OPEN[o.st];
     var head = '<div class="dh"><button type="button" class="small dback" data-back="1">← Indietro</button><div><b class="dcode">' + esc(code(o)) + '</b> <span class="pill p-' + o.st + '">' + (STLAB[o.st] || o.st) + '</span><div class="om">' + when(o) + ' · ' + esc(METHODS[o.method] || o.method) + '</div></div></div>' + (oFlags(o) ? '<div class="fls dfl">' + oFlags(o) + '</div>' : '');
-    var addr = '<div class="dad"><div class="lbl">Spedire a</div><p class="big2">' + esc(o.name || '') + '</p>' +
-      '<p>' + esc(a.l1) + (a.l2 ? ', ' + esc(a.l2) : '') + '</p><p>' + esc(a.zip) + ' ' + esc(a.city) + (a.prov ? ' (' + esc(a.prov) + ')' : '') + ' · ' + esc(a.cc) + '</p>' +
-      (o.locker ? '<p>Locker: <b>' + esc(o.locker) + '</b></p>' : '') + (o.bell ? '<p>Campanello: ' + esc(o.bell) + '</p>' : '') +
-      (o.phone ? '<p>Tel ' + esc(o.phone) + ' <button type="button" class="mini" data-cpv="' + esc(o.phone) + '">copia</button></p>' : '') +
-      (o.email ? '<p class="brk">' + esc(o.email) + ' <button type="button" class="mini" data-cpv="' + esc(o.email) + '">copia</button></p>' : '') +
+    // v76: ogni dato su una riga con il suo "copia" (si incollano uno per uno, es. con Win+V)
+    var arow = function (l, v) { v = String(v || '').trim(); return v ? '<div class="ipr"><span class="ipl">' + l + '</span><span class="ipv">' + esc(v) + '</span><button type="button" class="small" data-cpv="' + esc(v) + '">copia</button></div>' : ''; };
+    var addr = '<div class="dad"><div class="lbl">Spedire a</div><div class="arows">' +
+      arow('Nome', o.name) + arow('Indirizzo', a.l1) + arow('Indirizzo 2', a.l2) + arow('CAP', a.zip) + arow('Città', a.city) + arow('Provincia', a.prov) + arow('Paese', a.cc) +
+      arow('Locker', o.locker) + arow('Campanello', o.bell) + arow('Telefono', o.phone) + arow('Email', o.email) + '</div>' +
       (o.ig ? '<p>IG ' + (ig ? '<a class="ig" href="' + ig + '" target="_blank" rel="noopener">' + esc(o.ig) + ' ↗</a>' : esc(o.ig)) + '</p>' : '') +
-      '<div class="pacts"><button type="button" class="small" data-copy="' + o.id + '">Copia indirizzo</button><button type="button" class="small" data-print="' + o.id + '">🖨 Stampa</button></div></div>';
+      '<div class="pacts"><button type="button" class="small" data-copy="' + o.id + '">Copia indirizzo intero</button><button type="button" class="small" data-print="' + o.id + '">🖨 Stampa</button></div></div>';
     var items = '<div class="dit"><div class="lbl">Prodotti · ' + nPezzi(o) + ' articoli</div>' +
-      o.items.map(function (i) { return '<div class="li"><span>' + i.q + '× ' + esc(i.n) + '</span><b>' + (i.a ? eur(i.a) : '') + '</b></div>'; }).join('') +
+      o.items.map(function (i) { return '<div class="li"><span><b>' + i.q + '×</b> ' + esc(i.n) + '</span><b>' + (i.a ? eur(i.a) : '') + '</b></div>'; }).join('') +
       (o.method === 'manifesti' ? '' : '<div class="li g"><span>Spedizione · ' + esc(METHODS[o.method] || o.method) + '</span><b>' + (o.ship ? eur(o.ship) : 'gratis') + '</b></div>') +
       (o.manif ? '<div class="li g"><span>Tubo e GLS manifesti</span><b>5,00 €</b></div>' : '') +
       '<div class="li tot"><span>Totale pagato</span><b>' + eur(o.total) + '</b></div>' +
@@ -853,7 +858,7 @@ details.more{border:1px solid #c9c9c2;padding:8px 10px;margin:4px 0 12px}details
     }
     act += '<div class="meta2"><input class="fld" data-note="' + o.id + '" maxlength="500" placeholder="Nota interna (solo tu)" value="' + esc(o.note) + '"><input class="fld" data-tag="' + o.id + '" maxlength="40" placeholder="Etichetta" value="' + esc(o.tag) + '"></div>' +
       '<div class="pacts"><button type="button" class="small" data-restock="' + o.id + '" title="Rimborsato, pacco tornato indietro o rifiutato: rimette i pezzi nel magazzino (una volta sola)">📦 Rimetti in magazzino</button></div>';
-    return '<div class="ord odet" data-id="' + o.id + '">' + head + addr + act + items + '</div>';
+    return '<div class="ord odet" data-id="' + o.id + '">' + head + items + addr + act + '</div>';   // v75: prodotti subito sotto il titolo
   }
   function stars(n) { n = Math.max(0, Math.min(5, n | 0)); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
   function renderDetail() {
@@ -1025,12 +1030,12 @@ details.more{border:1px solid #c9c9c2;padding:8px 10px;margin:4px 0 12px}details
   });
   // v73: CAMBIA PREZZO (vale sul sito e al pagamento; worker v5.17). Vuoto o uguale = prezzo originale.
   var openP = {};
-  function eur(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }
+  function eurN(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }   // v75: prezzi gia' in euro (prima si chiamava eur e copriva eur() degli ordini, in centesimi: importi x100)
   function priceNow(p, i) { var a = (st.price || {})[p.id]; return a && a[i] > 0 ? a[i] : p.options[i].price; }
   function priceBox(p) {
     var a = (st.price || {})[p.id];
     return '<div class="pbox2"><div class="lbl">Prezzi di ' + esc(p.name) + '</div>' + p.options.map(function (o, i) {
-      return '<div class="prow"><span>' + esc(o.l[0] || 'Prezzo') + (a && a[i] > 0 ? ' <small class="g">(prima ' + eur(o.price) + ' €)</small>' : '') + '</span><input class="fld" data-pv="' + esc(p.id) + '|' + i + '" inputmode="decimal" value="' + eur(priceNow(p, i)) + '"></div>';
+      return '<div class="prow"><span>' + esc(o.l[0] || 'Prezzo') + (a && a[i] > 0 ? ' <small class="g">(prima ' + eurN(o.price) + ' €)</small>' : '') + '</span><input class="fld" data-pv="' + esc(p.id) + '|' + i + '" inputmode="decimal" value="' + eur(priceNow(p, i)) + '"></div>';
     }).join('') + '<div class="phbtn"><button type="button" class="btn lime" data-psave="' + esc(p.id) + '">Salva prezzi</button>' + (a ? '<button type="button" class="btn" data-preset="' + esc(p.id) + '">Prezzi originali</button>' : '') + '</div></div>';
   }
   function savePrices(id) {

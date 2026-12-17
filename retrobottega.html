@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fefefe">
 <title>Retrobottega</title>
+<!-- v79 (17/12/2026, aggiornamento 108): pulsante "Elimina dati" nel riquadro Spedire a degli ordini spediti o consegnati (nota cancellata e dati del cliente nascosti, con il worker v5.21); dopo, al posto dell'indirizzo c'e' la data. -->
 <!-- v78 (17/12/2026, aggiornamento 107): quando i pezzi scendono (Togli in Magazzino o casella pezzi in Prodotti) il numero lampeggia e compare la freccia "▼ −n"; anche i cali fatti in Prodotti vanno nello storico. -->
 <!-- v77 (17/12/2026, aggiornamento 106): pagine Preparazione e Magazzino, suono + storico di quello che togli e scarichi, Impostazioni a schede, link rapidi, versione del worker letta dal worker (v5.20), font Jost dal sito (niente Google Fonts). -->
 <!-- v77 (16/12/2026, aggiornamento 106): nuovo aspetto come anteprima B: menu nero fisso a sinistra (PC), barra nera (telefono), titolo e stato negozio in alto; Ordini: filtri per tutti gli stati + "feedback da chiedere", spedizione, periodo, ricerca anche per prodotto, tabella compatta con pallino di stato, colonne ordinabili, seleziona tutti, totale lista; dettaglio: avanzamento, un pulsante principale per stato, "Chiedi feedback" gia' da Spedito, menu Altro, copia per riga + "Copia tutti in fila", telefono con +39, frecce precedente/successivo, nota/etichette e storico chiusi. -->
@@ -1012,7 +1013,7 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
       (o.manif ? '<div class="om" style="margin-top:6px"><b>Manifesti 70x100: ' + o.manif + '</b> · da ordinare alla tipografia' + (o.enpa ? ' · <b>ENPA ' + eur(o.enpa) + '</b> (canile: ' + o.canile + ')' : '') + '</div>' : '') + '</div>';
     // spedire a: una riga per dato, icona copia; "Copia tutti in fila"
     var row = function (l, v, hl) { v = String(v || '').trim(); return v ? '<div class="kv' + (hl ? ' hl' : '') + '"><span>' + l + '</span><span class="v2">' + esc(v) + '</span><button type="button" class="cpi" data-cpi="' + esc(v) + '" aria-label="Copia ' + l + '">⧉</button></div>' : ''; };
-    var addr = '<div class="dsec dad"><div class="dsh"><span>Spedire a</span><button type="button" class="cpall" data-cpall="' + o.id + '">⧉ Copia tutti in fila</button></div>' +
+    var addr = '<div class="dsec dad"><div class="dsh"><span>Spedire a</span><button type="button" class="cpall" data-cpall="' + o.id + '">⧉ Copia tutti in fila</button>' + (o.st === 'shipped' || o.st === 'delivered' ? '<button type="button" class="cpall" data-px="' + o.id + '" title="Cancella la nota e nasconde i dati del cliente">🧹 Elimina dati</button>' : '') + '</div>' +
       row('Nome', o.name) + row('Indirizzo', a.l1) + row('Indirizzo 2', a.l2) + row('CAP', a.zip) + row('Città', a.city) + row('Provincia', a.prov) + row('Paese', a.cc) +
       row('Locker', o.locker, true) + row('Campanello', o.bell, true) + row('Telefono', o.phone ? ph39(o.phone) : '') + row('Email', o.email) +
       (o.ig ? '<div class="kv"><span>Instagram</span><span class="v2">' + (ig ? '<a class="ig" href="' + ig + '" target="_blank" rel="noopener">' + esc(o.ig) + ' ↗</a>' : esc(o.ig)) + '</span><span></span></div>' : '') +
@@ -1038,6 +1039,7 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
     var H = [[o.t * 1000, 'ordine pagato'], [o.pt, 'problema segnalato'], [o.sh, 'spedito'], [o.es, 'email spedizione'], [o.ep, 'email problema'], [o.dv, 'consegnato'], [o.fs, 'feedback chiesto'], [o.cx, 'annullato']].filter(function (x) { return x[0]; }).sort(function (x, y) { return x[0] - y[0]; });
     var hist = '<div class="dsec"><details class="dx"><summary><span>Storico</span><span>' + H.length + (H.length === 1 ? ' evento' : ' eventi') + ' ▸</span></summary><div class="hist">' +
       H.map(function (x) { var d = new Date(x[0]); return '<b>' + dmy(x[0]) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + '</b>' + x[1]; }).join('<br>') + '</div></details></div>';
+    if (o.px) addr = '<div class="dsec dad"><div class="dsh"><span>Spedire a</span></div><p class="sub" style="margin:0">🧹 Dati del cliente eliminati il ' + dmy(o.px) + '. Restano solo su Stripe.</p></div>';   // v79
     return '<div class="ord odet" data-id="' + o.id + '">' + head + items + addr + shipS + notes + hist + '</div>';
   }
   function stars(n) { n = Math.max(0, Math.min(5, n | 0)); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
@@ -2085,7 +2087,7 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
   // ---- v77: LINK RAPIDI e VERSIONE ----
   var QL = [['Stripe', 'https://dashboard.stripe.com'], ['Packlink', 'https://pro.packlink.it'], ['Cloudflare', 'https://dash.cloudflare.com/7636b9690c15de5a334446aec0ca2771'], ['Statistiche', 'https://dash.cloudflare.com/7636b9690c15de5a334446aec0ca2771/web-analytics/overview?siteTag~in=a543a9b3672a458b9d638f0d18ef1fa3&excludeBots=Yes'], ['GitHub', 'https://github.com/stickerspamsociety/stickerspamsociety.github.io'], ['Gmail', 'https://mail.google.com'], ['Sito', 'https://stickerspamsociety.github.io']];
   // la versione del worker la dice il worker stesso (/admin/info, campo "ver", dalla v5.20): niente numeri scritti qui
-  function verTxt() { return 'retrobottega v78 · worker ' + (info && info.ver ? info.ver : info ? 'vecchio (prima della v5.20)' : '…'); }
+  function verTxt() { return 'retrobottega v79 · worker ' + (info && info.ver ? info.ver : info ? 'vecchio (prima della v5.20)' : '…'); }
   function renderLinks() {
     var a = QL.map(function (x) { return '<a href="' + x[1] + '" target="_blank" rel="noopener">' + x[0] + ' ↗</a>'; });
     $('#nft').innerHTML = a.join(' · ') + '<span class="ver">' + esc(verTxt()) + '</span>';
@@ -2093,6 +2095,16 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
   }
   renderLinks();
 
+  // ---- v79: "Elimina dati" sul singolo ordine spedito o consegnato ----
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-px]'); if (!b) return;
+    var id = b.getAttribute('data-px'), o = find(id); if (!o) return;
+    if (!confirm('Elimino i dati di #' + code(o) + '?\nNome, indirizzo, telefono, email, Instagram e nota spariscono dal retrobottega. Non si torna indietro (restano solo su Stripe).')) return;
+    b.disabled = true; b.textContent = '…';
+    oapi('POST', '/admin/clean', { id: id }).then(function () {
+      magLog('Dati eliminati: #' + code(o)); setStat('Dati di #' + code(o) + ' eliminati · ' + hhmm()); loadOrders(true);
+    }).catch(function (er) { b.disabled = false; b.textContent = '🧹 Elimina dati'; setStat('Errore: ' + (er && er.message ? er.message : er)); });
+  });
 })();
 </script>
 </body>

@@ -1,5 +1,5 @@
 /* Sticker Spam Society - stile chiaro: sfondo #FEFEFE (uguale alle foto), testo nero, verde acido */
-@font-face { font-family: "SSC Display"; src: url("fonts/futura-bold-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "SSC Display"; src: url("fonts/jost-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
 
 :root {
   --bg: #fefefe;        /* sfondo pagina = sfondo delle foto: le immagini si fondono */

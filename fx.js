@@ -1,4 +1,7 @@
-/* fx.js - tubini v3.2 (7/12/2026): parte subito. Prima aspettava meta' scheda nello schermo + fino a 1,8 s a caso + 2,1 s prima di aspirare.
+/* fx.js - tubini v3.4 (17/12/2026): LibreWolf, Brave, Tor e simili falsano la lettura dei pixel (canvas) per privacy: le misure lette
+   dalla foto venivano a caso e i tubini giravano storti. Ora si controlla prima se la lettura e' vera; se e' falsata si usano le misure
+   scritte qui sotto (PRE), calcolate una volta dalle 18 foto. Con la lettura vera (Chrome, telefoni) non cambia niente.
+   tubini v3.2 (7/12/2026): parte subito. Prima aspettava meta' scheda nello schermo + fino a 1,8 s a caso + 2,1 s prima di aspirare.
    Ora: basta un quarto di scheda, partenza quasi immediata (i tubini si danno il cambio ogni 0,15 s), aspira dopo ~1,1 s. Il movimento e' lo stesso.
    tubini v3.1 (29/11/2026): sul computer, passando col mouse, l'effetto "ingrandisci al passaggio" delle schede
    (transizione CSS sulla foto) si mescolava all'animazione e in Firefox i tubini restavano storti o capovolti.
@@ -103,13 +106,47 @@
     'primavera': { xc: 0.4983, yc: 0.4531, ax: 0.99958, ay: 0.02908, lh: 0.4083, t: 0.0701, ss: -1 }
   };
 
+  // v3.4: la lettura dei pixel e' vera? (disegna un quadrato rosso e lo rilegge: deve tornare 255,0,0,255)
+  var canvasOK = (function () {
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 4;
+      var x = c.getContext('2d'); x.fillStyle = '#ff0000'; x.fillRect(0, 0, 4, 4);
+      var d = x.getImageData(0, 0, 4, 4).data;
+      for (var i = 0; i < d.length; i += 4) if (d[i] !== 255 || d[i + 1] !== 0 || d[i + 2] !== 0 || d[i + 3] !== 255) return false;
+      return true;
+    } catch (e) { return false; }
+  })();
+  // v3.4: misure gia' calcolate per ogni foto (nome del file senza estensione), usate quando il browser falsa la lettura
+  // calcolate il 17/12/2026 dalle 18 foto (stessa funzione analyze); lato acciaio (ss) ricontrollato a occhio
+  var PRE = {
+    'tubino-collezione-primavera-inglese-arancione-e-verde': { xc: 0.49971, yc: 0.41957, ax: 0.99986, ay: 0.01651, lh: 0.40667, t: 0.06671, ss: -1 },
+    'tubino-collezione-primavera-inglese-bianco-e-verde': { xc: 0.49814, yc: 0.44995, ax: 0.99988, ay: 0.01569, lh: 0.40667, t: 0.07332, ss: 1 },
+    'tubino-collezione-primavera-inglese-blu-azzurro-e-bianco': { xc: 0.49836, yc: 0.45321, ax: 0.99954, ay: 0.03048, lh: 0.40667, t: 0.06997, ss: -1 },
+    'tubino-collezione-primavera-inglese-giallo-e-blu': { xc: 0.49913, yc: 0.44553, ax: 0.99994, ay: 0.01102, lh: 0.40667, t: 0.07, ss: -1 },
+    'tubino-collezione-primavera-inglese-rosa-verde-chiaro-e-bianco': { xc: 0.49792, yc: 0.44642, ax: 0.99964, ay: 0.02686, lh: 0.40667, t: 0.06664, ss: -1 },
+    'tubino-maculato-bianco-e-rosa': { xc: 0.49828, yc: 0.43038, ax: 0.99978, ay: 0.02087, lh: 0.40667, t: 0.06999, ss: 1 },
+    'tubino-maculato-rosa-giallo-e-nero': { xc: 0.4993, yc: 0.42751, ax: 1.0, ay: -0.00202, lh: 0.40667, t: 0.07, ss: 1 },
+    'tubino-muccato-milka': { xc: 0.49732, yc: 0.45902, ax: 1.0, ay: 0.00255, lh: 0.40667, t: 0.07333, ss: -1 },
+    'tubino-not-just-for-horses': { xc: 0.49836, yc: 0.46943, ax: 0.99995, ay: 0.01006, lh: 0.40667, t: 0.07333, ss: 1 },
+    'tubino-pitonato-blu': { xc: 0.49808, yc: 0.45578, ax: 0.9995, ay: 0.03152, lh: 0.40833, t: 0.07007, ss: -1 },
+    'tubino-pitonato-giallo': { xc: 0.49976, yc: 0.40801, ax: 0.99993, ay: -0.01151, lh: 0.40667, t: 0.0767, ss: 1 },
+    'tubino-pitonato-rosso': { xc: 0.49772, yc: 0.44867, ax: 0.99992, ay: 0.01302, lh: 0.40667, t: 0.07333, ss: 1 },
+    'tubino-pitonato-verde': { xc: 0.49929, yc: 0.45257, ax: 1.0, ay: -0.00104, lh: 0.40667, t: 0.07333, ss: 1 },
+    'tubino-pitonato-viola': { xc: 0.49947, yc: 0.40391, ax: 0.99921, ay: 0.03982, lh: 0.40667, t: 0.07341, ss: 1 },
+    'tubino-tirare-tirare-tirare': { xc: 0.47354, yc: 0.48916, ax: 0.73686, ay: -0.67605, lh: 0.52, t: 0.10715, ss: -1 },
+    'tubino-zebrato-bianco': { xc: 0.49696, yc: 0.4486, ax: 0.99997, ay: -0.00824, lh: 0.40667, t: 0.07336, ss: 1 },
+    'tubino-zebrato-fetish-nero-e-acciaio': { xc: 0.49928, yc: 0.44014, ax: 0.99977, ay: 0.02163, lh: 0.40667, t: 0.07339, ss: -1 },
+    'tubino-zebrato-giallo': { xc: 0.49824, yc: 0.45614, ax: 0.99947, ay: 0.03255, lh: 0.40833, t: 0.07007, ss: -1 }
+  };
+
   var geoCache = {};
   function measure(img) {
     var key = img.currentSrc || img.src;
     if (geoCache[key]) return geoCache[key];
     var src = decodeURIComponent(key).toLowerCase();
-    var m = null;
-    try {
+    var m = null, fn = src.split('?')[0].split('/').pop().replace(/\.(png|jpe?g|webp)$/, '');
+    if (!canvasOK && PRE[fn]) m = Object.assign({ auto: false }, PRE[fn]);   // lettura falsata: misure scritte qui
+    if (!m && canvasOK) try {
       var nw = img.naturalWidth, nh = img.naturalHeight;
       var cw = 300, ch = Math.max(1, Math.round(cw * nh / nw));
       var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;

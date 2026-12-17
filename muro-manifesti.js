@@ -1,4 +1,5 @@
-/* muro-manifesti.js  (v3, 29/11/2026) - v3: Croccantini e Sticker Spam Society grandi da soli sopra la fila; il muro non passa piu' sopra al menu.
+/* muro-manifesti.js  (v4, 17/12/2026) - v4: la grana del cemento si disegna senza rileggere i pixel (LibreWolf/Brave bloccavano la lettura).
+   v3: Croccantini e Sticker Spam Society grandi da soli sopra la fila; il muro non passa piu' sopra al menu.
    v2: v2: schede dei manifesti in fila, si scorrono col dito (telefono) o con le frecce (computer).
    v1 - animazione di ingresso della sezione Manifesti: "il muro dell'attacchino".
    Sotto il titolo della sezione compare un muro di cemento; quando entra nello schermo i manifesti si attaccano uno
@@ -48,9 +49,8 @@
 
   function wall(cv, W, H) {
     var x = cv.getContext('2d'); cv.width = W; cv.height = H;
-    x.fillStyle = '#74726d'; x.fillRect(0, 0, W, H);
-    var id = x.getImageData(0, 0, W, H), p = id.data;
-    for (var i = 0; i < p.length; i += 4) { var n = (Math.random() - .5) * 34; p[i] += n; p[i + 1] += n; p[i + 2] += n; }
+    var id = x.createImageData(W, H), p = id.data;                       // v4: grana creata qui, senza leggere il canvas
+    for (var i = 0; i < p.length; i += 4) { var n = (Math.random() - .5) * 34; p[i] = 0x74 + n; p[i + 1] = 0x72 + n; p[i + 2] = 0x6d + n; p[i + 3] = 255; }
     x.putImageData(id, 0, 0);
     for (var k = 0; k < 40; k++) { x.fillStyle = 'rgba(' + (Math.random() < .5 ? '0,0,0' : '255,255,255') + ',' + (Math.random() * .06) + ')'; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, 20 + Math.random() * 120, 0, 7); x.fill(); }
     for (k = 0; k < 9; k++) {                                            // brandelli di carta vecchia

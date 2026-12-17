@@ -41,7 +41,7 @@
       m_brt: 'BRT / SDA', m_brt_s: 'Solo Italia, a domicilio.',
       m_letter: 'Lettera Italia', m_letter_s: 'Solo Italia. No tracking, no reship, no refund.',
       m_letter_off: 'Non disponibile per questo carrello: in lettera stanno 50 stickers + 2 tubini + 10 schede, oppure 2 pianali tascabili + 2 tubini, oppure 1 portaclipper + 1 tubino.',
-      m_world: 'Lettera estero', m_world_s: 'Tutto il mondo tranne l’Italia. Senza tracking, può andare persa: ti mandiamo il video di quando la imbuchiamo.',
+      m_world: 'Lettera estero', m_world_s: 'Tutto il mondo tranne l’Italia. Senza tracking, può andare persa: se ci scrivi su Instagram ti mandiamo il video di quando la imbuchiamo.',
       m_world_off: 'Non disponibile per questo carrello: in lettera stanno 50 stickers + 2 tubini + 10 schede, oppure 2 pianali tascabili + 2 tubini, oppure 1 portaclipper + 1 tubino.',
       left: 'Ti mancano {x} per la spedizione gratis sui pacchi.', gotfree: 'Spedizione gratis sui pacchi!',
       min: 'Ordine minimo {x}.',
@@ -80,7 +80,7 @@
       m_brt: 'BRT / SDA', m_brt_s: 'Italy only, home delivery.',
       m_letter: 'Letter Italy', m_letter_s: 'Italy only. No tracking, no reship, no refund.',
       m_letter_off: 'Not available for this cart: a letter holds 50 stickers + 2 tubes + 10 cards, or 2 pocket trays + 2 tubes, or 1 lighter holder + 1 tube.',
-      m_world: 'Letter abroad', m_world_s: 'Worldwide except Italy. No tracking, it can get lost: we send you a video of us dropping it in the mailbox.',
+      m_world: 'Letter abroad', m_world_s: 'Worldwide except Italy. No tracking, it can get lost: if you message us on Instagram we send you a video of us dropping it in the mailbox.',
       m_world_off: 'Not available for this cart: a letter holds 50 stickers + 2 tubes + 10 cards, or 2 pocket trays + 2 tubes, or 1 lighter holder + 1 tube.',
       left: 'Add {x} more for free parcel shipping.', gotfree: 'Free parcel shipping!',
       min: 'Minimum order {x}.',
@@ -566,7 +566,9 @@
       i2b: 'Se c\u2019\u00e8 un problema',
       i2: 'Se un errore grave ci impedisce di spedire, ti mandiamo una email. Se entro 48 ore non rispondi, annulliamo l\u2019ordine e ti rimborsiamo.',
       e_pick: 'Scegli dalla lista il punto InPost dove ritirare il pacco.',
-      filter: 'Filtra per via'
+      filter: 'Filtra per via',
+      loc: '\ud83d\udccd Usa la mia posizione', locbusy: 'Cerco dove sei\u2026', mine: 'Vicino a te',
+      locno: 'Posizione non disponibile (permesso negato o GPS spento). Scrivi il CAP o la citt\u00e0.'
     },
     en: {
       h: 'Choose your InPost pickup point',
@@ -580,7 +582,9 @@
       i2b: 'If there is a problem',
       i2: 'If a serious error stops us from shipping, we send you an email. If you don\u2019t answer within 48 hours, we cancel the order and refund you.',
       e_pick: 'Choose from the list the InPost point where you want to pick up your parcel.',
-      filter: 'Filter by street'
+      filter: 'Filter by street',
+      loc: '\ud83d\udccd Use my location', locbusy: 'Finding where you are\u2026', mine: 'Near you',
+      locno: 'Location not available (permission denied or GPS off). Type the postcode or the city.'
     }
   };
   function pk(k, vars) { var s = (PK_T[lang === 'en' ? 'en' : 'it'] || PK_T.it)[k] || k; if (vars) for (var x in vars) s = s.replace('{' + x + '}', vars[x]); return s; }
@@ -700,9 +704,12 @@
     var h = head +
       '<div class="pk-form"><input id="pkq" class="pk-in" type="text" inputmode="search" autocomplete="postal-code" placeholder="' + esc(pk('ph')) + '" aria-label="' + esc(pk('ph')) + '" value="' + esc(pickQ) + '">' +
       '<button type="button" class="pk-go" data-pk="go">' + esc(pk('go')) + '</button></div>' +
+      (navigator.geolocation ? '<button type="button" class="pk-loc" data-pk="loc">' + esc(pk('loc')) + '</button>' : '') +   // v107: punti InPost vicino a dove sei
       '<ul class="pk-sug" id="pksug">' + pkSugHtml() + '</ul>';
     if (pickup) h += '<button type="button" class="rm" data-pk="keep">' + esc(pk('keep')) + '</button>';
     if (pickState === 'busy') h += '<div class="pk-msg" role="status">' + esc(pk('busy')) + '</div>';
+    else if (pickState === 'locbusy') h += '<div class="pk-msg" role="status">' + esc(pk('locbusy')) + '</div>';
+    else if (pickState === 'locno') h += '<div class="pk-msg bad" role="alert">' + esc(pk('locno')) + '</div>';
     else if (pickState === 'error') h += '<div class="pk-msg bad" role="alert">' + esc(pk('err')) + '</div>';
     else if (pickState === 'done') {
       if (!pickRes.length) h += '<div class="pk-msg" role="status">' + esc(pk('none')) + '</div>';
@@ -736,6 +743,15 @@
     else if (a === 'keep') { pickOpen = false; renderPick(); }
     else if (a === 'clear') { pickup = null; save(PICK_KEY, null); pickOpen = false; renderPick(); }
     else if (a === 'sug') { var s = pickSug[+b.getAttribute('data-i')]; if (!s) return; pickQ = s.n + ' (' + s.p + ')'; pkSearch(s); }
+    else if (a === 'loc') {                          // v107: posizione del telefono/PC, arrotondata (~100 m) prima di mandarla a InPost
+      if (!navigator.geolocation) return;
+      var lid = ++pickReq; pickSug = []; pickState = 'locbusy'; pickRes = null; renderPick();
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        if (lid !== pickReq) return;
+        var la = Math.round(pos.coords.latitude * 1000) / 1000, lo = Math.round(pos.coords.longitude * 1000) / 1000;
+        pickQ = ''; pkSearch({ lat: la, lon: lo, n: pk('mine'), p: '' });
+      }, function () { if (lid !== pickReq) return; pickState = 'locno'; renderPick(); }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 });
+    }
     else if (a === 'i1') { pkI1 = !pkI1; renderPick(); }
     else if (a === 'i2') { pkI2 = !pkI2; renderPick(); }
   });
@@ -1229,6 +1245,7 @@
         var rs = rg.getClientRects(); for (var k = 0; k < rs.length; k++) add(rs[k]);
       }
       var art = hero.querySelector('.hero-art'); if (art) { var ar = art.getBoundingClientRect(); rects.push([ar.left - hr.left - 40, ar.top - hr.top - 40, ar.width + 80, ar.height + 80]); }
+      zones = rects;                                                    // v107: zone tenute anche in memoria
       mx.clearRect(0, 0, W, H);
       mx.save(); mx.shadowColor = '#000'; mx.shadowBlur = 44; mx.shadowOffsetX = off; mx.fillStyle = '#000';
       for (var j = 0; j < rects.length; j++) { var q = rects[j]; mx.fillRect(q[0] - off, q[1], q[2], q[3]); mx.fillRect(q[0] - off, q[1], q[2], q[3]); }
@@ -1243,9 +1260,17 @@
       BND = [Math.min(18, Math.ceil(W / (2.83 * S))), Math.min(10, Math.ceil(H / (1.8 * S))), Math.min(18, Math.ceil(W / (2.83 * S)))];
       buildMask();
     }
+    // v107: quanto e' libero un punto, calcolato dalle zone (distanza dalla zona piu' vicina, sfumata su 44 px come l'ombra)
+    // e non piu' rileggendo i pixel del canvas: LibreWolf/Brave/Tor falsano la lettura e i tubi finivano sopra le scritte
+    var zones = [];
     function freeness(pt) {
       var q = proj(pt); if (q[0] < 0 || q[0] > W || q[1] < 0 || q[1] > H) return -1;
-      try { return 255 - mx.getImageData(Math.floor(q[0]), Math.floor(q[1]), 1, 1).data[3]; } catch (e) { return 255; }
+      var dmin = 1e9;
+      for (var i = 0; i < zones.length; i++) {
+        var z = zones[i], ddx = Math.max(z[0] - q[0], 0, q[0] - (z[0] + z[2])), ddy = Math.max(z[1] - q[1], 0, q[1] - (z[1] + z[3]));
+        var d = Math.sqrt(ddx * ddx + ddy * ddy); if (d < dmin) dmin = d;
+      }
+      return Math.round(255 * Math.min(1, dmin / 44));
     }
     function newPipe(delay) {
       var best = null, bf = -2;

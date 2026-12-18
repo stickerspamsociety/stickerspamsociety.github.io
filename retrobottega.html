@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fefefe">
 <title>Retrobottega</title>
+<!-- v83 (18/12/2026, aggiornamento 116): "Rileggi le magliette da Printful": a lettura finita la scritta in alto diventa "Magliette rilette da Printful (N) ✓" oppure l'errore (prima restava "Leggo da Printful..." per sempre). -->
 <!-- v82 (18/12/2026, aggiornamento 114): il locker InPost si vede, si copia e va nel CSV Packlink tutto in MAIUSCOLO (richiesta utente: in Packlink altrimenti non lo trova). -->
 <!-- v81 (18/12/2026, aggiornamento 110): pagina Magliette: "✓ Salvato" accanto ai pulsanti; ordini senza bozza (vanno su Printful gia' confermati, serve worker v5.23);
      "Annulla su Printful", "Elimina dati", "Invia a Printful" se non e' arrivato, "Copia" tracking, "Ricollega avvisi", "Apri Printful", data di scadenza del token. -->
@@ -2020,8 +2021,11 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
   var tee = null, teeErr = '', teeBusy = false, teeMsg = '';   // v81: teeMsg = conferma visibile accanto ai pulsanti
   var TEEST = { draft: ['Bozza: da confermare', 'red'], pending: ['Su Printful, in attesa di stampa (si può annullare)', 'amb'], inprocess: ['In produzione', 'amb'], partial: ['Spedito in parte', 'lime'], fulfilled: ['Spedito', 'lime'], onhold: ['In attesa: guarda su Printful', 'red'], failed: ['Fallito: guarda su Printful', 'red'], canceled: ['Annullato', ''], archived: ['Archiviato', ''] };
   function loadTee(fresh) {
-    oapi('GET', '/admin/tee' + (fresh ? '?fresh=1' : '')).then(function (j) { tee = j; teeErr = ''; renderTee(); })
-      .catch(function (e) { teeErr = e.message; renderTee(); });
+    oapi('GET', '/admin/tee' + (fresh ? '?fresh=1' : '')).then(function (j) {
+      tee = j; teeErr = ''; renderTee();
+      // v83: prima la scritta "Leggo da Printful..." restava li' per sempre anche a lettura finita
+      if (fresh) setStat(j.cerr ? 'Printful non letto: ' + j.cerr : 'Magliette rilette da Printful (' + ((j.cat || []).length) + ') ✓', !!j.cerr);
+    }).catch(function (e) { teeErr = e.message; renderTee(); if (fresh) setStat('Printful non letto: ' + e.message, true); });
   }
   function teeBadge() {
     var n = tee ? tee.orders.filter(function (o) { return !o.pf || o.pf.st === 'draft' || o.err || /onhold|failed/.test(o.pf.st || ''); }).length : 0;
@@ -2185,7 +2189,7 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
   // ---- v77: LINK RAPIDI e VERSIONE ----
   var QL = [['Stripe', 'https://dashboard.stripe.com'], ['Packlink', 'https://pro.packlink.it'], ['Cloudflare', 'https://dash.cloudflare.com/7636b9690c15de5a334446aec0ca2771'], ['Statistiche', 'https://dash.cloudflare.com/7636b9690c15de5a334446aec0ca2771/web-analytics/overview?siteTag~in=a543a9b3672a458b9d638f0d18ef1fa3&excludeBots=Yes'], ['GitHub', 'https://github.com/stickerspamsociety/stickerspamsociety.github.io'], ['Gmail', 'https://mail.google.com'], ['Sito', 'https://stickerspamsociety.github.io']];
   // la versione del worker la dice il worker stesso (/admin/info, campo "ver", dalla v5.20): niente numeri scritti qui
-  function verTxt() { return 'retrobottega v81 · worker ' + (info && info.ver ? info.ver : info ? 'vecchio (prima della v5.20)' : '…'); }
+  function verTxt() { return 'retrobottega v83 · worker ' + (info && info.ver ? info.ver : info ? 'vecchio (prima della v5.20)' : '…'); }
   function renderLinks() {
     var a = QL.map(function (x) { return '<a href="' + x[1] + '" target="_blank" rel="noopener">' + x[0] + ' ↗</a>'; });
     $('#nft').innerHTML = a.join(' · ') + '<span class="ver">' + esc(verTxt()) + '</span>';

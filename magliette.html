@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Magliette | Sticker Spam Society</title>
+  <!-- magliette.html (v1, 18/12/2026, aggiornamento 111): pagina a parte delle magliette, come il gioco (decisione utente 18/12).
+       Stesso stile del negozio (style.css), suo carrello e suo pagamento (magliette.js). La lingua e' la stessa scelta nel negozio. -->
+  <meta property="og:title" content="Magliette | Sticker Spam Society">
+  <meta property="og:image" content="https://stickerspamsociety.github.io/img/og.jpg">
+  <meta name="theme-color" content="#fefefe">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=100">
+  <style>
+    .mg-torna{background:var(--ink);color:var(--acid);padding:8px 14px;font-size:.85rem;text-transform:uppercase;text-decoration:none}
+    .mg-giu{max-width:1180px;margin:0 auto;padding:0 20px 40px}
+  </style>
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="index.html"><span><img src="img/logo.png" alt="Sticker Spam Society"></span></a>
+  <div class="tools">
+    <div class="lang" role="group" aria-label="Lingua / Language">
+      <button type="button" data-lang="it" aria-pressed="true">IT</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="mg-torna" id="mgTorna" href="index.html">← Negozio</a>
+  </div>
+</header>
+
+<main id="mg-pagina"></main>
+<div class="mg-giu"><a class="mg-torna" id="mgTorna2" href="index.html">← Torna al negozio</a></div>
+
+<footer>
+  <p><a href="privacy.html">Privacy</a><a href="termini.html" id="mgTermini">Termini</a><a href="https://www.instagram.com/stickerspams" target="_blank" rel="noopener">Instagram</a></p>
+  <p style="margin-top:10px">© 2026 Sticker Spam Society</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* lingua: la stessa del negozio (chiave ssc_lang), cambiabile anche qui */
+(function () {
+  var L = 'it';
+  try { var l0 = localStorage.getItem('ssc_lang'); if (l0 === 'en' || l0 === 'it') L = l0; else if ((navigator.language || '').slice(0, 2) !== 'it') L = 'en'; } catch (e) {}
+  function metti(l) {
+    L = l; document.documentElement.lang = l;
+    document.querySelectorAll('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lang') === l ? 'true' : 'false'); });
+    document.getElementById('mgTorna').textContent = l === 'en' ? '← Shop' : '← Negozio';
+    document.getElementById('mgTorna2').textContent = l === 'en' ? '← Back to the shop' : '← Torna al negozio';
+    document.getElementById('mgTermini').textContent = l === 'en' ? 'Terms' : 'Termini';
+    document.title = (l === 'en' ? 'T-shirts' : 'Magliette') + ' | Sticker Spam Society';
+  }
+  document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { var l = b.getAttribute('data-lang'); try { localStorage.setItem('ssc_lang', l); } catch (e) {} metti(l); }); });
+  metti(L);
+})();
+</script>
+<script src="config.js"></script>
+<script src="magliette.js?v=6"></script>
+</body>
+</html>

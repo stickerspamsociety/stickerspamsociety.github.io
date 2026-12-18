@@ -1,4 +1,9 @@
-/* magliette.js  (v4, 18/12/2026, aggiornamento 110) - etichetta NUOVA (14 giorni, la decide il worker v5.23), foto grande al tocco
+/* magliette.js  (v6, 18/12/2026, aggiornamento 111) - richieste utente del 18/12: 1) magliette SEPARATE, in una pagina a parte come il gioco
+   (magliette.html); la pagina del negozio torna com'era (XTC ART prima) e ha solo la voce MAGLIETTE, ultima della barra, che porta qui
+   (la mette magliette-link.js). Questo file gira SOLO in magliette.html. 2) tolte le strisce sulle foto.
+   3) sul telefono (fino a 640px) 2 magliette per riga (foto, nome, prezzo); un tocco apre la scheda grande con taglie e Aggiungi,
+   si chiude con la X, toccando fuori, con Indietro o Esc (come gli stickers in griglia-telefono.js).
+   (v4, 18/12/2026, aggiornamento 110) - etichetta NUOVA (14 giorni, la decide il worker v5.23), foto grande al tocco
    (con il RETRO se Printful ha la grafica del retro), taglie esaurite su Printful non compaiono, massimo 10 per taglia e 20 in tutto,
    pulsante Condividi, ?m=<id> evidenzia la maglietta. POSIZIONE CORRETTA: la barra delle sezioni resta subito sotto la striscia che scorre (come prima);
    le magliette stanno DOPO la barra, prima delle schede degli sticker; nella barra c'e' la voce MAGLIETTE.
@@ -76,7 +81,6 @@
     '.mg-card{border:3px solid var(--ink);background:#fff;display:flex;flex-direction:column}' +
     '.mg-ph{background:#ecece6;aspect-ratio:1/1;position:relative;overflow:hidden;filter:contrast(1.08)}' +
     '.mg-ph img{width:100%;height:100%;object-fit:contain;display:block}' +
-    '.mg-ph:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;mix-blend-mode:multiply;background:repeating-linear-gradient(0deg,#000 0 1px,transparent 1px 3px)}' +
     '.mg-b{padding:12px 14px 14px;display:flex;flex-direction:column;gap:10px;flex:1}' +
     '.mg-n{font-size:1.05rem;text-transform:uppercase;line-height:1.15}' +
     '.mg-p{font-size:1.15rem}' +
@@ -104,28 +108,60 @@
     '.mg-fine{padding:0 12px 12px;font-size:.72rem;color:var(--mute);display:flex;flex-direction:column;gap:5px}' +
     '.mg-pay{width:100%;text-align:center}' +
     '.mg-tt{margin-top:22px;font-size:.85rem}' +
-    '@media (max-width:820px){body.mg-avista #cartTab{opacity:0;pointer-events:none}.mg-lay{grid-template-columns:1fr}.mg-cart{position:static}#magliette h2{font-size:1.7rem}}';
+    '@media (max-width:820px){body.mg-avista #cartTab{opacity:0;pointer-events:none}.mg-lay{grid-template-columns:1fr}.mg-cart{position:static}#magliette h2{font-size:1.7rem}}' +
+    '@media (max-width:640px){.mg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}' +
+    '.mg-card:not(.mg-big){border-width:1px;cursor:zoom-in}.mg-card:not(.mg-big) .mg-ph{cursor:zoom-in}' +
+    '.mg-card:not(.mg-big) .mg-b{padding:8px 8px 10px;gap:4px}' +
+    '.mg-card:not(.mg-big) .mg-b>:not(.mg-n):not(.mg-p){display:none}' +
+    '.mg-card:not(.mg-big) .mg-n{font-size:.82rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}' +
+    '.mg-card:not(.mg-big) .mg-p{font-size:.95rem}.mg-card:not(.mg-big) .mg-p small{display:none}' +
+    '.mg-card:not(.mg-big) .mg-new{font-size:.6rem;padding:2px 5px;top:5px;left:5px}}' +
+    '.mg-card.mg-big{position:fixed;z-index:86;left:0;right:0;top:5vh;margin:0 auto;width:min(92vw,420px);max-height:90vh;max-height:90dvh;overflow-y:auto;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--acid);background:#fff}' +
+    '.mg-veil{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.6)}' +
+    '.mg-x{position:fixed;top:10px;right:10px;z-index:87;width:44px;height:44px;border-radius:50%;border:2px solid #f4f1e8;background:#0b0b0b;color:#f4f1e8;font-size:20px;line-height:1;cursor:pointer}';
+  var MQ = window.matchMedia('(max-width: 640px)');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   // ---- foto della maglietta: il mockup di Printful, servito dal worker ----
   function foto(m) { return '<img src="' + esc(API + m.img) + '" alt="' + esc(m[lang()]) + '" loading="lazy" decoding="async">'; }
 
   // ---- costruzione ----
-  var dopo = document.querySelector('.marquee') || document.querySelector('.hero');
-  if (!dopo) return;
+  var casa = document.getElementById('mg-pagina');                 // solo nella pagina magliette.html
+  if (!casa) return;
   var sec = document.createElement('section'); sec.id = 'magliette'; sec.setAttribute('aria-label', 'Magliette'); sec.hidden = true;
-  var catbar = document.getElementById('catbar'), shop = document.getElementById('shop');
-  if (shop) shop.parentNode.insertBefore(sec, shop); else dopo.parentNode.insertBefore(sec, dopo.nextSibling);
+  casa.appendChild(sec);
+  var catbar = null;
   // voce MAGLIETTE nella barra delle sezioni (app.js riscrive la barra al cambio lingua: la rimetto se sparisce)
   function chip() {
     if (!catbar || !MAGLIE.length) return;
     var c = catbar.querySelector('a[data-mg]');
-    if (!c) { c = document.createElement('a'); c.className = 'chip'; c.href = '#magliette'; c.setAttribute('data-mg', '1'); catbar.insertBefore(c, catbar.firstChild); }
+    if (!c) { c = document.createElement('a'); c.className = 'chip'; c.href = '#magliette'; c.setAttribute('data-mg', '1'); }
+    if (catbar.lastElementChild !== c) catbar.appendChild(c);
     if (c.textContent !== t('tab_b')) c.textContent = t('tab_b');
   }
   if (catbar && window.MutationObserver) new MutationObserver(chip).observe(catbar, { childList: true });
 
   var scelta = {}; // id -> taglia
+  var aperta = null, velo = null, xb = null, spinto = false, ovPrima = '';
+  function segnaAperta() { if (!aperta) return; var c = sec.querySelector('.mg-card[data-id="' + aperta + '"]'); if (c) c.classList.add('mg-big'); }
+  function apri(id) {
+    aperta = id; segnaAperta();
+    velo = document.createElement('div'); velo.className = 'mg-veil'; velo.addEventListener('click', function () { chiudi(false); });
+    xb = document.createElement('button'); xb.type = 'button'; xb.className = 'mg-x'; xb.textContent = '\u2715'; xb.setAttribute('aria-label', t('chiudi'));
+    xb.addEventListener('click', function () { chiudi(false); });
+    document.body.appendChild(velo); document.body.appendChild(xb);
+    ovPrima = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    try { history.pushState({ mgZoom: 1 }, ''); spinto = true; } catch (e) { spinto = false; }
+  }
+  function chiudi(daIndietro) {
+    if (!aperta) return;
+    var c = sec.querySelector('.mg-card[data-id="' + aperta + '"]'); if (c) c.classList.remove('mg-big');
+    aperta = null; if (velo) velo.remove(); if (xb) xb.remove(); velo = xb = null;
+    document.body.style.overflow = ovPrima;
+    if (spinto && !daIndietro) { spinto = false; try { history.back(); } catch (e) {} }
+    spinto = false;
+  }
+  window.addEventListener('popstate', function () { if (aperta) chiudi(true); });
   function disegna() {
     var na = document.querySelector('.nav a[data-mg]'); if (na) na.textContent = t('tab_b'); chip();
     var L = lang();
@@ -147,6 +183,7 @@
       }).join('') + '</div>' +
       '<aside class="mg-cart"><h3>' + esc(t('carr')) + '</h3><div class="mg-cl">' + righe() + '</div>' +
       '<div class="mg-fine"><span>' + esc(t('tempi')) + '</span><span>' + esc(t('resi')) + '</span></div></aside></div>';
+    segnaAperta();
   }
   function trova(id) { for (var i = 0; i < MAGLIE.length; i++) if (MAGLIE[i].id === id) return MAGLIE[i]; }
   function righe() {
@@ -175,10 +212,12 @@
     d.addEventListener('click', function (e) { var x = e.target.closest('button'); if (x && x.getAttribute('data-l') !== 'x') { grande(m, x.getAttribute('data-l')); return; } if (x || e.target === d) d.remove(); });
     document.body.appendChild(d); var cb = d.querySelector('[data-l="x"]'); if (cb) cb.focus();
   }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var l = document.querySelector('.mg-lb'); if (l) l.remove(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var l = document.querySelector('.mg-lb'); if (l) { l.remove(); return; } if (aperta) chiudi(false); } });
   sec.addEventListener('keydown', function (e) { var ph = e.target.closest && e.target.closest('.mg-ph'); if (ph && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); grande(trova(ph.closest('.mg-card').getAttribute('data-id')), 'f'); } });
   function quante() { return cart.reduce(function (n, r) { return n + r.q; }, 0); }
   sec.addEventListener('click', function (e) {
+    var pc = e.target.closest('.mg-card');
+    if (MQ.matches && pc && !pc.classList.contains('mg-big')) { if (!aperta) apri(pc.getAttribute('data-id')); return; }
     var ph = e.target.closest('.mg-ph'); if (ph) { grande(trova(ph.closest('.mg-card').getAttribute('data-id')), 'f'); return; }
     var b = e.target.closest('button'); if (!b) return;
     var card = b.closest('.mg-card');
@@ -190,7 +229,7 @@
       if (quante() >= 20) { avviso(t('max20')); return; }
       if (r && r.q >= 10) { avviso(t('max10')); return; }
       if (r) r.q++; else cart.push({ id: id, s: s, q: 1 });
-      salva(); disegna(); avviso(t('aggiunta')); return;
+      salva(); if (aperta) chiudi(false); disegna(); avviso(t('aggiunta')); return;
     }
     if (b.classList.contains('mg-sh') && card) {                       // condividi: stessa frase approvata del resto del sito (11/12/2026)
       var m = trova(card.getAttribute('data-id')), url = location.origin + location.pathname + '?m=' + encodeURIComponent(m.id) + '#magliette';
@@ -220,7 +259,7 @@
   // cambio lingua: ridisegna
   document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { setTimeout(disegna, 0); }); });
   // voce "Magliette" nel menu in alto: porta alla sezione (compare solo se ci sono magliette)
-  var nav = document.querySelector('.nav'), na = null;
+  var nav = null, na = null;
   function avvia(j) {
     MAGLIE = (j && Array.isArray(j.list)) ? j.list : [];
     if (j && Number(j.price) > 0) PREZZO = Number(j.price);
@@ -228,7 +267,7 @@
     cart = cart.filter(function (r) { var m = trova(r.id); return m && (m.sizes || []).indexOf(r.s) >= 0; }); salva();
     sec.hidden = false;
     chip();
-    if (nav && !na) { na = document.createElement('a'); na.href = '#magliette'; na.setAttribute('data-mg', '1'); nav.insertBefore(na, nav.children[1] || null); }
+    if (nav && !na) { na = document.createElement('a'); na.href = '#magliette'; na.setAttribute('data-mg', '1'); nav.appendChild(na); }
     disegna();
     try { new IntersectionObserver(function (es) { document.body.classList.toggle('mg-avista', es[0].isIntersecting); }, { threshold: 0.15 }).observe(sec); } catch (e) {}
     var qm = (location.search.match(/[?&]m=([^&]+)/) || [])[1];

@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fefefe">
 <title>Retrobottega</title>
+<!-- v82 (18/12/2026, aggiornamento 114): il locker InPost si vede, si copia e va nel CSV Packlink tutto in MAIUSCOLO (richiesta utente: in Packlink altrimenti non lo trova). -->
 <!-- v81 (18/12/2026, aggiornamento 110): pagina Magliette: "✓ Salvato" accanto ai pulsanti; ordini senza bozza (vanno su Printful gia' confermati, serve worker v5.23);
      "Annulla su Printful", "Elimina dati", "Invia a Printful" se non e' arrivato, "Copia" tracking, "Ricollega avvisi", "Apri Printful", data di scadenza del token. -->
 <!-- v80 (18/12/2026, aggiornamento 109): pagina "Magliette" (Printful): ordini magliette pagati a parte, pulsante "Conferma su Printful" (addebito solo allora), riprova bozza, aggiorna stato e tracking; prezzo unico, nomi sul sito, nascondi, spegni sezione; collega avvisi di spedizione. -->
@@ -808,6 +809,7 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
   }
   function fixMeta(o) {                               // valori mancanti (ordini vecchi o Worker vecchio)
     o.st = o.st || 'new'; o.trk = o.trk || ''; o.note = o.note || ''; o.tag = o.tag || '';
+    if (o.locker) o.locker = String(o.locker).toUpperCase();   // v82: locker InPost tutto MAIUSCOLO (Packlink altrimenti non lo trova): vale per scheda, copia e CSV
     o.car = o.car || (o.method === 'inpost' ? 'inpost' : (o.method === 'letter' || o.method === 'letterworld') ? 'poste' : '');
     o.pt = o.pt || 0; o.sh = o.sh || 0; o.dv = o.dv || 0; o.es = o.es || 0; o.ep = o.ep || 0; o.rs = o.rs || 0; o.cx = o.cx || 0; o.fmt = o.fmt || ''; o.fs = o.fs || 0;
     return o;

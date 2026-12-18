@@ -1,4 +1,8 @@
-/* magliette.js  (v3, 18/12/2026) - collegata al worker v5.22: magliette, taglie, foto e prezzo arrivano da GET /maglie
+/* magliette.js  (v4, 18/12/2026, aggiornamento 110) - etichetta NUOVA (14 giorni, la decide il worker v5.23), foto grande al tocco
+   (con il RETRO se Printful ha la grafica del retro), taglie esaurite su Printful non compaiono, massimo 10 per taglia e 20 in tutto,
+   pulsante Condividi, ?m=<id> evidenzia la maglietta. POSIZIONE CORRETTA: la barra delle sezioni resta subito sotto la striscia che scorre (come prima);
+   le magliette stanno DOPO la barra, prima delle schede degli sticker; nella barra c'e' la voce MAGLIETTE.
+   v3 (18/12/2026) - collegata al worker v5.22: magliette, taglie, foto e prezzo arrivano da GET /maglie
    (il worker li legge da Printful); il pagamento parte da POST /maglie/checkout (Stripe separato). Se il worker non risponde
    o non ci sono magliette, la sezione NON compare.
    Prima versione (v2 ANTEPRIMA, 18/12/2026) - sezione MAGLIETTE in cima al negozio, senza schede/linguette (decisione utente:
@@ -30,7 +34,8 @@
       tempi: 'I tempi di spedizione li comunichiamo man mano che sono pronte le stampe. Di solito ci mettiamo più di una settimana: un po\' di pazienza per un prodotto che merita.',
       resi: 'Stampate su ordinazione: niente cambi di taglia. Controlla la taglia prima di ordinare.',
       tab_t: 'Tabella taglie', errore: 'Pagamento non partito: riprova tra poco.', attendi: 'Un attimo…',
-      togli: 'Togli'
+      togli: 'Togli', cond: 'Condividi', condm: 'Hey! Guarda cosa ho trovato nel menù di Sticker Spam', copiato: 'Link copiato',
+      nuova: 'Nuova', fronte: 'Fronte', retro: 'Retro', chiudi: 'Chiudi', max10: 'Massimo 10 per taglia', max20: 'Massimo 20 magliette per ordine'
     },
     en: {
       tab_a: 'Stickers & co.', tab_b: 'T-shirts',
@@ -44,7 +49,8 @@
       tempi: 'We let you know the shipping times as the prints get ready. It usually takes us more than a week: a little patience for a product worth it.',
       resi: 'Printed to order: no size exchanges. Check your size before ordering.',
       tab_t: 'Size chart', errore: 'Payment did not start: try again shortly.', attendi: 'One moment…',
-      togli: 'Remove'
+      togli: 'Remove', cond: 'Share', condm: 'Hey! Look what I found on the Sticker Spam menu', copiato: 'Link copied',
+      nuova: 'New', fronte: 'Front', retro: 'Back', chiudi: 'Close', max10: 'Max 10 per size', max20: 'Max 20 t-shirts per order'
     }
   };
   // Gildan 5000, misure del capo in cm (larghezza petto / lunghezza): DA VERIFICARE sulla scheda Printful prima della pubblicazione
@@ -78,7 +84,14 @@
     '.mg-sz button{min-width:44px;cursor:pointer;background:transparent;border:2px solid var(--line);padding:5px 8px;font-size:.8rem}' +
     '.mg-sz button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--acid)}' +
     '.mg-add{margin-top:auto}' +
+    '.mg-sh{align-self:flex-start;cursor:pointer;background:none;border:2px solid var(--line);padding:4px 10px;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}' +
+    '.mg-card.mg-hi{outline:4px solid var(--acid);outline-offset:3px}' +
     '.mg-add.no{opacity:.55}' +
+    '.mg-ph{cursor:zoom-in}.mg-new{position:absolute;top:10px;left:10px;z-index:2;background:var(--acid);color:#000;border:2px solid #000;padding:2px 8px;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}' +
+    '.mg-lb{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}' +
+    '.mg-lb img{max-width:100%;max-height:78vh;object-fit:contain;background:#ecece6}' +
+    '.mg-lb .mg-lbb{display:flex;gap:8px}.mg-lb button{border:2px solid #fff;background:none;color:#fff;padding:6px 14px;cursor:pointer;text-transform:uppercase;font-size:.8rem}' +
+    '.mg-lb button[aria-pressed="true"]{background:var(--acid);color:#000;border-color:var(--acid)}' +
     '#cartTab{transition:opacity .2s}' +
     '.mg-cart{border:3px solid var(--ink);background:#fff;position:sticky;top:76px}' +
     '.mg-cart h3{background:var(--ink);color:var(--acid);text-transform:uppercase;padding:9px 12px;font-size:.95rem;letter-spacing:.05em}' +
@@ -101,12 +114,20 @@
   var dopo = document.querySelector('.marquee') || document.querySelector('.hero');
   if (!dopo) return;
   var sec = document.createElement('section'); sec.id = 'magliette'; sec.setAttribute('aria-label', 'Magliette'); sec.hidden = true;
-  var catbar = document.getElementById('catbar');
-  if (catbar) catbar.parentNode.insertBefore(sec, catbar); else dopo.parentNode.insertBefore(sec, dopo.nextSibling);
+  var catbar = document.getElementById('catbar'), shop = document.getElementById('shop');
+  if (shop) shop.parentNode.insertBefore(sec, shop); else dopo.parentNode.insertBefore(sec, dopo.nextSibling);
+  // voce MAGLIETTE nella barra delle sezioni (app.js riscrive la barra al cambio lingua: la rimetto se sparisce)
+  function chip() {
+    if (!catbar || !MAGLIE.length) return;
+    var c = catbar.querySelector('a[data-mg]');
+    if (!c) { c = document.createElement('a'); c.className = 'chip'; c.href = '#magliette'; c.setAttribute('data-mg', '1'); catbar.insertBefore(c, catbar.firstChild); }
+    if (c.textContent !== t('tab_b')) c.textContent = t('tab_b');
+  }
+  if (catbar && window.MutationObserver) new MutationObserver(chip).observe(catbar, { childList: true });
 
   var scelta = {}; // id -> taglia
   function disegna() {
-    var na = document.querySelector('.nav a[data-mg]'); if (na) na.textContent = t('tab_b');
+    var na = document.querySelector('.nav a[data-mg]'); if (na) na.textContent = t('tab_b'); chip();
     var L = lang();
     sec.innerHTML =
       '<h2>' + esc(t('titolo')) + '</h2>' +
@@ -116,11 +137,12 @@
       '<div class="mg-lay"><div class="mg-grid">' + MAGLIE.map(function (m) {
         var sz = scelta[m.id];
         return '<article class="mg-card" data-id="' + m.id + '">' +
-          '<div class="mg-ph">' + foto(m) + '</div>' +
+          '<div class="mg-ph" role="button" tabindex="0" aria-label="' + esc(m[L]) + '">' + (m.nw ? '<span class="mg-new">' + esc(t('nuova')) + '</span>' : '') + foto(m) + '</div>' +
           '<div class="mg-b"><div class="mg-n">' + esc(m[L]) + '</div><div class="mg-p">' + eur(PREZZO) + ' <small>· ' + esc(t('sped')) + '</small></div>' +
           '<div><small>' + esc(t('taglia')) + '</small><div class="mg-sz">' + (m.sizes || TAGLIE).map(function (s) {
             return '<button type="button" data-sz="' + s + '" aria-pressed="' + (sz === s) + '">' + s + '</button>'; }).join('') + '</div></div>' +
           '<button type="button" class="btn mg-add' + (sz ? '' : ' no') + '">' + esc(sz ? t('aggiungi') + ' · ' + sz : t('scegli')) + '</button>' +
+          '<button type="button" class="mg-sh">' + esc(t('cond')) + '</button>' +
           '</div></article>';
       }).join('') + '</div>' +
       '<aside class="mg-cart"><h3>' + esc(t('carr')) + '</h3><div class="mg-cl">' + righe() + '</div>' +
@@ -142,7 +164,22 @@
   }
   function avviso(msg) { var el = document.getElementById('toast'); if (!el) return; el.textContent = msg; el.classList.add('show'); setTimeout(function () { el.classList.remove('show'); }, 2600); }
 
+  // foto grande (fronte / retro se Printful ha la grafica del retro)
+  function grande(m, lato) {
+    var old = document.querySelector('.mg-lb'); if (old) old.remove();
+    var d = document.createElement('div'); d.className = 'mg-lb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', m[lang()]);
+    var src = lato === 'b' && m.back ? m.back : m.img;
+    d.innerHTML = '<img src="' + esc(API + src) + '" alt="' + esc(m[lang()]) + '"><div class="mg-lbb">' +
+      (m.back ? '<button type="button" data-l="f" aria-pressed="' + (lato !== 'b') + '">' + esc(t('fronte')) + '</button><button type="button" data-l="b" aria-pressed="' + (lato === 'b') + '">' + esc(t('retro')) + '</button>' : '') +
+      '<button type="button" data-l="x">' + esc(t('chiudi')) + '</button></div>';
+    d.addEventListener('click', function (e) { var x = e.target.closest('button'); if (x && x.getAttribute('data-l') !== 'x') { grande(m, x.getAttribute('data-l')); return; } if (x || e.target === d) d.remove(); });
+    document.body.appendChild(d); var cb = d.querySelector('[data-l="x"]'); if (cb) cb.focus();
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var l = document.querySelector('.mg-lb'); if (l) l.remove(); } });
+  sec.addEventListener('keydown', function (e) { var ph = e.target.closest && e.target.closest('.mg-ph'); if (ph && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); grande(trova(ph.closest('.mg-card').getAttribute('data-id')), 'f'); } });
+  function quante() { return cart.reduce(function (n, r) { return n + r.q; }, 0); }
   sec.addEventListener('click', function (e) {
+    var ph = e.target.closest('.mg-ph'); if (ph) { grande(trova(ph.closest('.mg-card').getAttribute('data-id')), 'f'); return; }
     var b = e.target.closest('button'); if (!b) return;
     var card = b.closest('.mg-card');
     if (b.hasAttribute('data-sz') && card) { scelta[card.getAttribute('data-id')] = b.getAttribute('data-sz'); disegna(); return; }
@@ -150,11 +187,24 @@
       var id = card.getAttribute('data-id'), s = scelta[id];
       if (!s) { avviso(t('scegli')); return; }
       var r = cart.filter(function (x) { return x.id === id && x.s === s; })[0];
+      if (quante() >= 20) { avviso(t('max20')); return; }
+      if (r && r.q >= 10) { avviso(t('max10')); return; }
       if (r) r.q++; else cart.push({ id: id, s: s, q: 1 });
       salva(); disegna(); avviso(t('aggiunta')); return;
     }
+    if (b.classList.contains('mg-sh') && card) {                       // condividi: stessa frase approvata del resto del sito (11/12/2026)
+      var m = trova(card.getAttribute('data-id')), url = location.origin + location.pathname + '?m=' + encodeURIComponent(m.id) + '#magliette';
+      if (navigator.share) { navigator.share({ title: m[lang()], text: t('condm'), url: url }).catch(function () {}); return; }
+      var txt = t('condm') + ' ' + url;
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { avviso(t('copiato')); }, function () { prompt('', txt); });
+      else prompt('', txt);
+      return;
+    }
     if (b.hasAttribute('data-d')) {
-      var i = +b.getAttribute('data-i'); cart[i].q += +b.getAttribute('data-d');
+      var i = +b.getAttribute('data-i'), dd = +b.getAttribute('data-d');
+      if (dd > 0 && quante() >= 20) { avviso(t('max20')); return; }
+      if (dd > 0 && cart[i].q >= 10) { avviso(t('max10')); return; }
+      cart[i].q += dd;
       if (cart[i].q <= 0) cart.splice(i, 1);
       salva(); disegna(); return;
     }
@@ -177,10 +227,13 @@
     if (!MAGLIE.length) return;                                       // niente magliette: la sezione resta nascosta
     cart = cart.filter(function (r) { var m = trova(r.id); return m && (m.sizes || []).indexOf(r.s) >= 0; }); salva();
     sec.hidden = false;
+    chip();
     if (nav && !na) { na = document.createElement('a'); na.href = '#magliette'; na.setAttribute('data-mg', '1'); nav.insertBefore(na, nav.children[1] || null); }
     disegna();
     try { new IntersectionObserver(function (es) { document.body.classList.toggle('mg-avista', es[0].isIntersecting); }, { threshold: 0.15 }).observe(sec); } catch (e) {}
-    if (location.hash === '#magliette') setTimeout(function () { sec.scrollIntoView({ block: 'start' }); }, 300);
+    var qm = (location.search.match(/[?&]m=([^&]+)/) || [])[1];
+    if (qm) setTimeout(function () { var c = sec.querySelector('.mg-card[data-id="' + decodeURIComponent(qm).replace(/"/g, '') + '"]'); if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('mg-hi'); setTimeout(function () { c.classList.remove('mg-hi'); }, 4000); } }, 400);
+    else if (location.hash === '#magliette') setTimeout(function () { sec.scrollIntoView({ block: 'start' }); }, 300);
   }
   if (API) fetch(API + '/maglie').then(function (r) { return r.json(); }).then(avvia).catch(function () {});
 })();

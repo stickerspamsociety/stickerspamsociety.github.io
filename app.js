@@ -1,3 +1,6 @@
+/* v79 (18/12/2026, aggiornamento 110): prodotti spenti tolti da soli dal carrello (con avviso); carrello fermo da piu' di 30 giorni = vuoto;
+   "Svuota carrello" nel carrello; ritorno da Stripe senza pagare (?annullato=1) = avviso "pagamento annullato"; prezzo scontato dal
+   retrobottega = prezzo vecchio barrato accanto al nuovo. Ricerca, sezione evidenziata, torna su, terminati in fondo: negozio-plus.js. */
 /* v74 (7/12/2026): i video del Box 400 e dei Tubini si scaricano solo quando arrivi vicino alla sezione (prima: 13 MB all'apertura della pagina).
    v73 (4/12/2026): misura degli stickers sotto il nome (campo size in products.js) */
 /* v72 (4/12/2026): testi spedizioni/assicurazione/lettera e canali ufficiali */
@@ -112,10 +115,15 @@
   };
   function tc(k) { return TC[lang === 'en' ? 'en' : 'it'][k]; }
   function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); if (k === CART_KEY) localStorage.setItem('ssc_cart_t', String(Date.now())); } catch (e) {} }
   try { var l0 = localStorage.getItem(LANG_KEY); if (l0 === 'en' || l0 === 'it') lang = l0; else if ((navigator.language || '').slice(0, 2) !== 'it') lang = 'en'; } catch (e) {}
   cart = load(CART_KEY, []); shipMethod = load(SHIP_KEY, 'inpost');
+  if (cart.length && Date.now() - (Number(load('ssc_cart_t', 0)) || Date.now()) > 30 * 86400000) { cart = []; save(CART_KEY, cart); }   // v79: carrello dimenticato da piu' di 30 giorni = vuoto
   if (['inpost', 'brt', 'letter', 'letterworld'].indexOf(shipMethod) < 0) shipMethod = 'inpost';
+  if (/[?&]annullato=1/.test(location.search)) {                              // v79: tornato da Stripe senza pagare
+    setTimeout(function () { toast(tx('pay_cancel')); }, 900);
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  }
 
   var BASE_N = C.products.length, EXTRA_KEY = 'sss_extra';
   function applyExtra(list) { C.products.length = BASE_N; (list || []).forEach(function (p) { if (p && p.id && p.options && !C.products.some(function (b) { return b.id === p.id; })) C.products.push(p); }); }
@@ -144,8 +152,8 @@
   }
   applyPrices(shopSt.pr);
   var TX = {
-    it: { soldout: 'Terminato', soldout_s: 'terminato', cart_off: 'Alcuni prodotti nel carrello sono terminati: rimuovili per continuare.', closed_cart: 'Il negozio \u00e8 in vacanza: gli ordini sono chiusi.', vac_default: 'Siamo in vacanza! Torniamo presto.', vac_open: 'Siamo in vacanza: puoi ordinare, spediamo dal {x}.', only: 'Disponibili solo {n}', pre: 'Preordine', pre_s: 'Spedizione dal {x}' },
-    en: { soldout: 'Out of stock', soldout_s: 'out of stock', cart_off: 'Some items in your cart are out of stock: remove them to continue.', closed_cart: 'The shop is on holiday: orders are closed.', vac_default: 'We are on holiday! Back soon.', vac_open: 'We are on holiday: you can order, we ship from {x}.', only: 'Only {n} available', pre: 'Pre-order', pre_s: 'Ships from {x}' }
+    it: { cart_gone: 'Tolto dal carrello perché terminato: {x}', cart_empty: 'Svuota carrello', cart_empty_q: 'Svuotare il carrello?', pay_cancel: 'Pagamento annullato: il carrello è ancora qui.', soldout: 'Terminato', soldout_s: 'terminato', cart_off: 'Alcuni prodotti nel carrello sono terminati: rimuovili per continuare.', closed_cart: 'Il negozio \u00e8 in vacanza: gli ordini sono chiusi.', vac_default: 'Siamo in vacanza! Torniamo presto.', vac_open: 'Siamo in vacanza: puoi ordinare, spediamo dal {x}.', only: 'Disponibili solo {n}', pre: 'Preordine', pre_s: 'Spedizione dal {x}' },
+    en: { cart_gone: 'Removed from cart (out of stock): {x}', cart_empty: 'Empty cart', cart_empty_q: 'Empty the cart?', pay_cancel: 'Payment cancelled: your cart is still here.', soldout: 'Out of stock', soldout_s: 'out of stock', cart_off: 'Some items in your cart are out of stock: remove them to continue.', closed_cart: 'The shop is on holiday: orders are closed.', vac_default: 'We are on holiday! Back soon.', vac_open: 'We are on holiday: you can order, we ship from {x}.', only: 'Only {n} available', pre: 'Pre-order', pre_s: 'Ships from {x}' }
   };
   function tx(k, vars) { var s = (TX[lang === 'en' ? 'en' : 'it'] || TX.it)[k] || k; if (vars) for (var x in vars) s = s.replace('{' + x + '}', vars[x]); return s; }
   function vkey(p, vi) { return vi >= 0 && p.variants && p.variants[vi] ? p.id + '|' + p.variants[vi].it : p.id; }
@@ -171,6 +179,8 @@
       applyPrices(n.pr);
       var changed = exChanged || JSON.stringify(n) !== JSON.stringify(shopSt);
       shopSt = n; save(SHOPST_KEY, n);
+      var gone = cart.filter(function (l) { return byId[l.id] && isOff(byId[l.id], l.v); });   // v79: nel carrello non restano prodotti spenti
+      if (gone.length) { cart = cart.filter(function (l) { return gone.indexOf(l) < 0; }); save(CART_KEY, cart); changed = true; setTimeout(function () { toast(tx('cart_gone', { x: gone.map(function (l) { return pname(byId[l.id]); }).join(', ') })); }, 600); }
       if (changed) { banner(); renderShop(); renderCart(); }
     }).catch(function () {});   // se non risponde: il sito resta normale
   }
@@ -250,7 +260,14 @@
       (p.poster ? '<p class="d mf-n" style="margin:8px 0 0">' + esc(mf('pn', { x: money(p.options[0].price) })) + '</p>' : '') +
       '<div class="buy"><span class="price"></span>' + qmin + '<button type="button" class="add">' + esc(t('add')) + '</button></div></div>';
     var img = $('img', card), ph = $('.ph', card), price = $('.price', card);
-    function upd() { price.textContent = p.poster ? mf('pp', { x: money(p.options[oi].price * 2 + MF_FEE) }) : money(p.options[oi].price); }   // manifesti: si vendono a coppie
+    var was = null;   // v79: sconto = prezzo vecchio barrato, in un elemento A PARTE prima di .price (cosi' chi legge .price, es. condividi.js, trova solo il prezzo vero)
+    function upd() {
+      var o = p.options[oi];
+      price.textContent = p.poster ? mf('pp', { x: money(o.price * 2 + MF_FEE) }) : money(o.price);   // manifesti: si vendono a coppie
+      var sc = !p.poster && o.p0 > o.price;
+      if (sc && !was) { was = document.createElement('s'); was.className = 'was'; price.parentNode.insertBefore(was, price); }
+      if (was) { was.hidden = !sc; if (sc) was.textContent = money(o.p0); }
+    }
     upd(); setImg(img, ph, sources(p, vi));
     var sv = $('.sel-v', card), so = $('.sel-o', card);
     if (sv) sv.addEventListener('change', function () { vi = +sv.value; sync(); setImg(img, ph, sources(p, vi)); if (p.cat === 'tubini' && window.tubinoFx) setTimeout(function () { window.tubinoFx(img, ph); }, 60); });
@@ -1022,6 +1039,9 @@
     if (!addon && isLetter(shipMethod) && !letterOk(shipMethod) && !(onlyPosters() && shipMethod === 'letter')) { shipMethod = 'inpost'; agreed2 = false; save(SHIP_KEY, shipMethod); }
     if (onlyPosters() && isLetter(shipMethod)) shipMethod = 'inpost';   // solo manifesti: nessun metodo da scegliere (non salvato: torna quello di prima se aggiungi stickers)
     var lines = $('#cartLines'), foot = $('#cartFoot');
+    var ce = $('#cartEmpty');                                                   // v79: "Svuota carrello" in alto nel carrello
+    if (!ce) { ce = document.createElement('button'); ce.type = 'button'; ce.id = 'cartEmpty'; ce.className = 'cart-empty'; var hd = $('#drawer .dr-head'); if (hd) hd.insertBefore(ce, $('#closeCart')); ce.addEventListener('click', function () { if (!cart.length || !confirm(tx('cart_empty_q'))) return; cart = []; save(CART_KEY, cart); renderCart(); }); }
+    ce.textContent = tx('cart_empty'); ce.hidden = !cart.length;
     if (!cart.length) { lines.innerHTML = '<p class="empty">' + esc(t('empty')) + '</p>'; foot.innerHTML = ''; return; }
     var pg = packGroups(), lastOf = {};
     cart.forEach(function (l, i) { if (pg[l.id + '|' + l.v]) lastOf[l.id + '|' + l.v] = i; });

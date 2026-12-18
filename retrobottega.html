@@ -6,6 +6,8 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fefefe">
 <title>Retrobottega</title>
+<!-- v81 (18/12/2026, aggiornamento 110): pagina Magliette: "✓ Salvato" accanto ai pulsanti; ordini senza bozza (vanno su Printful gia' confermati, serve worker v5.23);
+     "Annulla su Printful", "Elimina dati", "Invia a Printful" se non e' arrivato, "Copia" tracking, "Ricollega avvisi", "Apri Printful", data di scadenza del token. -->
 <!-- v80 (18/12/2026, aggiornamento 109): pagina "Magliette" (Printful): ordini magliette pagati a parte, pulsante "Conferma su Printful" (addebito solo allora), riprova bozza, aggiorna stato e tracking; prezzo unico, nomi sul sito, nascondi, spegni sezione; collega avvisi di spedizione. -->
 <!-- v79 (17/12/2026, aggiornamento 108): pulsante "Elimina dati" nel riquadro Spedire a degli ordini spediti o consegnati (nota cancellata e dati del cliente nascosti, con il worker v5.21); dopo, al posto dell'indirizzo c'e' la data. -->
 <!-- v78 (17/12/2026, aggiornamento 107): quando i pezzi scendono (Togli in Magazzino o casella pezzi in Prodotti) il numero lampeggia e compare la freccia "▼ −n"; anche i cali fatti in Prodotti vanno nello storico. -->
@@ -2013,27 +2015,29 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
   function magGet() { try { return JSON.parse(localStorage.getItem('rb_maglog') || '[]'); } catch (e) { return []; } }
   // ---- v80 (18/12/2026, aggiornamento 109): MAGLIETTE Printful ----
   // Ordini magliette (pagati a parte su Stripe): il worker crea la BOZZA su Printful, qui la confermi (Printful addebita solo allora).
-  var tee = null, teeErr = '', teeBusy = false;
-  var TEEST = { draft: ['Bozza: da confermare', 'red'], pending: ['Confermato, in coda', 'amb'], inprocess: ['In produzione', 'amb'], partial: ['Spedito in parte', 'lime'], fulfilled: ['Spedito', 'lime'], onhold: ['In attesa: guarda su Printful', 'red'], failed: ['Fallito: guarda su Printful', 'red'], canceled: ['Annullato', ''], archived: ['Archiviato', ''] };
+  var tee = null, teeErr = '', teeBusy = false, teeMsg = '';   // v81: teeMsg = conferma visibile accanto ai pulsanti
+  var TEEST = { draft: ['Bozza: da confermare', 'red'], pending: ['Su Printful, in attesa di stampa (si può annullare)', 'amb'], inprocess: ['In produzione', 'amb'], partial: ['Spedito in parte', 'lime'], fulfilled: ['Spedito', 'lime'], onhold: ['In attesa: guarda su Printful', 'red'], failed: ['Fallito: guarda su Printful', 'red'], canceled: ['Annullato', ''], archived: ['Archiviato', ''] };
   function loadTee(fresh) {
     oapi('GET', '/admin/tee' + (fresh ? '?fresh=1' : '')).then(function (j) { tee = j; teeErr = ''; renderTee(); })
       .catch(function (e) { teeErr = e.message; renderTee(); });
   }
   function teeBadge() {
-    var n = tee ? tee.orders.filter(function (o) { return !o.pf || o.pf.st === 'draft' || o.err; }).length : 0;
+    var n = tee ? tee.orders.filter(function (o) { return !o.pf || o.pf.st === 'draft' || o.err || /onhold|failed/.test(o.pf.st || ''); }).length : 0;
     var b = $('#teen'); if (b) b.textContent = n ? String(n) : '';
   }
   function renderTee() {
     teeBadge();
     var el = $('#teelist'); if (!el || tab !== 'tee') return;
-    if (!tee) { el.innerHTML = '<p class="sub">' + (teeErr ? 'Magliette non lette: ' + esc(teeErr) + (/metodo non valido|404/.test(teeErr) ? ' (il worker su Cloudflare non è ancora la v5.22)' : '') : 'Carico…') + '</p>'; return; }
+    if (!tee) { el.innerHTML = '<p class="sub">' + (teeErr ? 'Magliette non lette: ' + esc(teeErr) + (/metodo non valido|404/.test(teeErr) ? ' (il worker su Cloudflare non è ancora la v5.23)' : '') : 'Carico…') + '</p>'; return; }
     var c = tee.cfg || {}, hid = c.hide || [], off = hid.indexOf('*') >= 0;
     var h = '<div class="fbc"><div class="oh"><b>Impostazioni magliette</b><span>' + (tee.token ? '<span class="badge lime">Printful collegato</span>' : '<span class="badge red">manca PRINTFUL_TOKEN nel worker</span>') + '</span></div>' +
       (tee.cerr ? '<p class="om" style="color:#b00020">Catalogo Printful non letto: ' + esc(tee.cerr) + '</p>' : '') +
       '<p class="om">Prezzo di ogni maglietta, spedizione inclusa: <input id="teeprice" type="number" min="1" step="0.5" value="' + esc(c.price) + '" style="width:80px"> € <button type="button" class="small" data-tee="price">Salva prezzo</button></p>' +
       '<p class="om"><label><input type="checkbox" id="teeoff"' + (off ? ' checked' : '') + '> Sezione magliette spenta sul sito</label></p>' +
+      '<p class="om">Scadenza del token Printful: <input id="teetok" type="date" value="' + esc(c.tokExp || '') + '"> <button type="button" class="small" data-tee="tok">Salva data</button> <span class="g">30 giorni prima ti arriva l\'avviso su Telegram</span></p>' +
       '<div class="pacts"><button type="button" class="small" data-tee="cat">↻ Rileggi le magliette da Printful</button>' +
-      (tee.whk ? '<span class="badge lime">avvisi di spedizione collegati</span>' : '<button type="button" class="small" data-tee="whk">Collega avvisi di spedizione di Printful</button>') + '</div></div>';
+      (tee.whk ? '<span class="badge lime">avvisi di spedizione collegati</span><button type="button" class="small" data-tee="whk">Ricollega avvisi</button>' : '<button type="button" class="small" data-tee="whk">Collega avvisi di spedizione di Printful</button>') +
+      '<a class="small" href="https://www.printful.com/dashboard/default" target="_blank" rel="noopener noreferrer"><u>Apri Printful</u></a></div></div>';
     h += '<div class="fbc"><div class="oh"><b>Magliette sul sito</b><span>' + (tee.cat || []).length + ' da Printful</span></div>' +
       ((tee.cat || []).length ? (tee.cat || []).map(function (p) {
         var nm = (c.names || {})[p.id] || {};
@@ -2047,22 +2051,25 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
     var os = tee.orders || [];
     h += '<p class="sub" style="margin:12px 0 6px">' + os.length + ' ordini magliette</p>';
     h += os.length ? os.map(function (o) {
-      var st = o.pf ? (TEEST[o.pf.st] || [o.pf.st, '']) : ['Bozza NON creata', 'red'];
+      var st = o.pf ? (TEEST[o.pf.st] || [o.pf.st, '']) : ['NON inviato a Printful', 'red'];
       return '<div class="fbc"><div class="oh"><b>#' + esc(o.code) + '</b><span>' + whenMs((o.t || 0) * 1000) + ' · ' + eur(o.total || 0) + '</span></div>' +
-        '<p class="om">' + esc(o.name || '') + (o.city ? ' — ' + esc(o.city) + ' (' + esc(o.cc || '') + ')' : '') + (o.email ? ' · ' + esc(o.email) : '') + '</p>' +
+        (o.er ? '<p class="om g">Dati del cliente eliminati</p>' : '<p class="om">' + esc(o.name || '') + (o.city ? ' — ' + esc(o.city) + ' (' + esc(o.cc || '') + ')' : '') + (o.email ? ' · ' + esc(o.email) : '') + '</p>') +
         '<p class="fbt">' + (o.items || []).map(function (x) { return esc(x.q + '× ' + x.n); }).join('<br>') + '</p>' +
         '<p class="om"><span class="badge ' + st[1] + '">' + esc(st[0]) + '</span>' + (o.pf && o.pf.cost ? ' <span class="g">costo Printful ' + esc(o.pf.cost) + ' ' + esc(o.pf.cur || '') + '</span>' : '') +
         (o.err ? '<br><span style="color:#b00020">' + esc(o.err) + '</span>' : '') +
-        (o.trk ? '<br>Tracking: ' + (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener"><u>' + esc((o.car ? o.car + ' ' : '') + o.trk) + '</u></a>' : esc((o.car ? o.car + ' ' : '') + o.trk)) : '') + '</p>' +
+        (o.trk ? '<br>Tracking: ' + (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener"><u>' + esc((o.car ? o.car + ' ' : '') + o.trk) + '</u></a>' : esc((o.car ? o.car + ' ' : '') + o.trk)) + ' <button type="button" class="small" data-teecp="' + esc(o.url || o.trk) + '">Copia</button>' : '') + '</p>' +
         '<div class="pacts">' +
         (o.pf && o.pf.st === 'draft' ? '<button type="button" class="small" data-tee="confirm" data-tid="' + esc(o.sid) + '">✅ Conferma su Printful</button>' : '') +
-        (!o.pf || !o.pf.id ? '<button type="button" class="small" data-tee="retry" data-tid="' + esc(o.sid) + '">Riprova bozza</button>' : '') +
-        (o.pf && o.pf.id ? '<button type="button" class="small" data-tee="refresh" data-tid="' + esc(o.sid) + '">↻ Aggiorna stato</button>' : '') + '</div></div>';
+        (!o.pf || !o.pf.id ? '<button type="button" class="small" data-tee="retry" data-tid="' + esc(o.sid) + '">Invia a Printful</button>' : '') +
+        (o.pf && o.pf.id ? '<button type="button" class="small" data-tee="refresh" data-tid="' + esc(o.sid) + '">↻ Aggiorna stato</button>' : '') +
+        (o.pf && /^(draft|pending)$/.test(o.pf.st || '') ? '<button type="button" class="small" data-tee="cancel" data-tid="' + esc(o.sid) + '">✕ Annulla su Printful</button>' : '') +
+        (!o.er && (o.trk || /canceled|fulfilled|archived/.test((o.pf && o.pf.st) || '')) ? '<button type="button" class="small" data-tee="erase" data-tid="' + esc(o.sid) + '">Elimina dati</button>' : '') + '</div></div>';
     }).join('') : '<p class="sub">Ancora nessun ordine di magliette.</p>';
+    if (teeMsg) h = h.replace(/(<div class="pacts"><button type="button" class="small" data-tee="names">[^<]*<\/button>)/, '$1<span class="badge lime">' + esc(teeMsg) + '</span>').replace(/(data-tee="price">Salva prezzo<\/button>)/, '$1 <span class="badge lime">' + esc(teeMsg) + '</span>');
     el.innerHTML = h;
   }
   function teeCfgSave(body, msg) {
-    return oapi('POST', '/admin/tee-cfg', body).then(function (cfg) { tee.cfg = cfg; renderTee(); setStat(msg); magLog('Magliette: ' + msg); })
+    return oapi('POST', '/admin/tee-cfg', body).then(function (cfg) { tee.cfg = cfg; teeMsg = '✓ Salvato: ' + msg; renderTee(); setStat(msg); magLog('Magliette: ' + msg); setTimeout(function () { teeMsg = ''; renderTee(); }, 6000); })
       .catch(function (e) { setStat('Errore: ' + e.message, true); });
   }
   document.addEventListener('change', function (e) {
@@ -2072,6 +2079,8 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
     }
   });
   document.addEventListener('click', function (e) {
+    var cp = e.target.closest && e.target.closest('[data-teecp]');      // v81: copia tracking
+    if (cp) { var v = cp.getAttribute('data-teecp'); (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () { setStat('Tracking copiato'); }, function () { prompt('Copia il tracking:', v); }); return; }
     var b = e.target.closest && e.target.closest('[data-tee]'); if (!b || !tee || teeBusy) return;
     var a = b.getAttribute('data-tee'), id = b.getAttribute('data-tid');
     if (a === 'price') { var p = Number(String($('#teeprice').value).replace(',', '.')); if (!(p >= 1)) { setStat('Prezzo non valido', true); return; } teeCfgSave({ price: p }, 'prezzo magliette ' + p.toFixed(2).replace('.', ',') + ' €'); return; }
@@ -2082,12 +2091,16 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
       teeCfgSave({ names: names, hide: hide }, 'nomi magliette salvati'); return;
     }
     if (a === 'cat') { setStat('Leggo da Printful…'); loadTee(true); return; }
-    var path = { whk: '/admin/tee-webhook', confirm: '/admin/tee-confirm', retry: '/admin/tee-retry', refresh: '/admin/tee-refresh' }[a]; if (!path) return;
-    if (a === 'confirm' && !confirm('Confermi l\'ordine su Printful?\nPrintful ADDEBITA ORA il costo e manda in stampa. Non si torna indietro da qui.')) return;
+    if (a === 'tok') { var d = $('#teetok').value; teeCfgSave({ tokExp: d }, d ? 'scadenza token ' + d.split('-').reverse().join('/') : 'scadenza token tolta'); return; }
+    var path = { whk: '/admin/tee-webhook', confirm: '/admin/tee-confirm', retry: '/admin/tee-retry', refresh: '/admin/tee-refresh', cancel: '/admin/tee-cancel', erase: '/admin/tee-erase' }[a]; if (!path) return;
+    if (a === 'confirm' && !confirm('Confermi l\'ordine su Printful?\nPrintful ADDEBITA SUBITO il costo. Finché non va in lavorazione puoi ancora annullarlo da qui (Printful restituisce l\'importo).')) return;
+    if (a === 'cancel' && !confirm('Annullare l\'ordine su Printful?\nSi può solo se non è ancora in lavorazione: Printful restituisce a te il costo.\nIl RIMBORSO al cliente lo fai tu su Stripe.')) return;
+    if (a === 'erase' && !confirm('Eliminare nome, città ed email del cliente da questo ordine?\nRestano su Stripe.')) return;
     teeBusy = true; b.disabled = true; setStat('Un attimo…');
     oapi('POST', path, id ? { id: id } : {}).then(function (j) {
-      setStat(a === 'confirm' ? 'Confermato su Printful' : a === 'whk' ? 'Avvisi di spedizione collegati' : 'Fatto');
+      setStat(a === 'confirm' ? 'Confermato su Printful' : a === 'whk' ? 'Avvisi di spedizione collegati' : a === 'cancel' ? 'Annullato su Printful: ora rimborsa il cliente su Stripe' : a === 'erase' ? 'Dati del cliente eliminati' : 'Fatto');
       if (a === 'confirm') magLog('Magliette: confermato su Printful un ordine');
+      if (a === 'cancel') magLog('Magliette: annullato su Printful un ordine');
       loadTee(false);
     }).catch(function (e2) { setStat('Errore: ' + e2.message, true); b.disabled = false; })
       .then(function () { teeBusy = false; });
@@ -2170,7 +2183,7 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
   // ---- v77: LINK RAPIDI e VERSIONE ----
   var QL = [['Stripe', 'https://dashboard.stripe.com'], ['Packlink', 'https://pro.packlink.it'], ['Cloudflare', 'https://dash.cloudflare.com/7636b9690c15de5a334446aec0ca2771'], ['Statistiche', 'https://dash.cloudflare.com/7636b9690c15de5a334446aec0ca2771/web-analytics/overview?siteTag~in=a543a9b3672a458b9d638f0d18ef1fa3&excludeBots=Yes'], ['GitHub', 'https://github.com/stickerspamsociety/stickerspamsociety.github.io'], ['Gmail', 'https://mail.google.com'], ['Sito', 'https://stickerspamsociety.github.io']];
   // la versione del worker la dice il worker stesso (/admin/info, campo "ver", dalla v5.20): niente numeri scritti qui
-  function verTxt() { return 'retrobottega v80 · worker ' + (info && info.ver ? info.ver : info ? 'vecchio (prima della v5.20)' : '…'); }
+  function verTxt() { return 'retrobottega v81 · worker ' + (info && info.ver ? info.ver : info ? 'vecchio (prima della v5.20)' : '…'); }
   function renderLinks() {
     var a = QL.map(function (x) { return '<a href="' + x[1] + '" target="_blank" rel="noopener">' + x[0] + ' ↗</a>'; });
     $('#nft').innerHTML = a.join(' · ') + '<span class="ver">' + esc(verTxt()) + '</span>';

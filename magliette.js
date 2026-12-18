@@ -1,4 +1,20 @@
-/* magliette.js  (v7, 18/12/2026, aggiornamento 116) - richiesta utente: aprire la maglietta era troppo macchinoso (sul telefono
+/* magliette.js  (v10, 18/12/2026, aggiornamento 120, contiene 118 e 119) - richieste utente: scheda telefono con "Spedizione inclusa (solo UE)";
+   prezzo "Spedizione inclusa (solo UE)" ovunque; barra in basso con PAGA diretto (paga le magliette, come il carrello); link condiviso
+   apre subito il pannello della maglietta; tocco sulla taglia aggiorna solo il pannello (niente sfarfallio); dopo Aggiungi il pannello
+   resta aperto con "Aggiunta ✓" e "Vai al carrello"; ritorno da Stripe senza pagare = "Pagamento annullato: il carrello è ancora qui."
+   (stessa frase degli stickers); taglia sparita dal carrello = "Tolto dal carrello perché terminato: ..." (stessa frase degli stickers);
+   tolto il codice vecchio non usato (scheda ingrandita, foto grande, voce di menu).
+   (v9, aggiornamento 119) - 1) niente pagina bianca all'apertura: mentre arrivano
+   le magliette si vedono la scritta "Carico le magliette..." e 4 riquadri grigi; se il worker non risponde: "Magliette non
+   disponibili in questo momento, riprova tra poco". 2) sul telefono il riquadro verde (carrello a parte, niente omaggi) va SOTTO
+   le magliette, cosi' la prima maglietta si vede subito; sul computer resta dov'era. Testi del riquadro invariati.
+   (v8) - CARRELLO SEMPRE A VISTA: il carrello magliette sta in fondo alla pagina,
+   sotto tutte le magliette, e sul telefono dopo "Aggiungi" non si vedeva che la maglietta era entrata. Ora, appena c'e' almeno
+   una maglietta, in basso compare una barra fissa "Carrello magliette · N · totale" con "Vai al carrello" che porta giu' al carrello.
+   Inoltre: - Condividi: la frase "Hey! Guarda cosa ho trovato nel menù di Sticker Spam"
+   non arrivava (molte app, quando ricevono testo + link separati, tengono solo il link). Ora frase e link partono insieme
+   in un unico testo, cosi' arrivano sempre tutti e due.
+   (v7, 18/12/2026, aggiornamento 116) - richiesta utente: aprire la maglietta era troppo macchinoso (sul telefono
    scheda ingrandita + foto grande sopra, due livelli). Ora UN solo pannello che scorre dal basso (sul computer al centro):
    foto grande in alto, si passa da Fronte a Retro scorrendo col dito o coi pulsanti, sotto nome, prezzo, taglie, Aggiungi e
    Condividi. Si chiude con la X, toccando fuori, trascinandolo in giu', col tasto Indietro o con Esc. Le foto della maglietta
@@ -19,8 +35,7 @@
    "niente doppia scheda", "la sezione sopra"). Sta subito sotto la striscia che scorre, prima del menu delle sezioni degli sticker.
    Ha il SUO carrello e il SUO pagamento (separato: le magliette le stampa e le spedisce Printful, in un pacco a parte).
    Indirizzo diretto: stickerspamsociety.github.io/#magliette (per il link da Instagram).
-   Niente dati in localStorage oltre al carrello magliette (chiave ssc_tee_v1). Nessun file esterno: la maglietta e' disegnata in SVG
-   e sopra c'e' la grafica (PNG bianco su trasparente) in img/maglie/.
+   Niente dati in localStorage oltre al carrello magliette (chiave ssc_tee_v1). Foto: le anteprime di Printful, servite dal worker (/maglie/foto/...).
    Testi approvati dall'utente il 18/12/2026. */
 (function () {
   'use strict';
@@ -40,12 +55,12 @@
       nota: 'Le magliette hanno un carrello a parte: arrivano in un pacco separato dagli stickers, con il loro tracking. Alle magliette non si possono aggiungere omaggi.',
       taglia: 'Taglia', aggiungi: 'Aggiungi', aggiunta: 'Aggiunta!', scegli: 'Scegli la taglia',
       carr: 'Carrello magliette', vuoto: 'Ancora nessuna maglietta.',
-      sped: 'Spedizione inclusa', tot: 'Totale', paga: 'Paga le magliette',
+      sped: 'Spedizione inclusa (solo UE)', tot: 'Totale', paga: 'Paga le magliette',
       tempi: 'I tempi di spedizione li comunichiamo man mano che sono pronte le stampe. Di solito ci mettiamo più di una settimana: un po\' di pazienza per un prodotto che merita.',
       resi: 'Stampate su ordinazione: niente cambi di taglia. Controlla la taglia prima di ordinare.',
       tab_t: 'Tabella taglie', errore: 'Pagamento non partito: riprova tra poco.', attendi: 'Un attimo…',
       togli: 'Togli', cond: 'Condividi', condm: 'Hey! Guarda cosa ho trovato nel menù di Sticker Spam', copiato: 'Link copiato',
-      nuova: 'Nuova', fronte: 'Fronte', retro: 'Retro', chiudi: 'Chiudi', max10: 'Massimo 10 per taglia', max20: 'Massimo 20 magliette per ordine'
+      nuova: 'Nuova', fronte: 'Fronte', retro: 'Retro', chiudi: 'Chiudi', max10: 'Massimo 10 per taglia', max20: 'Massimo 20 magliette per ordine', vai: 'Vai al carrello', pagaB: 'Paga', fatto: 'Aggiunta ✓', annul: 'Pagamento annullato: il carrello è ancora qui.', tolto: 'Tolto dal carrello perché terminato: {x}'
     },
     en: {
       tab_a: 'Stickers & co.', tab_b: 'T-shirts',
@@ -55,12 +70,12 @@
       nota: 'T-shirts have their own cart: they arrive in a separate parcel from the stickers, with their own tracking. Freebies can\'t be added to t-shirts.',
       taglia: 'Size', aggiungi: 'Add', aggiunta: 'Added!', scegli: 'Pick a size',
       carr: 'T-shirt cart', vuoto: 'No t-shirts yet.',
-      sped: 'Shipping included', tot: 'Total', paga: 'Pay for t-shirts',
+      sped: 'Shipping included (EU only)', tot: 'Total', paga: 'Pay for t-shirts',
       tempi: 'We let you know the shipping times as the prints get ready. It usually takes us more than a week: a little patience for a product worth it.',
       resi: 'Printed to order: no size exchanges. Check your size before ordering.',
       tab_t: 'Size chart', errore: 'Payment did not start: try again shortly.', attendi: 'One moment…',
       togli: 'Remove', cond: 'Share', condm: 'Hey! Look what I found on the Sticker Spam menu', copiato: 'Link copied',
-      nuova: 'New', fronte: 'Front', retro: 'Back', chiudi: 'Close', max10: 'Max 10 per size', max20: 'Max 20 t-shirts per order'
+      nuova: 'New', fronte: 'Front', retro: 'Back', chiudi: 'Close', max10: 'Max 10 per size', max20: 'Max 20 t-shirts per order', vai: 'Go to cart', pagaB: 'Pay', fatto: 'Added ✓', annul: 'Payment cancelled: your cart is still here.', tolto: 'Removed from cart (out of stock): {x}'
     }
   };
   // Gildan 5000, misure del capo in cm (larghezza petto / lunghezza): DA VERIFICARE sulla scheda Printful prima della pubblicazione
@@ -97,10 +112,6 @@
     '.mg-card.mg-hi{outline:4px solid var(--acid);outline-offset:3px}' +
     '.mg-add.no{opacity:.55}' +
     '.mg-ph{cursor:zoom-in}.mg-new{position:absolute;top:10px;left:10px;z-index:2;background:var(--acid);color:#000;border:2px solid #000;padding:2px 8px;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}' +
-    '.mg-lb{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px}' +
-    '.mg-lb img{max-width:100%;max-height:78vh;object-fit:contain;background:#ecece6}' +
-    '.mg-lb .mg-lbb{display:flex;gap:8px}.mg-lb button{border:2px solid #fff;background:none;color:#fff;padding:6px 14px;cursor:pointer;text-transform:uppercase;font-size:.8rem}' +
-    '.mg-lb button[aria-pressed="true"]{background:var(--acid);color:#000;border-color:var(--acid)}' +
     '#cartTab{transition:opacity .2s}' +
     '.mg-cart{border:3px solid var(--ink);background:#fff;position:sticky;top:76px}' +
     '.mg-cart h3{background:var(--ink);color:var(--acid);text-transform:uppercase;padding:9px 12px;font-size:.95rem;letter-spacing:.05em}' +
@@ -115,15 +126,13 @@
     '.mg-tt{margin-top:22px;font-size:.85rem}' +
     '@media (max-width:820px){body.mg-avista #cartTab{opacity:0;pointer-events:none}.mg-lay{grid-template-columns:1fr}.mg-cart{position:static}#magliette h2{font-size:1.7rem}}' +
     '@media (max-width:640px){.mg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}' +
-    '.mg-card:not(.mg-big){border-width:1px;cursor:zoom-in}.mg-card:not(.mg-big) .mg-ph{cursor:zoom-in}' +
-    '.mg-card:not(.mg-big) .mg-b{padding:8px 8px 10px;gap:4px}' +
-    '.mg-card:not(.mg-big) .mg-b>:not(.mg-n):not(.mg-p){display:none}' +
-    '.mg-card:not(.mg-big) .mg-n{font-size:.82rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}' +
-    '.mg-card:not(.mg-big) .mg-p{font-size:.95rem}.mg-card:not(.mg-big) .mg-p small{display:none}' +
-    '.mg-card:not(.mg-big) .mg-new{font-size:.6rem;padding:2px 5px;top:5px;left:5px}}' +
-    '.mg-card.mg-big{position:fixed;z-index:86;left:0;right:0;top:5vh;margin:0 auto;width:min(92vw,420px);max-height:90vh;max-height:90dvh;overflow-y:auto;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--acid);background:#fff}' +
-    '.mg-veil{position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.6)}' +
-    '.mg-x{position:fixed;top:10px;right:10px;z-index:87;width:44px;height:44px;border-radius:50%;border:2px solid #f4f1e8;background:#0b0b0b;color:#f4f1e8;font-size:20px;line-height:1;cursor:pointer}';
+    '.mg-card{border-width:1px;cursor:zoom-in}.mg-card .mg-ph{cursor:zoom-in}' +
+    '.mg-card .mg-b{padding:8px 8px 10px;gap:4px}' +
+    '.mg-card .mg-b>:not(.mg-n):not(.mg-p){display:none}' +
+    '.mg-card .mg-n{font-size:.82rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}' +
+    '.mg-card .mg-p{font-size:.95rem}.mg-card .mg-p small{display:block;font-size:.66rem;line-height:1.2}' +
+    '.mg-card .mg-new{font-size:.6rem;padding:2px 5px;top:5px;left:5px}}' +
+    '';
   css += '.mg-fbg{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);opacity:0;transition:opacity .22s}.mg-fbg.on{opacity:1}' +
     '.mg-fo{position:fixed;left:0;right:0;bottom:0;z-index:301;background:#fff;border-top:3px solid var(--ink);max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;transform:translateY(100%);transition:transform .26s cubic-bezier(.2,.8,.2,1)}' +
     '.mg-fo.on{transform:none}.mg-fo.drag{transition:none}' +
@@ -134,9 +143,16 @@
     '.mg-ft{display:flex;gap:8px;justify-content:center;padding:10px 0 0}.mg-ft button{border:2px solid var(--ink);background:none;padding:5px 14px;cursor:pointer;text-transform:uppercase;font-size:.75rem}' +
     '.mg-ft button[aria-pressed="true"]{background:var(--ink);color:var(--acid)}' +
     '.mg-fb{padding:12px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}' +
-    '.mg-fb .mg-sz button{min-width:52px;padding:9px 10px;font-size:.9rem}' +
+    '.mg-fb .mg-sz button{min-width:52px;padding:9px 10px;font-size:.9rem}.mg-fb .mg-n{padding-right:44px;overflow-wrap:anywhere}.mg-fb .mg-r2{display:flex;gap:8px;flex-wrap:wrap}.mg-fb .mg-r2 .btn{flex:1}' +
     '@media (min-width:641px){.mg-fo{left:50%;right:auto;bottom:auto;top:50%;width:min(92vw,520px);max-height:92vh;border:3px solid var(--ink);box-shadow:8px 8px 0 var(--acid);opacity:0;transform:translate(-50%,-46%);transition:transform .2s,opacity .2s}' +
     '.mg-fo.on{opacity:1;transform:translate(-50%,-50%)}.mg-fo .mg-fh{display:none}}';
+  css += '.mg-bar{position:fixed;left:0;right:0;bottom:0;z-index:200;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;border-top:3px solid var(--acid);font-size:.9rem;transform:translateY(110%);transition:transform .25s}' +
+    '.mg-bar.on{transform:none}.mg-bar b{color:var(--acid)}.mg-bar button{background:var(--acid);color:#000;border:0;padding:9px 14px;font-weight:700;text-transform:uppercase;cursor:pointer}' +
+    'body.mg-conbar{padding-bottom:70px}';
+  css += '.mg-load{max-width:1180px;margin:0 auto;padding:26px 20px 34px}.mg-load p{color:var(--mute);margin-bottom:14px}' +
+    '.mg-load .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}.mg-load i{display:block;aspect-ratio:1/1;background:#ecece6;animation:mgpul 1.2s ease-in-out infinite alternate}' +
+    '@keyframes mgpul{to{opacity:.45}}@media (max-width:640px){.mg-load .g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}' +
+    '#magliette .mg-nota2{display:none}@media (max-width:640px){#magliette .mg-nota{display:none}#magliette .mg-nota2{display:inline-block;margin:16px 0 0}}';
   var MQ = window.matchMedia('(max-width: 640px)');
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -148,40 +164,13 @@
   if (!casa) return;
   var sec = document.createElement('section'); sec.id = 'magliette'; sec.setAttribute('aria-label', 'Magliette'); sec.hidden = true;
   casa.appendChild(sec);
-  var catbar = null;
-  // voce MAGLIETTE nella barra delle sezioni (app.js riscrive la barra al cambio lingua: la rimetto se sparisce)
-  function chip() {
-    if (!catbar || !MAGLIE.length) return;
-    var c = catbar.querySelector('a[data-mg]');
-    if (!c) { c = document.createElement('a'); c.className = 'chip'; c.href = '#magliette'; c.setAttribute('data-mg', '1'); }
-    if (catbar.lastElementChild !== c) catbar.appendChild(c);
-    if (c.textContent !== t('tab_b')) c.textContent = t('tab_b');
-  }
-  if (catbar && window.MutationObserver) new MutationObserver(chip).observe(catbar, { childList: true });
+  var att = document.createElement('div'); att.className = 'mg-load'; att.setAttribute('aria-live', 'polite');   // v9: niente pagina bianca
+  att.innerHTML = '<p>' + esc(lang() === 'en' ? 'Loading the t-shirts…' : 'Carico le magliette…') + '</p><div class="g"><i></i><i></i><i></i><i></i></div>';
+  casa.insertBefore(att, sec);
+  function attFine(err) { if (!att) return; if (err) { att.innerHTML = '<p>' + esc(lang() === 'en' ? 'T-shirts not available right now, try again shortly.' : 'Magliette non disponibili in questo momento, riprova tra poco.') + '</p>'; return; } att.remove(); att = null; }
 
   var scelta = {}; // id -> taglia
-  var aperta = null, velo = null, xb = null, spinto = false, ovPrima = '';
-  function segnaAperta() { if (!aperta) return; var c = sec.querySelector('.mg-card[data-id="' + aperta + '"]'); if (c) c.classList.add('mg-big'); }
-  function apri(id) {
-    aperta = id; segnaAperta();
-    velo = document.createElement('div'); velo.className = 'mg-veil'; velo.addEventListener('click', function () { chiudi(false); });
-    xb = document.createElement('button'); xb.type = 'button'; xb.className = 'mg-x'; xb.textContent = '\u2715'; xb.setAttribute('aria-label', t('chiudi'));
-    xb.addEventListener('click', function () { chiudi(false); });
-    document.body.appendChild(velo); document.body.appendChild(xb);
-    ovPrima = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    try { history.pushState({ mgZoom: 1 }, ''); spinto = true; } catch (e) { spinto = false; }
-  }
-  function chiudi(daIndietro) {
-    if (!aperta) return;
-    var c = sec.querySelector('.mg-card[data-id="' + aperta + '"]'); if (c) c.classList.remove('mg-big');
-    aperta = null; if (velo) velo.remove(); if (xb) xb.remove(); velo = xb = null;
-    document.body.style.overflow = ovPrima;
-    if (spinto && !daIndietro) { spinto = false; try { history.back(); } catch (e) {} }
-    spinto = false;
-  }
-  window.addEventListener('popstate', function () { if (aperta) chiudi(true); });
   function disegna() {
-    var na = document.querySelector('.nav a[data-mg]'); if (na) na.textContent = t('tab_b'); chip();
     var L = lang();
     sec.innerHTML =
       '<h2>' + esc(t('titolo')) + '</h2>' +
@@ -192,7 +181,7 @@
         var sz = scelta[m.id];
         return '<article class="mg-card" data-id="' + m.id + '">' +
           '<div class="mg-ph" role="button" tabindex="0" aria-label="' + esc(m[L]) + '">' + (m.nw ? '<span class="mg-new">' + esc(t('nuova')) + '</span>' : '') + foto(m, i) + '</div>' +
-          '<div class="mg-b"><div class="mg-n">' + esc(m[L]) + '</div><div class="mg-p">' + eur(PREZZO) + ' <small>· ' + esc(t('sped')) + '</small></div>' +
+          '<div class="mg-b"><div class="mg-n">' + esc(m[L]) + '</div><div class="mg-p">' + eur(PREZZO) + ' <small>' + esc(t('sped')) + '</small></div>' +
           '<div><small>' + esc(t('taglia')) + '</small><div class="mg-sz">' + (m.sizes || TAGLIE).map(function (s) {
             return '<button type="button" data-sz="' + s + '" aria-pressed="' + (sz === s) + '">' + s + '</button>'; }).join('') + '</div></div>' +
           '<button type="button" class="btn mg-add' + (sz ? '' : ' no') + '">' + esc(sz ? t('aggiungi') + ' · ' + sz : t('scegli')) + '</button>' +
@@ -200,8 +189,27 @@
           '</div></article>';
       }).join('') + '</div>' +
       '<aside class="mg-cart"><h3>' + esc(t('carr')) + '</h3><div class="mg-cl">' + righe() + '</div>' +
-      '<div class="mg-fine"><span>' + esc(t('tempi')) + '</span><span>' + esc(t('resi')) + '</span></div></aside></div>';
-    segnaAperta();
+      '<div class="mg-fine"><span>' + esc(t('tempi')) + '</span><span>' + esc(t('resi')) + '</span></div></aside></div>' +
+      '<p class="mg-nota mg-nota2">' + esc(t('nota')) + '</p>';      // v9: sul telefono il riquadro verde sta qui, sotto le magliette
+    try { if (window.IntersectionObserver) { if (disegna.io) disegna.io.disconnect(); var c = sec.querySelector('.mg-cart'); disegna.io = new IntersectionObserver(function (es) { cartVisto = es[0].isIntersecting; barra(); }, { threshold: 0.2 }); if (c) disegna.io.observe(c); } } catch (e) {}
+    barra();
+  }
+  // v8: barra del carrello sempre a vista quando c'e' almeno una maglietta (sparisce quando il carrello e' sullo schermo)
+  var bar = null, cartVisto = false;
+  function barra() {
+    if (!bar) {
+      bar = document.createElement('div'); bar.className = 'mg-bar'; document.body.appendChild(bar);
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (b && b.classList.contains('mg-pay')) { paga(b); return; }      // v10: PAGA diretto dalla barra (paga solo le magliette)
+        var c = sec.querySelector('.mg-cart'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+    var n = quante(), tot = n * PREZZO;
+    if (bar.querySelector('.mg-pay[disabled]')) return;                   // pagamento in partenza: non ridisegno
+    bar.innerHTML = '<span style="cursor:pointer">' + esc(t('carr')) + ' · <b>' + n + '</b> · ' + eur(tot) + '</span><button type="button" class="mg-pay">' + esc(t('pagaB')) + '</button>';
+    var on = n > 0 && !cartVisto;
+    bar.classList.toggle('on', on); document.body.classList.toggle('mg-conbar', n > 0);
   }
   function trova(id) { for (var i = 0; i < MAGLIE.length; i++) if (MAGLIE[i].id === id) return MAGLIE[i]; }
   function righe() {
@@ -219,20 +227,9 @@
   }
   function avviso(msg) { var el = document.getElementById('toast'); if (!el) return; el.textContent = msg; el.classList.add('show'); setTimeout(function () { el.classList.remove('show'); }, 2600); }
 
-  // foto grande (fronte / retro se Printful ha la grafica del retro)
-  function grande(m, lato) {
-    var old = document.querySelector('.mg-lb'); if (old) old.remove();
-    var d = document.createElement('div'); d.className = 'mg-lb'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', m[lang()]);
-    var src = lato === 'b' && m.back ? m.back : m.img;
-    d.innerHTML = '<img src="' + esc(API + src) + '" alt="' + esc(m[lang()]) + '"><div class="mg-lbb">' +
-      (m.back ? '<button type="button" data-l="f" aria-pressed="' + (lato !== 'b') + '">' + esc(t('fronte')) + '</button><button type="button" data-l="b" aria-pressed="' + (lato === 'b') + '">' + esc(t('retro')) + '</button>' : '') +
-      '<button type="button" data-l="x">' + esc(t('chiudi')) + '</button></div>';
-    d.addEventListener('click', function (e) { var x = e.target.closest('button'); if (x && x.getAttribute('data-l') !== 'x') { grande(m, x.getAttribute('data-l')); return; } if (x || e.target === d) d.remove(); });
-    document.body.appendChild(d); var cb = d.querySelector('[data-l="x"]'); if (cb) cb.focus();
-  }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (fo) { foChiudi(false); return; } var l = document.querySelector('.mg-lb'); if (l) { l.remove(); return; } if (aperta) chiudi(false); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (fo) { foChiudi(false); return; } } });
   // ---- v7: pannello della maglietta (uno solo, scorre dal basso) ----
-  var fo = null, foBg = null, foM = null, foPush = false, foOv = '';
+  var fo = null, foBg = null, foM = null, foPush = false, foOv = '', foOk = false;
   function aggiungi(id) {                                                // stessi controlli di prima (max 10 per taglia, 20 in tutto)
     var s = scelta[id];
     if (!s) { avviso(t('scegli')); return false; }
@@ -244,8 +241,8 @@
   }
   function condividi(m) {                                                // stessa frase approvata del resto del sito (11/12/2026)
     var url = location.origin + location.pathname + '?m=' + encodeURIComponent(m.id);
-    if (navigator.share) { navigator.share({ title: m[lang()], text: t('condm'), url: url }).catch(function () {}); return; }
     var txt = t('condm') + ' ' + url;
+    if (navigator.share) { navigator.share({ title: m[lang()], text: txt }).catch(function () {}); return; }   // v8: frase + link in un solo testo
     if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { avviso(t('copiato')); }, function () { prompt('', txt); });
     else prompt('', txt);
   }
@@ -255,9 +252,11 @@
       '<div class="mg-n">' + esc(m[L]) + '</div><div class="mg-p">' + eur(PREZZO) + ' <small>· ' + esc(t('sped')) + '</small></div>' +
       '<div><small>' + esc(t('taglia')) + '</small><div class="mg-sz">' + (m.sizes || TAGLIE).map(function (s) {
         return '<button type="button" data-sz="' + s + '" aria-pressed="' + (sz === s) + '">' + s + '</button>'; }).join('') + '</div></div>' +
-      '<button type="button" class="btn mg-add' + (sz ? '' : ' no') + '">' + esc(sz ? t('aggiungi') + ' · ' + sz : t('scegli')) + '</button>' +
+      '<div class="mg-r2"><button type="button" class="btn mg-add' + (sz ? '' : ' no') + '">' + esc(foOk ? t('fatto') : sz ? t('aggiungi') + ' · ' + sz : t('scegli')) + '</button>' +
+      (quante() ? '<button type="button" class="mg-vai mg-sh" style="align-self:stretch">' + esc(t('vai')) + ' (' + quante() + ')</button>' : '') + '</div>' +
       '<button type="button" class="mg-sh">' + esc(t('cond')) + '</button>';
   }
+  function aggiornaCarrello() { var cl = sec.querySelector('.mg-cl'); if (cl) cl.innerHTML = righe(); barra(); }
   function foglio(m) {
     if (!m || fo) return;
     foM = m;
@@ -284,8 +283,12 @@
       var b = e.target.closest('button'); if (!b) return;
       if (b.classList.contains('mg-fx')) { foChiudi(false); return; }
       if (b.hasAttribute('data-l')) { fp.scrollTo({ left: +b.getAttribute('data-l') * fp.clientWidth, behavior: 'smooth' }); return; }
-      if (b.hasAttribute('data-sz')) { scelta[foM.id] = b.getAttribute('data-sz'); foCorpo(); disegna(); return; }
-      if (b.classList.contains('mg-add')) { if (aggiungi(foM.id)) { foChiudi(false); disegna(); avviso(t('aggiunta')); } return; }
+      if (b.hasAttribute('data-sz')) { scelta[foM.id] = b.getAttribute('data-sz'); foCorpo(); return; }   // v10: solo il pannello
+      if (b.classList.contains('mg-add')) {                                // v10: il pannello resta aperto
+        if (aggiungi(foM.id)) { foOk = true; foCorpo(); aggiornaCarrello(); avviso(t('aggiunta')); setTimeout(function () { if (fo) { foOk = false; foCorpo(); } }, 1400); }
+        return;
+      }
+      if (b.classList.contains('mg-vai')) { foChiudi(false); setTimeout(function () { var c = sec.querySelector('.mg-cart'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 300); return; }
       if (b.classList.contains('mg-sh')) { condividi(foM); return; }
     });
     // trascinare in giu' per chiudere (solo sul telefono, quando il pannello e' in cima)
@@ -296,7 +299,8 @@
   }
   function foChiudi(daIndietro) {
     if (!fo) return;
-    var a = fo, b = foBg; fo = foBg = null; foM = null;
+    var a = fo, b = foBg; fo = foBg = null; foM = null; foOk = false;
+    disegna();                                                          // la scheda sotto mostra la taglia scelta
     a.classList.remove('on'); b.classList.remove('on');
     setTimeout(function () { a.remove(); b.remove(); }, 280);
     document.body.style.overflow = foOv;
@@ -326,32 +330,36 @@
       if (cart[i].q <= 0) cart.splice(i, 1);
       salva(); disegna(); return;
     }
-    if (b.classList.contains('mg-pay')) {
-      if (b.disabled) return;
-      b.disabled = true; b.textContent = t('attendi');
-      fetch(API + '/maglie/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(function (r) { return { id: r.id, s: r.s, q: r.q }; }), lang: lang() }) })
-        .then(function (r) { return r.json().catch(function () { return {}; }); })
-        .then(function (j) { if (j && j.url) { location.href = j.url; return; } throw new Error((j && j.error) || t('errore')); })
-        .catch(function (e) { b.disabled = false; b.textContent = t('paga'); avviso(e && e.message ? e.message : t('errore')); });
-    }
+    if (b.classList.contains('mg-pay')) paga(b);
   });
+  function paga(b) {                                                    // stesso pagamento di prima (POST /maglie/checkout -> Stripe)
+    if (b.disabled || !cart.length) return;
+    var testo = b.textContent; b.disabled = true; b.textContent = t('attendi');
+    fetch(API + '/maglie/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: cart.map(function (r) { return { id: r.id, s: r.s, q: r.q }; }), lang: lang() }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (j) { if (j && j.url) { location.href = j.url; return; } throw new Error((j && j.error) || t('errore')); })
+      .catch(function (e) { b.disabled = false; b.textContent = testo; avviso(e && e.message ? e.message : t('errore')); });
+  }
   // cambio lingua: ridisegna
   document.querySelectorAll('.lang button').forEach(function (b) { b.addEventListener('click', function () { setTimeout(disegna, 0); }); });
-  // voce "Magliette" nel menu in alto: porta alla sezione (compare solo se ci sono magliette)
-  var nav = null, na = null;
   function avvia(j) {
     MAGLIE = (j && Array.isArray(j.list)) ? j.list : [];
     if (j && Number(j.price) > 0) PREZZO = Number(j.price);
-    if (!MAGLIE.length) return;                                       // niente magliette: la sezione resta nascosta
-    cart = cart.filter(function (r) { var m = trova(r.id); return m && (m.sizes || []).indexOf(r.s) >= 0; }); salva();
+    if (!MAGLIE.length) { attFine(true); return; }                     // niente magliette: la sezione resta nascosta
+    attFine(false);
+    var via = [];
+    cart = cart.filter(function (r) { var m = trova(r.id), ok = m && (m.sizes || []).indexOf(r.s) >= 0; if (!ok) via.push(r); return ok; }); salva();
+    if (via.length) setTimeout(function () { avviso(t('tolto').replace('{x}', String(via.length))); }, 600);   // v10: stessa frase degli stickers
+    if (/[?&]annullato=1/.test(location.search)) {                       // v10: tornato da Stripe senza pagare
+      setTimeout(function () { avviso(t('annul')); }, 900);
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
     sec.hidden = false;
-    chip();
-    if (nav && !na) { na = document.createElement('a'); na.href = '#magliette'; na.setAttribute('data-mg', '1'); nav.appendChild(na); }
     disegna();
     try { new IntersectionObserver(function (es) { document.body.classList.toggle('mg-avista', es[0].isIntersecting); }, { threshold: 0.15 }).observe(sec); } catch (e) {}
     var qm = (location.search.match(/[?&]m=([^&]+)/) || [])[1];
-    if (qm) setTimeout(function () { var c = sec.querySelector('.mg-card[data-id="' + decodeURIComponent(qm).replace(/"/g, '') + '"]'); if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('mg-hi'); setTimeout(function () { c.classList.remove('mg-hi'); }, 4000); } }, 400);
+    if (qm) setTimeout(function () { var c = sec.querySelector('.mg-card[data-id="' + decodeURIComponent(qm).replace(/"/g, '') + '"]'); if (c) { c.scrollIntoView({ block: 'center' }); c.classList.add('mg-hi'); setTimeout(function () { c.classList.remove('mg-hi'); }, 4000); foglio(trova(c.getAttribute('data-id'))); } }, 400);   // v10: apre subito il pannello
     else if (location.hash === '#magliette') setTimeout(function () { sec.scrollIntoView({ block: 'start' }); }, 300);
   }
-  if (API) fetch(API + '/maglie').then(function (r) { return r.json(); }).then(avvia).catch(function () {});
+  if (API) fetch(API + '/maglie').then(function (r) { return r.json(); }).then(avvia).catch(function () { attFine(true); });
 })();

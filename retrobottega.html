@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#fefefe">
 <title>Retrobottega</title>
+<!-- v80 (18/12/2026, aggiornamento 109): pagina "Magliette" (Printful): ordini magliette pagati a parte, pulsante "Conferma su Printful" (addebito solo allora), riprova bozza, aggiorna stato e tracking; prezzo unico, nomi sul sito, nascondi, spegni sezione; collega avvisi di spedizione. -->
 <!-- v79 (17/12/2026, aggiornamento 108): pulsante "Elimina dati" nel riquadro Spedire a degli ordini spediti o consegnati (nota cancellata e dati del cliente nascosti, con il worker v5.21); dopo, al posto dell'indirizzo c'e' la data. -->
 <!-- v78 (17/12/2026, aggiornamento 107): quando i pezzi scendono (Togli in Magazzino o casella pezzi in Prodotti) il numero lampeggia e compare la freccia "▼ −n"; anche i cali fatti in Prodotti vanno nello storico. -->
 <!-- v77 (17/12/2026, aggiornamento 106): pagine Preparazione e Magazzino, suono + storico di quello che togli e scarichi, Impostazioni a schede, link rapidi, versione del worker letta dal worker (v5.20), font Jost dal sito (niente Google Fonts). -->
@@ -366,7 +367,7 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
 </head>
 <body class="out">
 <div class="top"><div class="logo">Retro<b>bottega</b></div><h1 id="ptitle"></h1><span id="shopst"></span><span id="stat"></span></div>
-<nav class="tabs" id="tabs" hidden><div class="nlogo">Retro<b>bottega</b></div><button type="button" data-tab="orders">Ordini<span id="ordn"></span></button><button type="button" data-tab="prep">Preparazione<span id="prepn"></span></button><button type="button" data-tab="prod">Prodotti</button><button type="button" data-tab="mag">Magazzino<span id="magn"></span></button><button type="button" data-tab="new">Nuovo annuncio</button><button type="button" data-tab="fb">Feedback<span id="fbn"></span></button><button type="button" data-tab="sec">Impostazioni</button><div class="nft" id="nft"></div></nav>
+<nav class="tabs" id="tabs" hidden><div class="nlogo">Retro<b>bottega</b></div><button type="button" data-tab="orders">Ordini<span id="ordn"></span></button><button type="button" data-tab="prep">Preparazione<span id="prepn"></span></button><button type="button" data-tab="prod">Prodotti</button><button type="button" data-tab="mag">Magazzino<span id="magn"></span></button><button type="button" data-tab="tee">Magliette<span id="teen"></span></button><button type="button" data-tab="new">Nuovo annuncio</button><button type="button" data-tab="fb">Feedback<span id="fbn"></span></button><button type="button" data-tab="sec">Impostazioni</button><div class="nft" id="nft"></div></nav>
 
 <section id="login">
 <label class="lbl" for="pw">Password</label>
@@ -403,6 +404,7 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
 <section id="fbp" hidden><div id="fblist"></div></section>
 <section id="prepp" hidden><div id="prepbox"></div></section>
 <section id="magp" hidden><div id="magtop"></div><div id="rub"></div><div id="maglog"></div></section>
+<section id="teep" hidden><div id="teelist"></div></section>
 <div id="prod" hidden>
 <div id="top"></div>
 <div id="secs"></div>
@@ -783,11 +785,11 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
   var STS = [['new', 'Non pronto'], ['todo', 'Da produrre'], ['problem', 'Problema'], ['packed', 'Pronto']];
   var OPEN = { new: 1, todo: 1, problem: 1, packed: 1 };
   function setTab(t) {
-    tab = t; $('#orders').hidden = t !== 'orders'; $('#prod').hidden = t !== 'prod'; $('#newp').hidden = t !== 'new'; if (t === 'new') renderNew(); $('#secp').hidden = t !== 'sec'; if (t === 'sec') { loadSec(); renderTone(); loadInfo(); } $('#fbp').hidden = t !== 'fb'; if (t === 'fb') { renderFb(); loadFb(); } $('#prepp').hidden = t !== 'prep'; if (t === 'prep') renderPrepPage(); $('#magp').hidden = t !== 'mag'; if (t === 'mag') { renderMag(); renderRub(); } renderBulk();
+    tab = t; $('#orders').hidden = t !== 'orders'; $('#prod').hidden = t !== 'prod'; $('#newp').hidden = t !== 'new'; if (t === 'new') renderNew(); $('#secp').hidden = t !== 'sec'; if (t === 'sec') { loadSec(); renderTone(); loadInfo(); } $('#fbp').hidden = t !== 'fb'; if (t === 'fb') { renderFb(); loadFb(); } $('#prepp').hidden = t !== 'prep'; if (t === 'prep') renderPrepPage(); $('#magp').hidden = t !== 'mag'; if (t === 'mag') { renderMag(); renderRub(); } $('#teep').hidden = t !== 'tee'; if (t === 'tee') { renderTee(); loadTee(false); } renderBulk();
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.className = b.getAttribute('data-tab') === t ? 'sel' : ''; });
-    $('#ptitle').textContent = { orders: 'Ordini', prep: 'Preparazione', prod: 'Prodotti', mag: 'Magazzino', new: 'Nuovo annuncio', fb: 'Feedback', sec: 'Impostazioni' }[t] || '';   // v77
+    $('#ptitle').textContent = { orders: 'Ordini', prep: 'Preparazione', prod: 'Prodotti', mag: 'Magazzino', tee: 'Magliette', new: 'Nuovo annuncio', fb: 'Feedback', sec: 'Impostazioni' }[t] || '';   // v77
   }
-  function initOrders() { document.body.classList.remove('out'); $('#tabs').hidden = false; setTab('orders'); loadInfo(); loadOrders(true); loadExtra(); loadStock(); loadFb(); loadPhotos(); }
+  function initOrders() { document.body.classList.remove('out'); $('#tabs').hidden = false; setTab('orders'); loadInfo(); loadOrders(true); loadExtra(); loadStock(); loadFb(); loadPhotos(); loadTee(false); }
   function loadInfo() {
     oapi('GET', '/admin/info').then(function (j) { info = j; renderInfo(); }).catch(function (e) { $('#info').innerHTML = '<span class="bad">Info non disponibili: ' + esc(e.message) + '</span>'; });
   }
@@ -2009,6 +2011,87 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
   function cssq(k) { return window.CSS && CSS.escape ? CSS.escape(k) : k; }
   // ---- v77: STORICO di quello che togli e scarichi (resta su questo dispositivo, ultimi 200) ----
   function magGet() { try { return JSON.parse(localStorage.getItem('rb_maglog') || '[]'); } catch (e) { return []; } }
+  // ---- v80 (18/12/2026, aggiornamento 109): MAGLIETTE Printful ----
+  // Ordini magliette (pagati a parte su Stripe): il worker crea la BOZZA su Printful, qui la confermi (Printful addebita solo allora).
+  var tee = null, teeErr = '', teeBusy = false;
+  var TEEST = { draft: ['Bozza: da confermare', 'red'], pending: ['Confermato, in coda', 'amb'], inprocess: ['In produzione', 'amb'], partial: ['Spedito in parte', 'lime'], fulfilled: ['Spedito', 'lime'], onhold: ['In attesa: guarda su Printful', 'red'], failed: ['Fallito: guarda su Printful', 'red'], canceled: ['Annullato', ''], archived: ['Archiviato', ''] };
+  function loadTee(fresh) {
+    oapi('GET', '/admin/tee' + (fresh ? '?fresh=1' : '')).then(function (j) { tee = j; teeErr = ''; renderTee(); })
+      .catch(function (e) { teeErr = e.message; renderTee(); });
+  }
+  function teeBadge() {
+    var n = tee ? tee.orders.filter(function (o) { return !o.pf || o.pf.st === 'draft' || o.err; }).length : 0;
+    var b = $('#teen'); if (b) b.textContent = n ? String(n) : '';
+  }
+  function renderTee() {
+    teeBadge();
+    var el = $('#teelist'); if (!el || tab !== 'tee') return;
+    if (!tee) { el.innerHTML = '<p class="sub">' + (teeErr ? 'Magliette non lette: ' + esc(teeErr) + (/metodo non valido|404/.test(teeErr) ? ' (il worker su Cloudflare non è ancora la v5.22)' : '') : 'Carico…') + '</p>'; return; }
+    var c = tee.cfg || {}, hid = c.hide || [], off = hid.indexOf('*') >= 0;
+    var h = '<div class="fbc"><div class="oh"><b>Impostazioni magliette</b><span>' + (tee.token ? '<span class="badge lime">Printful collegato</span>' : '<span class="badge red">manca PRINTFUL_TOKEN nel worker</span>') + '</span></div>' +
+      (tee.cerr ? '<p class="om" style="color:#b00020">Catalogo Printful non letto: ' + esc(tee.cerr) + '</p>' : '') +
+      '<p class="om">Prezzo di ogni maglietta, spedizione inclusa: <input id="teeprice" type="number" min="1" step="0.5" value="' + esc(c.price) + '" style="width:80px"> € <button type="button" class="small" data-tee="price">Salva prezzo</button></p>' +
+      '<p class="om"><label><input type="checkbox" id="teeoff"' + (off ? ' checked' : '') + '> Sezione magliette spenta sul sito</label></p>' +
+      '<div class="pacts"><button type="button" class="small" data-tee="cat">↻ Rileggi le magliette da Printful</button>' +
+      (tee.whk ? '<span class="badge lime">avvisi di spedizione collegati</span>' : '<button type="button" class="small" data-tee="whk">Collega avvisi di spedizione di Printful</button>') + '</div></div>';
+    h += '<div class="fbc"><div class="oh"><b>Magliette sul sito</b><span>' + (tee.cat || []).length + ' da Printful</span></div>' +
+      ((tee.cat || []).length ? (tee.cat || []).map(function (p) {
+        var nm = (c.names || {})[p.id] || {};
+        return '<div class="om" style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid #ddd;padding-top:6px"><b style="min-width:120px">' + esc(p.pf) + '</b>' +
+          '<input data-teen="it" data-tid="' + esc(p.id) + '" placeholder="Nome sul sito (IT)" value="' + esc(nm.it || '') + '" style="flex:1;min-width:160px">' +
+          '<input data-teen="en" data-tid="' + esc(p.id) + '" placeholder="Nome sul sito (EN)" value="' + esc(nm.en || '') + '" style="flex:1;min-width:160px">' +
+          '<span class="g">' + esc(p.sizes.join(' ')) + '</span>' +
+          '<label><input type="checkbox" data-teeh="' + esc(p.id) + '"' + (hid.indexOf(p.id) >= 0 ? ' checked' : '') + '> nascosta</label></div>';
+      }).join('') + '<div class="pacts"><button type="button" class="small" data-tee="names">Salva nomi e nascoste</button></div>'
+        : '<p class="sub">Nessuna maglietta letta da Printful. Pubblicale nel negozio API di Printful e premi "Rileggi".</p>') + '</div>';
+    var os = tee.orders || [];
+    h += '<p class="sub" style="margin:12px 0 6px">' + os.length + ' ordini magliette</p>';
+    h += os.length ? os.map(function (o) {
+      var st = o.pf ? (TEEST[o.pf.st] || [o.pf.st, '']) : ['Bozza NON creata', 'red'];
+      return '<div class="fbc"><div class="oh"><b>#' + esc(o.code) + '</b><span>' + whenMs((o.t || 0) * 1000) + ' · ' + eur(o.total || 0) + '</span></div>' +
+        '<p class="om">' + esc(o.name || '') + (o.city ? ' — ' + esc(o.city) + ' (' + esc(o.cc || '') + ')' : '') + (o.email ? ' · ' + esc(o.email) : '') + '</p>' +
+        '<p class="fbt">' + (o.items || []).map(function (x) { return esc(x.q + '× ' + x.n); }).join('<br>') + '</p>' +
+        '<p class="om"><span class="badge ' + st[1] + '">' + esc(st[0]) + '</span>' + (o.pf && o.pf.cost ? ' <span class="g">costo Printful ' + esc(o.pf.cost) + ' ' + esc(o.pf.cur || '') + '</span>' : '') +
+        (o.err ? '<br><span style="color:#b00020">' + esc(o.err) + '</span>' : '') +
+        (o.trk ? '<br>Tracking: ' + (o.url ? '<a href="' + esc(o.url) + '" target="_blank" rel="noopener"><u>' + esc((o.car ? o.car + ' ' : '') + o.trk) + '</u></a>' : esc((o.car ? o.car + ' ' : '') + o.trk)) : '') + '</p>' +
+        '<div class="pacts">' +
+        (o.pf && o.pf.st === 'draft' ? '<button type="button" class="small" data-tee="confirm" data-tid="' + esc(o.sid) + '">✅ Conferma su Printful</button>' : '') +
+        (!o.pf || !o.pf.id ? '<button type="button" class="small" data-tee="retry" data-tid="' + esc(o.sid) + '">Riprova bozza</button>' : '') +
+        (o.pf && o.pf.id ? '<button type="button" class="small" data-tee="refresh" data-tid="' + esc(o.sid) + '">↻ Aggiorna stato</button>' : '') + '</div></div>';
+    }).join('') : '<p class="sub">Ancora nessun ordine di magliette.</p>';
+    el.innerHTML = h;
+  }
+  function teeCfgSave(body, msg) {
+    return oapi('POST', '/admin/tee-cfg', body).then(function (cfg) { tee.cfg = cfg; renderTee(); setStat(msg); magLog('Magliette: ' + msg); })
+      .catch(function (e) { setStat('Errore: ' + e.message, true); });
+  }
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'teeoff' && tee) {
+      var h = (tee.cfg.hide || []).filter(function (x) { return x !== '*'; }); if (e.target.checked) h.push('*');
+      teeCfgSave({ hide: h }, e.target.checked ? 'sezione magliette SPENTA' : 'sezione magliette accesa');
+    }
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-tee]'); if (!b || !tee || teeBusy) return;
+    var a = b.getAttribute('data-tee'), id = b.getAttribute('data-tid');
+    if (a === 'price') { var p = Number(String($('#teeprice').value).replace(',', '.')); if (!(p >= 1)) { setStat('Prezzo non valido', true); return; } teeCfgSave({ price: p }, 'prezzo magliette ' + p.toFixed(2).replace('.', ',') + ' €'); return; }
+    if (a === 'names') {
+      var names = {}, hide = (tee.cfg.hide || []).indexOf('*') >= 0 ? ['*'] : [];
+      Array.prototype.forEach.call(document.querySelectorAll('[data-teen]'), function (i) { var k = i.getAttribute('data-tid'); names[k] = names[k] || {}; names[k][i.getAttribute('data-teen')] = i.value.trim(); });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-teeh]'), function (i) { if (i.checked) hide.push(i.getAttribute('data-teeh')); });
+      teeCfgSave({ names: names, hide: hide }, 'nomi magliette salvati'); return;
+    }
+    if (a === 'cat') { setStat('Leggo da Printful…'); loadTee(true); return; }
+    var path = { whk: '/admin/tee-webhook', confirm: '/admin/tee-confirm', retry: '/admin/tee-retry', refresh: '/admin/tee-refresh' }[a]; if (!path) return;
+    if (a === 'confirm' && !confirm('Confermi l\'ordine su Printful?\nPrintful ADDEBITA ORA il costo e manda in stampa. Non si torna indietro da qui.')) return;
+    teeBusy = true; b.disabled = true; setStat('Un attimo…');
+    oapi('POST', path, id ? { id: id } : {}).then(function (j) {
+      setStat(a === 'confirm' ? 'Confermato su Printful' : a === 'whk' ? 'Avvisi di spedizione collegati' : 'Fatto');
+      if (a === 'confirm') magLog('Magliette: confermato su Printful un ordine');
+      loadTee(false);
+    }).catch(function (e2) { setStat('Errore: ' + e2.message, true); b.disabled = false; })
+      .then(function () { teeBusy = false; });
+  });
   function magLog(txt) { var l = magGet(); l.unshift({ t: Date.now(), x: String(txt) }); try { localStorage.setItem('rb_maglog', JSON.stringify(l.slice(0, 200))); } catch (e) {} if (tab === 'mag') renderMag(); }
   function keyName(k) { var out = k; C.products.forEach(function (p) { keysOf(p).forEach(function (x) { if (x.k === k) out = x.n; }); }); return out; }
   function renderMag() {
@@ -2087,7 +2170,7 @@ details.dx summary span:last-child{color:#8a8a82}details.dx[open] summary{margin
   // ---- v77: LINK RAPIDI e VERSIONE ----
   var QL = [['Stripe', 'https://dashboard.stripe.com'], ['Packlink', 'https://pro.packlink.it'], ['Cloudflare', 'https://dash.cloudflare.com/7636b9690c15de5a334446aec0ca2771'], ['Statistiche', 'https://dash.cloudflare.com/7636b9690c15de5a334446aec0ca2771/web-analytics/overview?siteTag~in=a543a9b3672a458b9d638f0d18ef1fa3&excludeBots=Yes'], ['GitHub', 'https://github.com/stickerspamsociety/stickerspamsociety.github.io'], ['Gmail', 'https://mail.google.com'], ['Sito', 'https://stickerspamsociety.github.io']];
   // la versione del worker la dice il worker stesso (/admin/info, campo "ver", dalla v5.20): niente numeri scritti qui
-  function verTxt() { return 'retrobottega v79 · worker ' + (info && info.ver ? info.ver : info ? 'vecchio (prima della v5.20)' : '…'); }
+  function verTxt() { return 'retrobottega v80 · worker ' + (info && info.ver ? info.ver : info ? 'vecchio (prima della v5.20)' : '…'); }
   function renderLinks() {
     var a = QL.map(function (x) { return '<a href="' + x[1] + '" target="_blank" rel="noopener">' + x[0] + ' ↗</a>'; });
     $('#nft').innerHTML = a.join(' · ') + '<span class="ver">' + esc(verTxt()) + '</span>';
